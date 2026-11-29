@@ -234,6 +234,8 @@ def evaluate_microsystem_math(
             horizon_minutes=bellman.get("horizon_minutes", 120),
             max_expansions=bellman.get("max_expansions", 1000),
             max_depth=bellman.get("max_depth", 6),
+            markov=(bellman.get("markov") if snap.get("game_build") == packet["game_build"]
+                    else None),
         )
         kkt_result = allocate_continuous_time(
             kkt.get("budget_minutes"), kkt.get("activities"))
@@ -245,6 +247,11 @@ def evaluate_microsystem_math(
     except (DecisionHorizonError, EcologyForecastError, ValueError, KeyError,
             TypeError, ZeroDivisionError, OverflowError):
         return {**result, "reason": "MATH_MODEL_INVALID_PRESERVE_EXISTING"}
+    if bellman.get("markov") is not None:
+        result["markov"] = bellman_result.get("markov", {
+            "state": "BASELINE", "reason": "MARKOV_SCOPE_OR_PLANNER_GATE",
+            "execute_allowed": False, "control_permit": None,
+        })
     next_step = bellman_result.get("next_step")
     if (bellman_result.get("gate") != "FORECAST_STAGED_NOT_DISPATCHABLE"
             or not isinstance(next_step, Mapping)
