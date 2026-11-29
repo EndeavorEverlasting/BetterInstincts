@@ -1,0 +1,73 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-MARKOV-BELLMAN-20261129",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Bounded action-conditioned Markov transition summaries complement existing Bellman/KKT policy; history owners retain raw evidence; no gameplay effect.",
+  "affected_concepts": [
+    "SIM",
+    "GAME_BUILD",
+    "OBSERVATION",
+    "OUTCOME",
+    "LEARNING_MODEL",
+    "ACTIVITY",
+    "TIME_WINDOW",
+    "RESOURCE_CLAIM",
+    "PLAYER_INTENT",
+    "INTERRUPTION"
+  ],
+  "relevant_canonical_owners": [
+    "betterinstincts/decision_horizon.py",
+    "betterinstincts/microsystem_math.py",
+    "betterinstincts/experience_recall.py",
+    "betterinstincts/activity_chain.py",
+    "contracts/native-gameplay-authority.v1.json"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012",
+    "BI-ONT-043",
+    "BI-ONT-044"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "OFFLINE_MARKOV_ADVISORY_NOT_NATIVE_GAME_EFFECT",
+  "player_save_control_impact": "No storage, game action, input, save changes, telemetry, or control permits. Same actor/build/capture and existing hard feasibility gates.",
+  "expected_outcome": "Consume bounded reviewed transition summaries rather than replay raw history; select empirical success estimates only when qualified on independent chronological holdout; retain baseline for sparse or invalid evidence and preserve absorbing failure.",
+  "negative_tests": [
+    "Sparse/unseen rows preserve baseline",
+    "Invalid/stale/cross-actor or build evidence cannot influence planner",
+    "Failure is absorbing; interruption and human yield preserved",
+    "Holdout regression rejects promotion; fixed row bound",
+    "No new persistent storage or effect authority"
+  ],
+  "rollback_path": "Revert isolated source branch; no game or save changes.",
+  "unresolved_unknowns": [
+    "Live event producer and empirical calibration",
+    "Native exact-build integration and game proof",
+    "General chat native walker package not present in Library"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-MARKOV-BELLMAN-20261129.v1.json",
+    "betterinstincts/markov_transition.py",
+    "betterinstincts/decision_horizon.py",
+    "betterinstincts/microsystem_math.py",
+    "contracts/native-gameplay-decisions/BI-MARKOV-BELLMAN-20261129.v1.json",
+    "contracts/markov-transition.v1.json",
+    "tests/test_markov_transition.py",
+    "docs/MARKOV_TRANSITION.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decision_rationale": "P141 source inspection: reject replacement optimizer (duplicate owner), reject replaying raw events per search expansion (unbounded history cost), defer unsupervised hidden-state model (no calibration), select bounded action-conditioned transition summaries feeding current Bellman successor. Host proof remains independent. Shared ledger/roadmap files have active PR overlaps; avoid touching them pending integration.",
+  "source_refs": [
+    "https://github.com/EndeavorEverlasting/BetterInstincts/blob/8fcecfe0e438a03c3d4939100d76d163e9347328/betterinstincts/decision_horizon.py",
+    "https://github.com/EndeavorEverlasting/BetterInstincts/blob/8fcecfe0e438a03c3d4939100d76d163e9347328/betterinstincts/microsystem_math.py",
+    "https://github.com/EndeavorEverlasting/BetterInstincts/blob/8fcecfe0e438a03c3d4939100d76d163e9347328/betterinstincts/experience_recall.py"
+  ],
+  "recorded_date": "2026-11-29"
+}
