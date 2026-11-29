@@ -60,10 +60,13 @@
     "contracts/native-gameplay-decisions/BI-MARKOV-BELLMAN-20261129.v1.json",
     "contracts/markov-transition.v1.json",
     "tests/test_markov_transition.py",
-    "docs/MARKOV_TRANSITION.md"
+    "docs/MARKOV_TRANSITION.md",
+    "docs/LEDGER.md",
+    "docs/ROADMAP.md",
+    "plans/active/BI-002.md"
   ],
   "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
-  "decision_rationale": "P141 source inspection: reject replacement optimizer (duplicate owner), reject replaying raw events per search expansion (unbounded history cost), defer unsupervised hidden-state model (no calibration), select bounded action-conditioned transition summaries feeding current Bellman successor. Host proof remains independent. Shared ledger/roadmap files have active PR overlaps; avoid touching them pending integration.",
+  "decision_rationale": "P141 source inspection: reject replacement optimizer (duplicate owner), reject replaying raw events per search expansion (unbounded history cost), defer unsupervised hidden-state model (no calibration), select bounded action-conditioned transition summaries feeding current Bellman successor. Host proof remains independent. After independent review, continuity entries are added against unchanged main; reconcile future overlapping PRs without overwriting unrelated work.",
   "source_refs": [
     "https://github.com/EndeavorEverlasting/BetterInstincts/blob/8fcecfe0e438a03c3d4939100d76d163e9347328/betterinstincts/decision_horizon.py",
     "https://github.com/EndeavorEverlasting/BetterInstincts/blob/8fcecfe0e438a03c3d4939100d76d163e9347328/betterinstincts/microsystem_math.py",
