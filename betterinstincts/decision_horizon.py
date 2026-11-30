@@ -14,6 +14,7 @@ from betterinstincts.activity_chain import (
     ActivityChainError, _validate_steps, compile_activity_chain,
 )
 from betterinstincts.budget_eval import household_reserve
+from betterinstincts.markov_transition import compile_transitions, valid_transition_ref
 from betterinstincts.funds_inject import MAX_HOUSEHOLD_FUNDS
 
 SCHEMA = "betterinstincts.decision-horizon/v1"
@@ -92,6 +93,7 @@ class ActionModel:
     money_delta: float
     irreversible: bool
     evidence_ref: str
+    markov_ref: str | None = None
 
 
 def _effect(raw: object) -> Mapping:
@@ -138,6 +140,7 @@ def _models(steps: Sequence[Mapping]) -> dict[str, ActionModel]:
             tuple(sorted(need.items())), tuple(sorted(skill.items())),
             float(mood), float(money), raw.get("irreversible", False),
             raw["evidence_ref"],
+            raw.get("markov_action_ref") if valid_transition_ref(raw.get("markov_action_ref")) else None,
         )
     return models
 
@@ -195,6 +198,7 @@ def optimize_activity_plan(
     snapshot: Mapping, steps: Sequence[Mapping], routes: Sequence[Mapping] = (),
     *, capture_ref: str, horizon_minutes: float = 120,
     max_expansions: int = 1000, max_depth: int = 6,
+    markov: Mapping | None = None,
 ) -> dict:
     """Bounded semi-Markov expected-value search, maximizing net utility.
 
@@ -270,13 +274,22 @@ def optimize_activity_plan(
         tuple(sorted(inventory.items())), completed,
     )
     blocked = set(snapshot.get("blocked_resources", []))
+    # Stable action identities must be unique within this forecast.
+    counts: dict[str, int] = {}
+    for action in models.values():
+        if action.markov_ref is not None:
+            counts[action.markov_ref] = counts.get(action.markov_ref, 0) + 1
+    baselines = {a.markov_ref: a.probability for a in models.values()
+                 if a.markov_ref is not None and counts[a.markov_ref] == 1}
+    transition_index, transition_receipt = compile_transitions(
+        markov, snapshot, capture_ref=capture_ref, baselines=baselines)
     # Per-decision max expansions caps work even in wide dependency graphs.
     expansions = 0
     best: tuple[float, tuple[dict, ...], PlanningState] = (0.0, (), state)
     first_blockers: set[str] = set()
 
     def search(current: PlanningState, path: tuple[dict, ...],
-               score: float, survival: float) -> None:
+               score: float, survival: float, previous: str | None) -> None:
         nonlocal expansions, best
         # Zero expected utility is a no-op, not a tiebreaker that may churn
         # the queue. Use shorter paths only among positive-value candidates.
@@ -363,7 +376,8 @@ def optimize_activity_plan(
                             )
                             + weights["mood"] * action.mood_delta
                         )
-                        p = action.probability
+                        transition = transition_index.get((previous, action.markov_ref))
+                        p = transition.probability if transition is not None else action.probability
                         failure_cost = weights["failure"] + weights["money"] * action.cost + failure_loss
                         next_score = score + survival * (
                             p * utility - (1.0 - p) * failure_cost
@@ -385,12 +399,22 @@ def optimize_activity_plan(
                             "expected_wealth_loss_penalty": round(p * success_loss + (1.0 - p) * failure_loss, 6),
                             "failure_requires_reconciliation": True,
                         }
+                        if markov is not None:
+                            planned["probability_source"] = ("MARKOV" if transition is not None
+                                                             else "BASELINE")
+                            if transition is not None:
+                                planned["markov_previous_state"] = previous
+                                planned["markov_action_ref"] = action.markov_ref
                         expansions += 1
-                        search(successor, path + (planned,), next_score, survival * p)
+                        next_previous = (action.markov_ref if action.markov_ref in baselines
+                                         else None)
+                        search(successor, path + (planned,), next_score, survival * p,
+                               next_previous)
                         if expansions >= max_expansions:
                             return
 
-    search(state, (), 0.0, 1.0)
+    search(state, (), 0.0, 1.0,
+           snapshot.get("markov_state_ref") if transition_index else None)
     score, path, projected = best
     truncated = expansions >= max_expansions
     gate = "BOUNDED_SEARCH_PARTIAL_REVIEW" if truncated else (
@@ -411,6 +435,10 @@ def optimize_activity_plan(
         truncated=truncated, shadow_prices=weights,
         binding_or_blocking_constraints=sorted(first_blockers),
         baseline_gate=base["gate"],
+        **({"markov": {**transition_receipt,
+                       "forecast_qualified_steps": sum(
+                           step.get("probability_source") == "MARKOV" for step in path)}}
+           if markov is not None else {}),
     )
 
 

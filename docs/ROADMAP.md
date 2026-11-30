@@ -1,3 +1,7 @@
+## 2026-11-29 — Qualify Markov transition evidence
+
+Use the [Markov transition contract](MARKOV_TRANSITION.md) with the existing Bellman/KKT/GP mechanism. Verify a bounded producer using independently observed, disjoint chronological training/holdout counts and scoped current-state evidence; benchmark decision quality and computation before promotion. Preserve all existing history, hard feasibility, player priority and save guards. Native integration and game proof stay under #171 and do not replace BI-002's hunger trial.
+
 ## 2026-11-19 — Certify the profile-driven Play shortcut
 
 Verify the Settings and Play entrypoints on the exact Windows Sims build.

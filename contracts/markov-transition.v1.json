@@ -1,0 +1,51 @@
+{
+  "schema": "betterinstincts.markov-transition/v1",
+  "owner": "betterinstincts/markov_transition.py",
+  "consumer": "betterinstincts/decision_horizon.py",
+  "adapter": "betterinstincts/microsystem_math.py",
+  "mode": "OPTIONAL_POLICY_ONLY",
+  "history_owner": "existing observation and experience mechanisms",
+  "row_keys": [
+    "previous",
+    "action",
+    "successes",
+    "failures",
+    "holdout_successes",
+    "holdout_failures"
+  ],
+  "scope": [
+    "capture_ref",
+    "sim_ref",
+    "household_ref",
+    "game_build",
+    "installation_profile"
+  ],
+  "review_fields": [
+    "producer_ref",
+    "reviewer_ref",
+    "training_ref",
+    "holdout_ref",
+    "independent_reviewed",
+    "training_end_ms",
+    "holdout_start_ms",
+    "holdout_end_ms"
+  ],
+  "snapshot_fields": [
+    "markov_state_ref",
+    "markov_state_capture_ref",
+    "markov_state_evidence_ref",
+    "observed_at_ms"
+  ],
+  "action_field": "markov_action_ref",
+  "max_rows": 256,
+  "max_count_per_cell": 100000,
+  "min_training": 12,
+  "min_holdout": 8,
+  "minimum_absolute_brier_improvement": 0.01,
+  "estimator": "Laplace binary conditional transition",
+  "unseen_or_unqualified": "existing action probability",
+  "failure": "absorbing re-observation",
+  "execute_allowed": false,
+  "control_permit": null,
+  "proof_ceiling": "Caller assertions are shape checked, not authenticated; no native runtime proof"
+}

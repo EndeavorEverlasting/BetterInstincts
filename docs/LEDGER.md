@@ -1,3 +1,7 @@
+## 2026-11-29 — Markov transition forecasts (policy-only)
+
+[Markov transition policy](MARKOV_TRANSITION.md) adds reviewed, bounded conditional success estimates to the existing Bellman and shared microsystem math paths. Historical evidence stays with its existing owners. Sparse, stale or inferior estimates fall back to the existing probability; no game control is granted. PR #332's initial integrated candidate passed offline and independent desktop-safety CI; fresh exact-head checks and review are required after any change. A qualified observation producer, empirical calibration and native exact-build proof remain open; #171 owns native integration. BI-002 is not closed.
+
 ## 2026-11-19 — Reuse the containerized CLI for profile Play
 
 The Windows shortcut and Settings Play delegate to `scripts.play`.
