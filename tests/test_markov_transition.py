@@ -172,3 +172,18 @@ class MarkovPlannerIntegrationTests(unittest.TestCase):
         self.assertIsNotNone(out["gaussian"])
         self.assertFalse(out["execute_allowed"])
         self.assertIsNone(out["control_permit"])
+
+    def test_invalid_action_ref_does_not_poison_other_estimates(self):
+        for bad in ("_x", ".x", "éclair"):
+            with self.subTest(bad=bad):
+                actions = [self.step("garden", 20, .9),
+                           self.step("safe", 10, 1, markov_action_ref=bad)]
+                candidate = self.plan(actions, packet())
+                self.assertEqual(candidate["next_step"]["step_id"], "safe")
+                self.assertEqual(candidate["markov"]["rows_qualified"], 1)
+                self.assertEqual(candidate["next_step"]["probability_source"], "BASELINE")
+        actions = [self.step("garden", 20, .9, markov_action_ref="garden_1"),
+                   self.step("safe", 10, 1)]
+        p = packet()
+        p["rows"][0]["action"] = "garden_1"
+        self.assertEqual(self.plan(actions, p)["markov"]["rows_qualified"], 1)

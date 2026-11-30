@@ -14,7 +14,7 @@ from betterinstincts.activity_chain import (
     ActivityChainError, _validate_steps, compile_activity_chain,
 )
 from betterinstincts.budget_eval import household_reserve
-from betterinstincts.markov_transition import compile_transitions
+from betterinstincts.markov_transition import compile_transitions, valid_transition_ref
 from betterinstincts.funds_inject import MAX_HOUSEHOLD_FUNDS
 
 SCHEMA = "betterinstincts.decision-horizon/v1"
@@ -140,7 +140,7 @@ def _models(steps: Sequence[Mapping]) -> dict[str, ActionModel]:
             tuple(sorted(need.items())), tuple(sorted(skill.items())),
             float(mood), float(money), raw.get("irreversible", False),
             raw["evidence_ref"],
-            raw.get("markov_action_ref") if _ref(raw.get("markov_action_ref")) else None,
+            raw.get("markov_action_ref") if valid_transition_ref(raw.get("markov_action_ref")) else None,
         )
     return models
 

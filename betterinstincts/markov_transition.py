@@ -20,7 +20,7 @@ REF = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}")
 BUILD = re.compile(r"[0-9]+(?:\.[0-9]+){3}")
 
 
-def _ref(value):
+def valid_transition_ref(value):
     return type(value) is str and REF.fullmatch(value) is not None
 
 
@@ -61,22 +61,22 @@ def compile_transitions(packet, snapshot, *, capture_ref, baselines):
     if not isinstance(packet, Mapping) or packet.get("schema") != SCHEMA:
         return {}, receipt("BASELINE", "MARKOV_SCHEMA_INVALID")
     scope_keys = ("sim_ref", "household_ref", "game_build", "installation_profile")
-    if (not isinstance(snapshot, Mapping) or not _ref(capture_ref)
+    if (not isinstance(snapshot, Mapping) or not valid_transition_ref(capture_ref)
             or packet.get("capture_ref") != capture_ref
             or snapshot.get("capture_ref") != capture_ref
             or snapshot.get("selected_sim_ref") != snapshot.get("sim_ref")
-            or any(not _ref(snapshot.get(k)) or packet.get(k) != snapshot[k]
+            or any(not valid_transition_ref(snapshot.get(k)) or packet.get(k) != snapshot[k]
                    for k in scope_keys)
             or not BUILD.fullmatch(snapshot["game_build"])
-            or not _ref(snapshot.get("markov_state_ref"))
+            or not valid_transition_ref(snapshot.get("markov_state_ref"))
             or snapshot.get("markov_state_capture_ref") != capture_ref
-            or not _ref(snapshot.get("markov_state_evidence_ref"))):
+            or not valid_transition_ref(snapshot.get("markov_state_evidence_ref"))):
         return {}, receipt("BASELINE", "MARKOV_SCOPE_OR_STATE_UNVERIFIED")
     refs = [packet.get(k) for k in ("producer_ref", "reviewer_ref",
                                     "training_ref", "holdout_ref")]
     times = [packet.get(k) for k in ("training_end_ms", "holdout_start_ms",
                                      "holdout_end_ms")] + [snapshot.get("observed_at_ms")]
-    if (any(not _ref(v) for v in refs) or len(set(refs)) != len(refs)
+    if (any(not valid_transition_ref(v) for v in refs) or len(set(refs)) != len(refs)
             or packet.get("independent_reviewed") is not True
             or any(type(v) is not int or v <= 0 for v in times)
             or not times[0] < times[1] <= times[2] < times[3]):
@@ -84,7 +84,7 @@ def compile_transitions(packet, snapshot, *, capture_ref, baselines):
     rows = packet.get("rows")
     if (not isinstance(rows, list) or not 1 <= len(rows) <= MAX_ROWS
             or not isinstance(baselines, Mapping) or len(baselines) > 24
-            or any(not _ref(k) or not _probability(v) for k, v in baselines.items())):
+            or any(not valid_transition_ref(k) or not _probability(v) for k, v in baselines.items())):
         return {}, receipt("BASELINE", "MARKOV_ROW_BOUND_OR_BASELINE_INVALID")
     index, seen = {}, set()
     for row in rows:
@@ -93,7 +93,7 @@ def compile_transitions(packet, snapshot, *, capture_ref, baselines):
         previous, action = row.get("previous"), row.get("action")
         counts = [row.get(k) for k in ("successes", "failures",
                                       "holdout_successes", "holdout_failures")]
-        if (not _ref(previous) or not _ref(action)
+        if (not valid_transition_ref(previous) or not valid_transition_ref(action)
                 or any(not _count(v) for v in counts)):
             return {}, receipt("BASELINE", "MARKOV_ROW_INVALID")
         key = (previous, action)
