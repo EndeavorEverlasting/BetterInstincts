@@ -58,11 +58,12 @@ class LifeStageTests(unittest.TestCase):
         self.assertEqual(self.evaluate()["state"], "REVIEW_PREPARED")
 
 
-class LifeStageBellmanTests(LifeStageTests):
-    """Synthetic policy fixtures; do not imply observed Sims gameplay."""
+class LifeStageBellmanTests(unittest.TestCase):
+    """Independent synthetic Bellman fixtures, not inherited checklist tests."""
 
     def setUp(self):
-        super().setUp()
+        # Reuse the sample factory only; do not inherit LifeStageTests' methods.
+        LifeStageTests.setUp(self)
         self.obs["progress"].update(scouting="missing", live_fast="missing")
         self.obs["bellman_packet"] = {
             "schema": "betterinstincts.life-stage-bellman-packet/v1",
@@ -102,6 +103,9 @@ class LifeStageBellmanTests(LifeStageTests):
             ],
             "routes": [],
         }
+
+    def evaluate(self, **kwargs):
+        return LifeStageTests.evaluate(self, **kwargs)
 
     def test_bellman_selects_feasible_later_catalog_option(self):
         result = self.evaluate()
