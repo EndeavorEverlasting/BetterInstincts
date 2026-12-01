@@ -6,6 +6,7 @@ Actual host effects remain with the existing admitted game adapters.
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 from pathlib import Path
 from typing import Mapping
@@ -30,6 +31,46 @@ def load_contract(path: Path = CONTRACT) -> dict:
     if operations["load_authorized_dev_save"].get("pyautogui_required_for_template_path") is not True:
         raise ValueError("TEMPLATE_NAVIGATION_DEPENDENCY_DRIFT")
     return data
+
+
+def inspect_source_dependencies(root: Path = ROOT) -> dict:
+    """Check the actual current owners, not a guessed install requirement.
+
+    AST inspection proves source routing only, not that Windows libraries are
+    installed or that an input adapter has current game authority.
+    """
+    game_path = root / "scripts" / "game_host.py"
+    blocker_path = root / "scripts" / "menu_blockers.py"
+    game = game_path.read_text(encoding="utf-8")
+    blocker = blocker_path.read_text(encoding="utf-8")
+    game_tree = ast.parse(game)
+    blocker_tree = ast.parse(blocker)
+    nav = next((node for node in game_tree.body
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                and node.name == "dispatch_navigation"), None)
+    if nav is None:
+        raise ValueError("TEMPLATE_NAVIGATION_OWNER_MISSING")
+    pyauto = any(isinstance(node, ast.Import)
+                 and any(alias.name == "pyautogui" for alias in node.names)
+                 for node in ast.walk(nav))
+    pyauto_error = "PYAutoGUI_NOT_INSTALLED" in ast.get_source_segment(game, nav)
+    win32_input = any(isinstance(node, ast.ImportFrom)
+                      and node.module == "scripts.win32_input"
+                      and any(alias.name == "send_click" for alias in node.names)
+                      for node in ast.walk(blocker_tree))
+    hidden_pyauto = any(isinstance(node, (ast.Import, ast.ImportFrom))
+                        and ((isinstance(node, ast.Import)
+                              and any(alias.name == "pyautogui" for alias in node.names))
+                             or (isinstance(node, ast.ImportFrom)
+                                 and node.module == "pyautogui"))
+                        for node in ast.walk(blocker_tree))
+    if not pyauto or not pyauto_error or not win32_input or hidden_pyauto:
+        raise ValueError("STARTUP_DEPENDENCY_SOURCE_DRIFT")
+    return {"template_navigation_imports_pyautogui": True,
+            "template_navigation_reports_missing_pyautogui": True,
+            "memory_blocker_imports_win32_click": True,
+            "memory_blocker_imports_pyautogui": False,
+            "proof_ceiling": "SOURCE_ONLY_NOT_WINDOWS_INSTALL_OR_GAME_PROOF"}
 
 
 def assess(
