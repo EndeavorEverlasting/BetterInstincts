@@ -24,6 +24,7 @@ from betterinstincts.need_services import (
     evaluate_need_services,
     should_attach_need_services,
 )
+from betterinstincts.life_stage_progression import evaluate_life_stage
 from betterinstincts.sim_profile import SimProfileError, SkillInput, evaluate_sim_profile
 from betterinstincts.social_opportunity import (
     SocialOpportunityError,
@@ -178,6 +179,7 @@ def poll_cascade(
     prior_balance_state: Optional[Mapping[str, object]] = None,
     capture_ref: str = "capture:domain-cascade",
     math_packets: Optional[Mapping[str, Mapping]] = None,
+    life_stage_observation: Optional[Mapping] = None,
 ) -> dict:
     """Poll domains in cascade order; each receipt may cite prior receipts."""
     cfg = load_contract()
@@ -504,12 +506,17 @@ def poll_cascade(
             needs=snap,
             capture_ref=capture_ref,
         )
+        progression = (evaluate_life_stage(
+            life_stage_observation, life_stage=life_stage, capture_ref=capture_ref,
+            needs_urgent=any(value < 0.35 for value in snap.values()),
+        ) if life_stage_observation is not None else None)
         receipts.append(
             _receipt(
                 "skills_whims",
                 gate="SIM_PROFILE_INSPECT",
                 action="ATTACH_READ_ONLY_PROFILE",
                 payload={
+                    **({"life_stage_progression": progression} if progression is not None else {}),
                     "desires": profile.get("desires"),
                     "summary": profile.get("summary"),
                     "prior_gates": [r["gate"] for r in receipts],
