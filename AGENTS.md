@@ -12,20 +12,6 @@ Native gameplay: EA tuning/scripts; GUI lab-only. Assisted effects require disco
 
 `contracts/peripheral-authority.v1.json` and `scripts/check_peripheral_boundary.py` deny game agents Windows Bluetooth service, driver, pairing and input-preference changes. Idle/player permits never grant OS repair authority: route incidents to SysAdminSuite Field Workflow. Run the checker and `tests.test_peripheral_boundary` with ontology preflight; see `docs/PERIPHERAL_INCIDENT.md`.
 
-## Startup dependency and semantic recovery
-
-Before escalating a known informational modal or optional GUI library, use
-`contracts/startup-recovery.v1.json` and `python -m scripts.startup_recovery`
-to classify the **exact operation**. PyAutoGUI is required by the legacy
-`scripts/game_host.py::dispatch_navigation` image-template path, **not** by
-`scripts/menu_blockers.py` Win32 dismissal. Missing optional dependencies
-and stale coordinates are recoverable local gates, not automatic operator
-decisions. A historical click coordinate is never fresh action authority.
-Respect current capture/target, saved-game provenance, idle lease, human input,
-unresolved effects and independent post-effect readback; unknown modals and
-protected saves remain held. See `docs/STARTUP_RECOVERY.md` and issue #333.
-A policy result never certifies local game execution.
-
 ## Invariants
 
 - **Player first:** explicit user control wins; no uncontrolled loops. Preserve any chosen interaction shape.
