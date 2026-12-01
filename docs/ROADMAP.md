@@ -522,3 +522,7 @@ ownership transfer. Observe the configured skill effect after transfer on
 the same save. [#213](https://github.com/EndeavorEverlasting/BetterInstincts/issues/213)
 and [#328](https://github.com/EndeavorEverlasting/BetterInstincts/issues/328)
 own the corresponding exact-build native evidence.
+
+## 2026-11-30 — Age-expiring life-stage opportunities
+
+Teen progression has an opt-in, pack-aware policy evaluator in the existing skills/whims cascade: 17 reward, transition-preparation and acne-precaution rows; unknown data and unavailable opportunities remain distinct. No age-up effect or player override. See [BI-LIFE-STAGE](../plans/active/BI-LIFE-STAGE.md). Native identity/pack/progress observation and exact-build validation remain under #171; BI-002 remains active.
