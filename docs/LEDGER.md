@@ -2573,3 +2573,7 @@ by this repository policy work.
 ## 2026-11-30 — Age-expiring life-stage opportunities
 
 Teen progression has an opt-in, pack-aware policy evaluator in the existing skills/whims cascade: 17 reward, transition-preparation and acne-precaution rows; unknown data and unavailable opportunities remain distinct. No age-up effect or player override. See [BI-LIFE-STAGE](../plans/active/BI-LIFE-STAGE.md). Native identity/pack/progress observation and exact-build validation remain under #171; BI-002 remains active.
+
+## 2026-11-30 — Closers refinement of age-expiring progression
+
+PR #335 now routes independently attested, same-capture life-stage Bellman packets through existing PS-0245 `optimize_activity_plan` with bounded Sim-minute transition horizon and hard constraints. No packet: clearly labeled ordinal advisory; qualified infeasible or partial plan: abstain. This does not claim calibrated game data, installed native effects, player input authority, or BI-002 completion. See `plans/active/BI-LIFE-STAGE.md` and native successor #171.
