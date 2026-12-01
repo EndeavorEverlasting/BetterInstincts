@@ -38,6 +38,9 @@ class StartupRecoveryTests(unittest.TestCase):
                                    target_fresh=True, win32_available=True,
                                    host_admitted=True), "OPERATOR_DECISION_REQUIRED")
 
+    def test_unobserved_modal_is_not_mistaken_for_absent(self):
+        self.assertEqual(self.state("dismiss_memory_boost"), "RECOVER_MODAL_OBSERVATION")
+
     def test_absent_modal_cannot_receive_a_click(self):
         self.assertEqual(self.state("dismiss_memory_boost", modal_present=False,
                                    target_fresh=True, win32_available=True,
@@ -46,7 +49,11 @@ class StartupRecoveryTests(unittest.TestCase):
     def test_win32_route_missing_adapter_is_a_recovery_gate(self):
         self.assertEqual(self.state("dismiss_memory_boost", modal_present=True,
                                    modal_known=True, target_fresh=True,
+                                   win32_available=False,
                                    host_admitted=True), "RECOVER_WIN32_ADAPTER")
+        self.assertEqual(self.state("dismiss_memory_boost", modal_present=True,
+                                   modal_known=True, target_fresh=True,
+                                   host_admitted=True), "INSPECT_WIN32_ADAPTER")
 
     def test_save_provenance_outranks_every_adapter(self):
         self.assertEqual(self.state("load_authorized_dev_save",
@@ -55,8 +62,11 @@ class StartupRecoveryTests(unittest.TestCase):
 
     def test_template_navigation_missing_pyautogui_is_operation_specific(self):
         self.assertEqual(self.state("load_authorized_dev_save", save_authorized=True,
+                                   pyautogui_available=False,
                                    target_fresh=True, host_admitted=True),
                          "RECOVER_TEMPLATE_ADAPTER")
+        self.assertEqual(self.state("load_authorized_dev_save", save_authorized=True),
+                         "INSPECT_TEMPLATE_ADAPTER")
 
     def test_verified_alternate_is_not_automatic_game_permission(self):
         self.assertEqual(self.state("load_authorized_dev_save", save_authorized=True,
