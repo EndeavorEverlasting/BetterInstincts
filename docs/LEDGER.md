@@ -2552,3 +2552,20 @@ preserves installed activity-chain priority. See the
 The follow-up requires the skill snapshot and the current household priority
 snapshot to list the same full roster before they can prove completion.
 A maxed subset holds for fresh evidence.
+
+## 2026-11-30 — PyAutoGUI and Memory Boost startup recovery semantics
+
+The visible Windows game session reported build `1.121.361.1020` and an
+authorized disposable candidate, but a Memory Boost information overlay
+blocked menu navigation. Mainline source confirms `scripts/menu_blockers.py`
+uses `scripts/win32_input.py` without PyAutoGUI, whereas
+`scripts/game_host.py::dispatch_navigation` requires PyAutoGUI for template
+matching. Neither tool presence nor historical `(1427,188)` calibration
+proves a fresh click target. Consultation
+`BI-STARTUP-DEPENDENCY-RECOVERY-SIXTH-GEAR-20261130` precedes
+`contracts/startup-recovery.v1.json`, `scripts/startup_recovery.py`
+and regression checks. These are pure advisory classifications and do not
+change the last-mile game writer. Issue #333 and the current Windows agent
+own actual modal target admission, guarded dismissal and Live Mode verification.
+No save, native action queue or game-certification proof was generated
+by this repository policy work.

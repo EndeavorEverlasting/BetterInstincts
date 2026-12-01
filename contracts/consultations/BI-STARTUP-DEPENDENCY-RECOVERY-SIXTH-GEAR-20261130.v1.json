@@ -1,0 +1,137 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-STARTUP-DEPENDENCY-RECOVERY-SIXTH-GEAR-20261130",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Deterministic classification of optional GUI dependency, startup modal, stale geometry and operator-vs-agent decisions without granting game input permission or changing local game effect code.",
+  "parent_objective": "Finish the existing supervised BetterInstincts developer-mode certification through real native action queues while recovering optional PyAutoGUI and Memory Boost menu failures autonomously where safe.",
+  "affected_concepts": [
+    "PLAYER_INTENT",
+    "GAME_SCENE",
+    "HOST_SESSION",
+    "OBSERVATION",
+    "CLAIM",
+    "ACTION_PROPOSAL",
+    "CONTROL_PERMIT",
+    "PROOF_RECEIPT",
+    "PLAYER_PRESENCE",
+    "SAVE_SLOT"
+  ],
+  "relevant_canonical_owners": [
+    "AGENTS.md",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/ONTOLOGY.md",
+    "docs/DOCTRINE.md",
+    "docs/LEDGER.md",
+    "docs/SCENE_INTELLIGENCE.md",
+    "contracts/host-menu.v1.json",
+    "contracts/save-policy.v1.json",
+    "scripts/game_host.py",
+    "scripts/menu_blockers.py",
+    "scripts/win32_input.py"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-004",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-007",
+    "BI-ONT-008",
+    "BI-ONT-009",
+    "BI-ONT-010",
+    "BI-ONT-011",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-014",
+    "BI-ONT-015",
+    "BI-ONT-016",
+    "BI-ONT-017",
+    "BI-ONT-018"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "SOURCE_AND_ISOLATED_POLICY_TEST_ONLY_NOT_LOCAL_GAME_PROOF",
+  "player_save_control_impact": "Pure decision-policy and diagnostics only. No game startup, clicks, installs, player or OS settings changes, save read/write, Resume, or protected/unknown save access. Existing admission, game build, save and player-first authority unchanged.",
+  "expected_outcome": "An executable recovery classifier distinguishing Win32 modal dismissal from optional PyAutoGUI template navigation; stale geometry must trigger observation recovery, not fixed-coordinate replay or unnecessary operator escalation. Preserve precise next gates.",
+  "negative_tests": [
+    "Missing PyAutoGUI cannot block Win32-based modal dismissal",
+    "Missing PyAutoGUI blocks only the specific legacy template navigator without a verified alternative",
+    "Known informational modal is a delegated action only with fresh target readback and authority",
+    "Stale hitbox is recovery-ready, never click authorization",
+    "Protected save is prohibited even if the operator requests oldest lab save",
+    "Unknown consequential modal is an operator decision and must not be auto-answered",
+    "Human takeover yields and never replays an unknown-effect action",
+    "No runtime proof or auto-install inferred from a classifier PASS"
+  ],
+  "rollback_path": "Revert only the new classifier, contract, tests and guidance; retain existing host game effects and all protected save guards.",
+  "unresolved_unknowns": [
+    "Auggie's actual interpreter/site-packages are not inspectable from a GitHub connector",
+    "Current screenshot geometry and last-mile Win32/modal proof must be supplied by live Windows owner",
+    "The current template navigation path still imports PyAutoGUI and may need a separate host implementation or user-scoped dependency install",
+    "Full MoonWake walker package not present in the general-chat runtime Library"
+  ],
+  "p141": {
+    "candidates": [
+      {
+        "thesis": "Always require PyAutoGUI before any startup operation",
+        "disposition": "REJECT",
+        "falsification": "menu_blockers.py already calls win32_input.send_click without PyAutoGUI"
+      },
+      {
+        "thesis": "Rewrite all startup UI operations to hardcoded Win32 coordinates",
+        "disposition": "REJECT",
+        "falsification": "stale coordinates caused the present failure and fixed coordinates cannot prove fresh target identity"
+      },
+      {
+        "thesis": "Always ask the operator to click the modal and load the save",
+        "disposition": "REJECT",
+        "falsification": "an existing authorized guarded game host with known scene and input adapter can perform delegated recoverable steps"
+      },
+      {
+        "thesis": "Add operation-specific dependency and recovery semantics without changing the live writer",
+        "disposition": "SELECT",
+        "falsification": "must classify missing module only when exact selected adapter needs it, preserve authority and issue next executable safe gate"
+      }
+    ],
+    "selected_thesis": "Independent operation-scoped dependency and invalidation classifier with pure tests; leave active game writer to Auggie's host lane"
+  },
+  "sixth_gear_order": [
+    "P141",
+    "P95",
+    "P82",
+    "P08",
+    "P07",
+    "P124"
+  ],
+  "scope": {
+    "owned": [
+      "AGENTS.md",
+      "contracts/startup-recovery.v1.json",
+      "scripts/startup_recovery.py",
+      "tests/test_startup_recovery.py",
+      "docs/STARTUP_RECOVERY.md",
+      "docs/LEDGER.md",
+      "contracts/consultations/BI-STARTUP-DEPENDENCY-RECOVERY-SIXTH-GEAR-20261130.v1.json"
+    ],
+    "forbidden": [
+      "Live game input writer",
+      "Sims saves",
+      "Host settings",
+      "Auggie's active game session",
+      "Current UI modal coordinates",
+      "Other PR branches"
+    ]
+  },
+  "files_expected": [
+    "AGENTS.md",
+    "contracts/startup-recovery.v1.json",
+    "scripts/startup_recovery.py",
+    "tests/test_startup_recovery.py",
+    "docs/STARTUP_RECOVERY.md",
+    "docs/LEDGER.md",
+    "contracts/consultations/BI-STARTUP-DEPENDENCY-RECOVERY-SIXTH-GEAR-20261130.v1.json"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decision_rationale": "The pure classifier can improve fallback selection without claiming effect authority or modifying a concurrent host writer."
+}

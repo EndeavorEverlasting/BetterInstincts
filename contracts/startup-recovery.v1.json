@@ -1,0 +1,60 @@
+{
+  "schema": "betterinstincts.startup-recovery/v1",
+  "version": 1,
+  "scope": "READ_ONLY_POLICY_NO_GAME_CONTROL_PERMIT",
+  "source_paths": {
+    "memory_modal": "scripts/menu_blockers.py",
+    "memory_input": "scripts/win32_input.py",
+    "template_navigation": "scripts/game_host.py::dispatch_navigation",
+    "human_and_save": "AGENTS.md",
+    "live_recovery": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/333"
+  },
+  "operations": {
+    "dismiss_memory_boost": {
+      "classification": "DELEGATED_INFORMATIONAL_ACKNOWLEDGEMENT",
+      "required_adapter": "win32_input",
+      "pyautogui_required": false,
+      "required_semantics": [
+        "KNOWN_MODAL_IDENTITY",
+        "FRESH_X_TARGET",
+        "CURRENT_PROCESS",
+        "PLAYER_IDLE",
+        "ADMITTED_HOST_CONTROL",
+        "POST_EFFECT_READBACK"
+      ],
+      "never": [
+        "HISTORICAL_COORDINATE_CLICK",
+        "RESUME_GAME",
+        "READ_FAQ"
+      ]
+    },
+    "load_authorized_dev_save": {
+      "classification": "DELEGATED_AUTHORIZED_SAVE_SELECTION",
+      "current_template_adapter": "pyautogui",
+      "pyautogui_required_for_template_path": true,
+      "required_semantics": [
+        "AUTHORIZED_LAB_DISPOSABLE",
+        "ACTUAL_GAME_BUILD",
+        "FRESH_MENU_TARGET",
+        "PLAYER_IDLE",
+        "ADMITTED_HOST_CONTROL",
+        "POST_LOAD_SLOT_AND_ROSTER_READBACK"
+      ],
+      "never": [
+        "PROTECTED_OR_UNKNOWN_SAVE",
+        "RESUME_GAME",
+        "BLIND_REPLAY"
+      ]
+    }
+  },
+  "failure_semantics": {
+    "STALE_COORDINATES": "RECOVER_FRESH_TARGET_NOT_OPERATOR_DECISION",
+    "PYAUTOGUI_NOT_INSTALLED": "OPTIONAL_DEPENDENCY_FOR_LEGACY_TEMPLATE_NAV_ONLY",
+    "MISSING_WIN32_ADAPTER": "RECOVER_EXACT_ADAPTER",
+    "UNKNOWN_CONSEQUENTIAL_MODAL": "OPERATOR_DECISION_REQUIRED",
+    "PROTECTED_OR_UNKNOWN_SAVE": "PROHIBITED",
+    "PLAYER_ACTIVE": "YIELD_TO_PLAYER",
+    "UNKNOWN_EFFECT": "RECONCILE_BEFORE_RETRY"
+  },
+  "proof": "A policy recommendation never grants Win32 input, game-thread callback, save authority, screenshot identity, or live certification."
+}
