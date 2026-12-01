@@ -2569,3 +2569,7 @@ change the last-mile game writer. Issue #333 and the current Windows agent
 own actual modal target admission, guarded dismissal and Live Mode verification.
 No save, native action queue or game-certification proof was generated
 by this repository policy work.
+
+## 2026-11-30 — Age-expiring life-stage opportunities
+
+Teen progression has an opt-in, pack-aware policy evaluator in the existing skills/whims cascade: 17 reward, transition-preparation and acne-precaution rows; unknown data and unavailable opportunities remain distinct. No age-up effect or player override. See [BI-LIFE-STAGE](../plans/active/BI-LIFE-STAGE.md). Native identity/pack/progress observation and exact-build validation remain under #171; BI-002 remains active.
