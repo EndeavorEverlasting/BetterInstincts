@@ -49,7 +49,7 @@ def _bellman_candidate(packet, observation, rows, capture_ref):
                        for k in ("producer_ref", "reviewer_ref", "age_window_evidence_ref"))
             or packet.get("producer_ref") == packet.get("reviewer_ref")
             or packet.get("age_window_capture_ref") != capture_ref):
-        return {**fallback, "gate": "BELLman_PACKET_PROVENANCE_UNQUALIFIED".upper()}
+        return {**fallback, "gate": "BELLMAN_PACKET_PROVENANCE_UNQUALIFIED"}
     minutes = packet.get("minutes_until_transition")
     horizon = packet.get("horizon_minutes")
     if (type(minutes) not in (int, float) or not math.isfinite(minutes)
