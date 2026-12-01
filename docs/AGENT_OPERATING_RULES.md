@@ -52,6 +52,21 @@ continue safe offline work without launching a substitute desktop actuator.
 No waiver of any player authority, retained goal, social/fun, save or
 peripheral protection.
 
+## Startup dependencies and recoverable UI gates
+
+Before requesting human help for a known informational modal, stale UI hitbox
+or missing optional GUI package, run the operation-specific, read-only policy
+in `contracts/startup-recovery.v1.json` via `python -m scripts.startup_recovery`.
+`scripts/menu_blockers.py` dismisses Memory Boost through Win32 and does not
+need PyAutoGUI; the legacy template navigator in `scripts/game_host.py`
+does require PyAutoGUI. Missing packages are scoped to the actual chosen
+adapter, not a reason to abandon the delegated Play journey. Recover fresh
+target evidence or existing adapters within the approved host first; missing
+capability never grants input. Unknown consequential prompts belong to the
+player, unknown/protected saves stay denied, and player takeover or uncertain
+effects require yield/readback before retry. See `docs/STARTUP_RECOVERY.md`
+and issue #333. Do not start a competing screen writer.
+
 ## Native responder gaps (PS-0251)
 
 When an agent must perform an atomic gameplay effect because the expected native responder is missing, unproven or fails, classify it as `NATIVE_RESPONDER_GAP`. Load `.agents/skills/native-responder-recovery/SKILL.md` and the existing control-discovery owner. Record the intended action and live authority before dispatch, the admitted attempt during dispatch, and an independent outcome after it. Use the resulting regression work to repair the existing deterministic/native owner. Carry missing or interrupted evidence forward. Keep source, merge and native proof distinct. A player-directed choice is not a responder defect.
