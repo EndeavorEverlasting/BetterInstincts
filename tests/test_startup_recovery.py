@@ -1,7 +1,7 @@
 """Negative and positive startup recovery checks. No game or screen access."""
 import unittest
 
-from scripts.startup_recovery import assess, load_contract
+from scripts.startup_recovery import assess, load_contract, inspect_source_dependencies
 
 
 class StartupRecoveryTests(unittest.TestCase):
@@ -15,6 +15,12 @@ class StartupRecoveryTests(unittest.TestCase):
         cfg = load_contract()
         self.assertFalse(cfg["operations"]["dismiss_memory_boost"]["pyautogui_required"])
         self.assertTrue(cfg["operations"]["load_authorized_dev_save"]["pyautogui_required_for_template_path"])
+
+    def test_current_source_proves_operation_specific_adapter_claim(self):
+        evidence = inspect_source_dependencies()
+        self.assertTrue(evidence["template_navigation_imports_pyautogui"])
+        self.assertTrue(evidence["memory_blocker_imports_win32_click"])
+        self.assertFalse(evidence["memory_blocker_imports_pyautogui"])
 
     def test_memory_boost_does_not_require_pyautogui(self):
         self.assertEqual(self.state("dismiss_memory_boost", modal_present=True,
