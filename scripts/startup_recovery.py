@@ -76,10 +76,10 @@ def inspect_source_dependencies(root: Path = ROOT) -> dict:
 def assess(
     operation: str,
     *,
-    win32_available: bool = False,
-    pyautogui_available: bool = False,
+    win32_available: bool | None = None,
+    pyautogui_available: bool | None = None,
     alternate_navigator_verified: bool = False,
-    modal_present: bool = False,
+    modal_present: bool | None = None,
     modal_known: bool = False,
     target_fresh: bool = False,
     save_authorized: bool = False,
@@ -109,20 +109,26 @@ def assess(
         return result("DENY_PROTECTED_OR_UNATTESTED_SAVE", "RECOVER_EXPLICIT_LAB_REGISTRY_PROVENANCE", "save_policy")
 
     if operation == "dismiss_memory_boost":
-        if not modal_present:
+        if modal_present is None:
+            return result("RECOVER_MODAL_OBSERVATION", "OBSERVE_CURRENT_MODAL_PRESENT_OR_ABSENT")
+        if modal_present is False:
             return result("ALREADY_CLEAR", "OBSERVE_FRESH_MAIN_MENU")
         if not modal_known:
             return result("OPERATOR_DECISION_REQUIRED", "CLASSIFY_UNKNOWN_MODAL_WITH_PLAYER", "player")
         if not target_fresh:
             return result("RECOVER_FRESH_MODAL_TARGET", "CAPTURE_CLIENT_AND_RESOLVE_CURRENT_X")
-        if not win32_available:
+        if win32_available is None:
+            return result("INSPECT_WIN32_ADAPTER", "VERIFY_CURRENT_HOST_WIN32_CAPABILITY")
+        if win32_available is False:
             return result("RECOVER_WIN32_ADAPTER", "INSPECT_EXISTING_WIN32_INPUT_AND_HOST_CAPABILITIES")
         if not host_admitted:
             return result("HOST_ADMISSION_REQUIRED", "RECHECK_PID_SCENE_IDLE_FOCUS_AND_INPUT_LEASE", "host")
         return result("READY_FOR_GUARDED_HOST_DISPATCH", "DISMISS_ONCE_AND_INDEPENDENTLY_READ_BACK", "host")
 
     # This is the *existing* PyAutoGUI template adapter, not all possible loaders.
-    if not pyautogui_available and not alternate_navigator_verified:
+    if pyautogui_available is None and not alternate_navigator_verified:
+        return result("INSPECT_TEMPLATE_ADAPTER", "PROBE_PYAUTOGUI_IN_SELECTED_PYTHON_INTERPRETER")
+    if pyautogui_available is False and not alternate_navigator_verified:
         return result("RECOVER_TEMPLATE_ADAPTER", "VERIFY_LOCAL_INTERPRETER_AND_EXISTING_SUPPORTED_NAVIGATOR")
     if not target_fresh:
         return result("RECOVER_FRESH_SAVE_TARGET", "OBSERVE_CURRENT_SAVE_PICKER_AND_EXACT_SLOT")
@@ -136,9 +142,20 @@ def assess(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--operation", choices=OPERATIONS, required=True)
-    for flag in ("win32_available", "pyautogui_available", "alternate_navigator_verified",
-                 "modal_present", "modal_known", "target_fresh", "save_authorized",
-                 "host_admitted", "human_active", "unresolved_effect"):
+    for name in ("win32", "pyautogui"):
+        option = name + "_available"
+        group = parser.add_mutually_exclusive_group()
+        group.add_argument("--" + name + "-available", action="store_const",
+                           const=True, dest=option, default=None)
+        group.add_argument("--" + name + "-missing", action="store_const",
+                           const=False, dest=option)
+    modal = parser.add_mutually_exclusive_group()
+    modal.add_argument("--modal-present", action="store_const",
+                       const=True, dest="modal_present", default=None)
+    modal.add_argument("--modal-absent", action="store_const",
+                       const=False, dest="modal_present")
+    for flag in ("alternate_navigator_verified", "modal_known", "target_fresh",
+                 "save_authorized", "host_admitted", "human_active", "unresolved_effect"):
         parser.add_argument("--" + flag.replace("_", "-"), action="store_true")
     args = parser.parse_args(argv)
     try:
