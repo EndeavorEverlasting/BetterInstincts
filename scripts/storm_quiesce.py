@@ -84,6 +84,34 @@ def _terminate(pid: int) -> dict:
     return {"pid": pid, "attempts": results}
 
 
+BATCH_LIMIT = 32  # bounded taskkill argv; reduces 337 one-PID subprocesses to 11
+
+
+def _terminate_batch(pids: list[int]) -> dict:
+    """No shell and never /T: bound the number of owned Sims PIDs per call."""
+    if not pids or len(pids) > BATCH_LIMIT or any(type(p) is not int or p <= 0 for p in pids):
+        raise StormQuiesceError("INVALID_STORM_TERMINATION_BATCH")
+    argv = ["taskkill.exe"]
+    for pid in pids:
+        argv.extend(["/PID", str(pid)])
+    argv.append("/F")
+    try:
+        completed = subprocess.run(
+            argv, check=False, capture_output=True, text=True, timeout=8,
+        )
+        return {
+            "pids": pids, "returncode": completed.returncode,
+            "timed_out": False,
+            "stdout": (completed.stdout or "").strip()[:400],
+            "stderr": (completed.stderr or "").strip()[:400],
+        }
+    except subprocess.TimeoutExpired:
+        return {
+            "pids": pids, "returncode": None,
+            "timed_out": True, "stdout": "", "stderr": "TimeoutExpired",
+        }
+
+
 def quiesce(root: Path = ROOT, *, execute: bool = False) -> dict:
     """Close only Sims storm images while SPAWN_STORM latch remains STOPPED."""
     latch = _require_spawn_storm_latch(root)
@@ -113,9 +141,20 @@ def quiesce(root: Path = ROOT, *, execute: bool = False) -> dict:
         if not remaining:
             break
         round_exec = {"round": round_index, "targets": sorted(remaining), "results": []}
-        for pid in sorted(remaining):
-            round_exec["results"].append(_terminate(pid))
-            time.sleep(0.02)
+        targets = sorted(remaining)
+        if len(targets) >= 4:
+            # Bulk arguments avoid hundreds of slow taskkill launches, and
+            # no descendant-tree switch is permitted (EA graphs can hang).
+            for offset in range(0, len(targets), BATCH_LIMIT):
+                _require_spawn_storm_latch(root)
+                round_exec["results"].append(
+                    _terminate_batch(targets[offset:offset + BATCH_LIMIT])
+                )
+        else:
+            for pid in targets:
+                _require_spawn_storm_latch(root)
+                round_exec["results"].append(_terminate(pid))
+                time.sleep(0.02)
         receipt["executions"].append(round_exec)
         time.sleep(0.35)
         try:
