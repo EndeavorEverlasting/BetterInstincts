@@ -232,9 +232,17 @@ class StormWatchdog:
         return self
 
     def __exit__(self, *_exc) -> None:
+        if (self._worker is not None and self.auto_quiesce
+                and not self.quiesce_attempted and
+                stop_status(self.root).get("reason") == "SPAWN_STORM"):
+            # The game can grow from 2-3 to hundreds after the launching
+            # subprocess returns. Keep this *bounded* observer alive for
+            # a short containment tail rather than abandon the incident.
+            self._stop_event.wait(5.0)
         self._stop_event.set()
         if self._worker is not None:
-            self._worker.join(timeout=FAST_INVENTORY_TIMEOUT_SECONDS + 0.5)
+            self._worker.join(timeout=60.0 if self.quiesce_attempted
+                              else FAST_INVENTORY_TIMEOUT_SECONDS + 0.5)
             if self._worker.is_alive():
                 self._latch("SPAWN_STORM" if self.quiesce_attempted
                             else "PROCESS_INVENTORY_UNTRUSTWORTHY")
