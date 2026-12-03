@@ -210,3 +210,16 @@ reuse invalidates pending menu input even when the slot or household is the
 same. Keep prior reviewed mechanic evidence and observe the current game's
 scene and save again. Runtime ownership and receipt fields live in
 [launch-journey.v1.json](../contracts/launch-journey.v1.json).
+
+## 2026-12-03 — automation stop and game-process independence
+
+STOP_REQUEST is an operator or storm-originated intention, not game process exit.
+AUTOMATION_QUIESCED requires acknowledgment from every active cooperating
+agent/runner/bridge; LAUNCH_BLOCKED is only admission proof. MOD_QUIESCED
+requires actual exact-build native mod readback, not host Python policy.
+GAME_PROCESS_EXIT_OBSERVED requires OS process-absence readback with process
+identity. OPERATOR_MANUAL_TERMINATION is separate firsthand intervention,
+never auto-attributed to an agent or native graceful shutdown. This distinction
+is enforced incrementally by scripts/activity_control.py and
+contracts/production-certification-lifecycle.v1.json, while uncoupled
+native mod adapter and external harness stop coverage remain OPEN.
