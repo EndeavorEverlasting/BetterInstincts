@@ -58,7 +58,14 @@
     "wm_close_single_attempt": true,
     "process_absence_readback_required": true,
     "failed_exit": "EXIT_UNVERIFIED_ESCALATE_OR_NATIVE_RECOVERY",
-    "never_suppress_player_prompt": true
+    "never_suppress_player_prompt": true,
+    "require_independent_fresh_game_save_catalog": true,
+    "catalog_source": "IN_GAME_SAVE_INVENTORY",
+    "catalog_scene": "MAIN_MENU",
+    "catalog_bound_to_exact_process": true,
+    "catalog_max_age_seconds": 120,
+    "require_distinct_original_and_new_save_slots": true,
+    "deny_if_catalog_unavailable": true
   },
   "merge_eligibility": {
     "standing_authority": "ROUTINE_FUNCTIONAL_HOST_VERIFIED_CHANGE",
