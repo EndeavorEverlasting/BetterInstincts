@@ -223,3 +223,22 @@ never auto-attributed to an agent or native graceful shutdown. This distinction
 is enforced incrementally by scripts/activity_control.py and
 contracts/production-certification-lifecycle.v1.json, while uncoupled
 native mod adapter and external harness stop coverage remain OPEN.
+
+## 2026-12-03 — capability-scoped runtime qualification (operator correction)
+
+HOST_COMPATIBILITY is a property of the *feature and its execution adapter*,
+not a referendum across every operating system. SOURCE_TESTED on any compatible
+environment can qualify portable policy code, but cannot prove a native Windows
+process launcher, Windows Job, or real Sims gameplay. A Windows-game-host
+candidate is eligible for exact-build Windows native/live certification, even
+when no Linux machine has Sims installed. Linux is independently relevant only
+to code that actually implements/supports Linux behavior.
+
+A source-only PR must not be promoted as HOST_VERIFIED merely because CI ran on
+Ubuntu. Conversely, a missing inapplicable OS test must not block a host that
+can run the feature. Runtime acceptance uses changed-behavior ownership,
+claimed supported environments, exact tested revision, before/after host effect,
+protected control and independent readback. If an effect is unproven, retain the
+accurate feature/branch evidence status rather than forbid testing itself.
+Machine owner: contracts/production-certification-lifecycle.v1.json
+runtime_evidence and merge_eligibility. P94 protects this distinction.
