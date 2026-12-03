@@ -119,3 +119,22 @@ Synthetic counts 2, 3, 4, 33, 100, 337 and sensor/fault paths are owned by
 `tests/test_storm_watchdog.py` and `tests/test_storm_quiesce.py`. Native
 Windows response time, autonomous host activation, Save As and graceful
 exit remain separate certification gates under issue #343.
+
+## 2026-12-03 — Independent P94 review: timeout and cleanup correctness
+
+The rapid watchdog uses a 4,200-second maximum, and the production runner
+passes the one-hour agent budget plus a 480-second startup/shutdown allowance.
+The monitor deadline is anchored to the **original prelaunch baseline**, not
+to worker scheduling. If the deadline expires while the session is active,
+the watchdog persists an `AUTOMATION_FAILURE` stop and an explicit
+`WATCHDOG_RUNTIME_DEADLINE_STOPPED` event, never silently dropping coverage.
+
+The separate approved storm-only quiesce now has a **120-second aggregate
+termination budget**. A non-daemon containment worker and a 150-second
+bounded join ensure the process cannot abandon in-flight Sims-only batches
+before the cleanup finishes; exhaustion leaves STOPPED and reports
+`STORM_QUIESCE_BUDGET_EXCEEDED` with last observed remaining count,
+never a fabricated zero. This corrects independent PR #346 P1/P2 review
+findings. CI tests for an expired watcher and partial cleanup are
+source-level proof only; actual Windows response/cleanup timing is a
+separate #343 host receipt.
