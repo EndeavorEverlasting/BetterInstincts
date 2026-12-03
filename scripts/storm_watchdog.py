@@ -19,13 +19,13 @@ from scripts.activity_control import (
     require_permit, request_stop, status as stop_status,
 )
 from scripts.smart_start import _checked_process_inventory, read_sims_processes
-from scripts.storm_quiesce import quiesce as storm_quiesce
+from scripts.storm_quiesce import QUIESCE_BUDGET_SECONDS, quiesce as storm_quiesce
 
 SCHEMA = "betterinstincts.storm-watchdog/v1"
 RECEIPT_DIR = Path("dist/game-host/storm-watchdog")
 POLL_SECONDS = 0.25
 FAST_INVENTORY_TIMEOUT_SECONDS = 2.0
-MAX_WATCH_SECONDS = 3600
+MAX_WATCH_SECONDS = 4200  # 3600s agent + bounded native start, handoff and reconciliation
 SUSPECT_COUNT = 2
 SEVERE_COUNT = 4
 
@@ -276,13 +276,24 @@ class StormWatchdog:
         return self.state
 
     def _run(self) -> None:
-        deadline = self.clock() + self.max_seconds
-        while not self.terminal and self.clock() < deadline:
-            if self._stop_event.wait(self.interval):
+        # Deadline is measured from the *initial prelaunch observation*;
+        # never refresh it on worker startup or silently outlive coverage.
+        deadline = self.started + self.max_seconds
+        while not self.terminal:
+            remaining = deadline - self.clock()
+            if remaining <= 0:
+                current = stop_status(self.root)
+                if current["state"] == "RUN_PERMITTED":
+                    self._latch("AUTOMATION_FAILURE")
+                self.state = "WATCHDOG_RUNTIME_DEADLINE_STOPPED"
+                self.terminal = True
+                self._emit(self.state, detail="MONITOR_ENDED_BEFORE_PRODUCTION_RUN")
+                break
+            if self._stop_event.wait(min(self.interval, remaining)):
                 break
             try:
                 self.sample_once()
-            except Exception as exc:  # noqa: BLE001 - fail closed on unexpected observer fault
+            except Exception as exc:  # noqa: BLE001 - fail closed on observer fault
                 self._latch("PROCESS_INVENTORY_UNTRUSTWORTHY")
                 self.state = "WATCHDOG_UNEXPECTED_FAILURE"
                 self._emit(self.state, detail=type(exc).__name__)
@@ -292,7 +303,7 @@ class StormWatchdog:
         self.arm()
         if not self.terminal:
             self._worker = threading.Thread(
-                target=self._run, name="BetterInstinctsStormWatchdog", daemon=True,
+                target=self._run, name="BetterInstinctsStormWatchdog", daemon=False,
             )
             self._worker.start()
         return self
@@ -307,7 +318,11 @@ class StormWatchdog:
             self._stop_event.wait(5.0)
         self._stop_event.set()
         if self._worker is not None:
-            self._worker.join(timeout=60.0 if self.quiesce_attempted
+            # The quiesce owner has a 120s aggregate budget plus final
+            # inventory. The non-daemon worker cannot be abandoned by process
+            # exit while those bounded Sims-only operations are in flight.
+            self._worker.join(timeout=QUIESCE_BUDGET_SECONDS + 30.0
+                              if self.quiesce_attempted
                               else FAST_INVENTORY_TIMEOUT_SECONDS + 0.5)
             if self._worker.is_alive():
                 self._latch("SPAWN_STORM" if self.quiesce_attempted
