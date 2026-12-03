@@ -115,10 +115,11 @@
     "stop_on_detected_spawn_storm": true,
     "never_auto_rearm": true,
     "reset_requires_operator_confirmation": true,
-    "reset_requires_current_windows_process_inventory_empty": true,
     "native_mod_quiescence": "UNIMPLEMENTED_REQUIRES_EXACT_BUILD_HOST_ADAPTER_PROOF",
     "game_exit_status": "SEPARATE_EVIDENCE",
-    "operator_manual_shutdown": "MUST_NOT_BE_MISCLASSIFIED_AS_GRACEFUL_AGENT_QUIT"
+    "operator_manual_shutdown": "MUST_NOT_BE_MISCLASSIFIED_AS_GRACEFUL_AGENT_QUIT",
+    "reset_requires_current_windows_process_inventory_stable_zero_or_one": true,
+    "reset_does_not_require_game_exit": true
   },
   "runtime_evidence": {
     "portability_principle": "FEATURE_SCOPED_COMPATIBLE_RUNTIME_NOT_ALL_OPERATING_SYSTEMS",
