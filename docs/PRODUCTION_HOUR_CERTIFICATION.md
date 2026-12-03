@@ -52,8 +52,9 @@ an OPEN game-host gate. Human operator closure must be reported as such.
 
 Rearm is not automatic. An authorized human may use:
 py -3 -m scripts.activity_control reset --operator-confirmed
-in an interactive terminal; this also requires a fresh empty Windows Sims
-process inventory. Repeated retries, alternate TS4 binaries, untrusted process
+in an interactive terminal; this requires two matching fresh Windows Sims
+process inventories with zero OR one stable exact game process. The game
+need not be closed just to reset cooperating automation. Repeated retries, alternate TS4 binaries, untrusted process
 inventory, or an invalid stop marker must not silently release the hold.
 After explicitly resetting an observed incident stop, the Windows host can
 execute a fresh bounded production certification. Prove source regressions
