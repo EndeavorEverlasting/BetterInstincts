@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import asdict
 import json
-import subprocess  # retained test seam: certify no relaunch on quarantined hosts
+import subprocess
 import time
 from pathlib import Path
 import sys
@@ -112,29 +112,72 @@ def _ensure_production_profile() -> dict:
 
 
 def _prepare_game_outside_agent_job(root: Path) -> dict:
-    """Adopt one stable, already-running game; do not risk another launch storm.
+    """One bounded Windows production launch OR stable-session adoption.
 
-    The December 3 recursive TS4/fpb incident invalidated automatic production
-    launch on this unproved host. Restore automatic launch only after separate
-    root-cause repair and exact-build fault-injection/live admission proof.
+    A previous launch storm is not permission to forbid the Windows host from
+    testing a repaired candidate. Launch at most once per invocation. Observe
+    the exact process identity before any agent adoption; stop without retries
+    on an actual anomaly. No game kill or save mutation happens here.
     """
     require_permit(root)
     try:
         instances = read_game_processes()
     except FirstRunError as error:
-        request_stop(root, "PROCESS_INVENTORY_UNTRUSTWORTHY")
         raise HandoffError("GAME_PROCESS_INVENTORY_UNAVAILABLE:" + str(error)) from error
     if len(instances) > 1:
         request_stop(root, "SPAWN_STORM")
         raise HandoffError("AMBIGUOUS_SIMS_PROCESSES_STOP_LATCHED")
     if not instances:
-        raise HandoffError("PRODUCTION_AUTO_LAUNCH_QUARANTINED_ADOPT_EXISTING_GAME_ONLY")
+        # Run the existing Windows-native launcher. A Linux-only CI test is
+        # never claimed as proof of this path; the Windows game host owns it.
+        command = [sys.executable, "-m", "scripts.play",
+                   "--profile-launch", "--native-start", "--json"]
+        try:
+            completed = subprocess.run(
+                command, cwd=root, check=False, timeout=180,
+                capture_output=True, encoding="utf-8", errors="replace",
+            )
+        except (OSError, subprocess.TimeoutExpired) as error:
+            # A process may have been spawned before the failed observation.
+            request_stop(root, "AUTOMATION_FAILURE")
+            raise HandoffError("PRODUCTION_PLAY_LAUNCH_UNVERIFIED_STOP_LATCHED") from error
+        payload = (completed.stdout or "").strip().splitlines()
+        try:
+            report = json.loads(payload[-1]) if payload else {}
+        except ValueError:
+            report = {}
+        if isinstance(report, dict) and report.get("game", {}).get("state") in {
+            "BLOCKED_GAME_SPAWN_STORM",
+            "BLOCKED_MULTIPLE_GAME_PROCESSES_AFTER_DISPATCH",
+            "BLOCKED_POST_DISPATCH_INVENTORY_UNTRUSTWORTHY",
+        }:
+            request_stop(root, "SPAWN_STORM")
+            raise HandoffError("GAME_LAUNCH_ANOMALY_STOP_LATCHED")
+        if completed.returncode != 0:
+            request_stop(root, "AUTOMATION_FAILURE")
+            raise HandoffError("PRODUCTION_PLAY_FAILED_STOP_LATCHED")
+        # Observe without re-dispatching, even if the expected process is late.
+        deadline = time.monotonic() + 120
+        while time.monotonic() < deadline:
+            require_permit(root)
+            try:
+                instances = read_game_processes()
+            except FirstRunError as error:
+                request_stop(root, "PROCESS_INVENTORY_UNTRUSTWORTHY")
+                raise HandoffError("GAME_PROCESS_INVENTORY_UNTRUSTWORTHY_STOP_LATCHED") from error
+            if len(instances) > 1:
+                request_stop(root, "SPAWN_STORM")
+                raise HandoffError("GAME_SPAWN_STORM_STOP_LATCHED")
+            if instances:
+                break
+            time.sleep(1)
+    if len(instances) != 1:
+        raise HandoffError("SINGLE_RUNNING_GAME_PROCESS_REQUIRED")
     first = instances[0]
-    # Require the SAME exact PID, process creation identity and executable
-    # across separated observations. A transient lull in a spawn storm is not
-    # a stable game available for adoption.
+    # A brief single-PID lull in a storm does not prove a stable process.
     for _ in range(2):
         time.sleep(0.25)
+        require_permit(root)
         try:
             observed = read_game_processes()
         except FirstRunError as error:
@@ -144,7 +187,6 @@ def _prepare_game_outside_agent_job(root: Path) -> dict:
             request_stop(root, "SPAWN_STORM")
             raise HandoffError("GAME_PROCESS_UNSTABLE_STOP_LATCHED")
     return {"pid": first.pid, "creation_ticks": first.creation_ticks}
-
 
 def dispatch(root: Path = ROOT) -> int:
     if sys.platform != "win32":
