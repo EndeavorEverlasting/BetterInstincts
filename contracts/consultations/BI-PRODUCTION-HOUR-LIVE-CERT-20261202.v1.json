@@ -3,8 +3,8 @@
   "id": "BI-PRODUCTION-HOUR-LIVE-CERT-20261202",
   "ontology": "contracts/ontology.v1.json",
   "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
-  "proposed_capability": "Distinct operator-invoked Windows Codex dispatch for a verified 60-minute ACTIVE production-play certification on the latest in-game save with protected originals and a new Save As; existing startup, native responder, game-authority and private evidence owners remain binding.",
-  "parent_objective": "Launch The Sims 4 today in production, play latest save autonomously for one real hour, Save As a new slot, evaluate observed decisions/gaps and build/fix missing functionality with MoonWake Sixth Gear.",
+  "proposed_capability": "One operator-invoked production certification lifecycle with a 60-minute Codex work budget and a minimum 30-minute meaningful attention target, separate from game runtime; latest-save selection, non-destructive new Save As, then safe verified game shutdown. Deterministic source can run continually when deployed and host-proven insights are eligible for guarded merges.",
+  "parent_objective": "Production play on latest in-game save, new Save As then exit Sims so idle game does not consume resources; one-hour agent token/time ceiling with a 30-minute meaningful-work floor, followed by evaluation, host-evidence-gated repository improvements and routine auto-merge under standing authorization.",
   "affected_concepts": [
     "PLAYER_INTENT",
     "GAME_SCENE",
@@ -39,30 +39,37 @@
   ],
   "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
   "evidence_ceiling": "SOURCE_AND_OFFLINE_DISPATCH_TEST_NOT_WINDOWS_GAMEPLAY_OR_NEW_SAVE_PROOF",
-  "player_save_control_impact": "New source files only dispatch an approved local Codex task through the existing checkout/lock/installed-CLI gate. They do not create game effects or read/write Sims saves. Production newest save remains protected and requires current player/game authorization; Save As a different new slot requires verified in-game outcome.",
-  "expected_outcome": "Provide one clear production-hour launcher and distinct task contract reusing game and native host ownership; require 3600 seconds of observed unpaused active play, event/outcome evidence, verified new Save As, then evidence-based source repair, without claiming local game control from GitHub.",
+  "player_save_control_impact": "Source dispatcher and evidence reader do not grant game save or input permission; latest protected save may only be selected by player under current policy, new Save As must be independently verified different, then a scoped graceful Windows close may request the exact observed game process to exit. No kill/force termination, no overwrite, no unapproved UI bypass.",
+  "expected_outcome": "Distinct dispatch, bounded agent lifecycle, executable read-only session/save/exit proof gate and host-admitted graceful process termination only after Save As; independently verify source and host. Keep agent attention budget independent of active game time.",
   "negative_tests": [
-    "Production hour task never reuses oldest disposable lab save or dev Video Gaming handoff as its target",
-    "Unknown/protected newest save cannot be auto-selected or silently overwritten",
-    "Missing installed Codex refuses dispatch",
-    "Non-Windows host cannot dispatch",
-    "Competing certification dispatcher is refused by existing checkout lock",
-    "Uncertain effects and human takeover cannot be counted as successful autonomous gameplay",
-    "Print handoff does not start game or agent",
-    "Exit status from Codex is preserved; successful subprocess exit does not prove 60 minutes or new Save As"
+    "Agent budget cannot exceed 3600 seconds per run; timeout is explicit and cannot claim success",
+    "Agent should attend to substantive bounded work for at least 1800 seconds where safe and useful; never pad time with fake focus or invented token spend",
+    "Game play length and agent token limit are independent concepts",
+    "Production latest save cannot silently become oldest lab save; protected selection remains player-owned",
+    "Graceful exit denied before independently verified non-overwriting Save As and same process identity",
+    "Unknown or mismatched process cannot be targeted for exit; no taskkill or TerminateProcess fallback",
+    "Game stop requires actual process-exit readback; dispatch alone is not proof",
+    "Historical dev-cert launcher is unchanged and overlapping dispatcher lock denies a second worker",
+    "Print-handoff and receipt-assessment modes cause no game or agent effects",
+    "Native host functioning code may auto-merge only when exact-head source tests/review and mainline rules also pass"
   ],
-  "rollback_path": "Revert only the new entrypoint, Windows wrapper, documentation, consultation and tests; preserve default Play and existing Continue certification path and all Sims saves.",
+  "rollback_path": "Revert the new production task launcher, time-budget/supervision, lifecycle evidence and graceful exit adapter only, restoring previous default Play and developer certification without touching original Sims saves or unrelated PRs.",
   "unresolved_unknowns": [
-    "Current Windows host and process identity are not available through this GitHub connector",
-    "Actual native game build, save roster, Codex permissions and exact-build responder require host evidence",
-    "Native 60-minute gameplay and Save As remain live verification gates"
+    "Host unavailable to current GitHub chat; no live game or save readback",
+    "Exact build and native responder exit control must be verified on the Windows Sims host",
+    "Per-sprint live agent attention, save, process-exit receipt and post-run repair/merge unproven"
   ],
   "files_expected": [
     "contracts/consultations/BI-PRODUCTION-HOUR-LIVE-CERT-20261202.v1.json",
     "scripts/production_hour_certification.py",
     "tests/test_production_hour_certification.py",
     "docs/PRODUCTION_HOUR_CERTIFICATION.md",
-    "Start-BetterInstincts-Production-Hour.cmd"
+    "Start-BetterInstincts-Production-Hour.cmd",
+    "contracts/production-certification-lifecycle.v1.json",
+    "scripts/production_lifecycle.py",
+    "scripts/production_graceful_exit.py",
+    "tests/test_production_lifecycle.py",
+    "tests/test_production_graceful_exit.py"
   ],
   "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE"
 }
