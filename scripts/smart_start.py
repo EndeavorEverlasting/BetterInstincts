@@ -22,9 +22,15 @@ from betterinstincts.first_run import (
     FirstRunError, discover_game_installs, launch_game, select_game,
 )
 
-SIMGAME_NAMES = frozenset({"ts4_x64.exe", "ts4.exe"})
+SIMGAME_NAMES = frozenset({"ts4_x64.exe", "ts4.exe", "ts4_x64_fpb.exe"})
+# Feature-preview and retail images both count. More than a small handful after
+# dispatch is a recursive spawn storm, not a adoptable host session.
+MAX_ADOPTABLE_SIMS_PROCESSES = 3
 MAX_TASKLIST_CHARS = 1_000_000
 MAX_PROCESS_ROWS = 8192
+_CIM_NAME_FILTER = (
+    "Name='TS4_x64.exe' OR Name='TS4.exe' OR Name='TS4_x64_fpb.exe'"
+)
 
 
 def read_sims_processes(
@@ -151,12 +157,56 @@ def auto_start(
     try:
         after = _checked_process_inventory(process_reader())
         observation_state = "PROCESS_NAME_SNAPSHOT_OBSERVED"
-    except FirstRunError:
+    except FirstRunError as exc:
         # Game dispatch already happened: never retry it because observation
         # failed. Withhold the PID and preserve the unknown-outcome boundary.
+        # Oversized inventories are treated as spawn storms when the reader
+        # already saw too many Sims images during the same dispatch window.
         after = {}
         observation_state = "PROCESS_INVENTORY_UNAVAILABLE_AFTER_DISPATCH"
+        if str(exc) in {
+            "PROCESS_INVENTORY_UNAVAILABLE_OR_TOO_LARGE",
+            "GAME_PROCESS_IDENTITY_UNAVAILABLE",
+        }:
+            return {
+                "state": "BLOCKED_GAME_SPAWN_STORM",
+                "reason": "POST_DISPATCH_PROCESS_INVENTORY_UNBOUNDED",
+                "game_executable": str(target),
+                "dispatch_process_id": dispatched.get("process_id"),
+                "observed_game_process_id": None,
+                "observed_process_count": None,
+                "process_observation_state": observation_state,
+                "menu_state": "NOT_OBSERVED",
+                "automatic_input": False,
+                "save_selection": "PLAYER_ONLY_NO_AUTOMATIC_RESUME",
+                "next_step": (
+                    "Stop the runaway Sims process tree on the host, restore a "
+                    "single stable TS4 process, then rerun Play. Do not adopt "
+                    "an ambiguous multi-process session."
+                ),
+                "proof_ceiling": "PROCESS_DISPATCH_ONLY_SPAWN_STORM_NOT_ADOPTED",
+            }
     observed = sorted(after)
+    if len(observed) > MAX_ADOPTABLE_SIMS_PROCESSES:
+        return {
+            "state": "BLOCKED_GAME_SPAWN_STORM",
+            "reason": "POST_DISPATCH_SIMS_PROCESS_COUNT_EXCEEDED",
+            "game_executable": str(target),
+            "dispatch_process_id": dispatched.get("process_id"),
+            "observed_game_process_id": None,
+            "observed_process_count": len(observed),
+            "observed_process_ids": observed,
+            "process_observation_state": observation_state,
+            "menu_state": "NOT_OBSERVED",
+            "automatic_input": False,
+            "save_selection": "PLAYER_ONLY_NO_AUTOMATIC_RESUME",
+            "next_step": (
+                "Stop the runaway Sims process tree on the host, restore a "
+                "single stable TS4 process, then rerun Play. Do not adopt "
+                "an ambiguous multi-process session."
+            ),
+            "proof_ceiling": "PROCESS_DISPATCH_ONLY_SPAWN_STORM_NOT_ADOPTED",
+        }
     return {
         "state": "GAME_LAUNCH_DISPATCHED_SAVE_HANDOFF",
         "game_executable": str(target),
@@ -190,7 +240,7 @@ def read_game_processes(runner: Callable[..., object] = subprocess.run) -> tuple
         "[Console]::OutputEncoding = [Text.UTF8Encoding]::new(); "
         "$ErrorActionPreference = 'Stop'; "
         "$rows = @(Get-CimInstance Win32_Process "
-        "-Filter \"Name='TS4_x64.exe' OR Name='TS4.exe'\" | ForEach-Object { "
+        f"-Filter \"{_CIM_NAME_FILTER}\" | ForEach-Object {{ "
         "[pscustomobject]@{pid=$_.ProcessId; "
         "creation_ticks=$_.CreationDate.ToUniversalTime().Ticks.ToString(); "
         "executable=$_.ExecutablePath; "

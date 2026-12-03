@@ -112,20 +112,42 @@ def _ensure_production_profile() -> dict:
 
 def _prepare_game_outside_agent_job(root: Path) -> dict:
     """Adopt one existing game or start production OUTSIDE the Codex job tree."""
-    instances = read_game_processes()
+    try:
+        instances = read_game_processes()
+    except FirstRunError as error:
+        raise HandoffError("GAME_PROCESS_INVENTORY_UNAVAILABLE:" + str(error)) from error
     if len(instances) > 1:
         raise HandoffError("AMBIGUOUS_SIMS_PROCESSES")
     if not instances:
+        # Windows production hosts use the documented --native-start path so a
+        # missing Docker CLI cannot mask the real game-process admission gate.
+        command = [
+            sys.executable, "-m", "scripts.play",
+            "--profile-launch", "--native-start", "--json",
+        ]
         try:
-            subprocess.run(
-                [sys.executable, "-m", "scripts.play", "--profile-launch", "--json"],
-                cwd=root, check=False, timeout=180,
+            completed = subprocess.run(
+                command, cwd=root, check=False, timeout=180,
+                capture_output=True, encoding="utf-8", errors="replace",
             )
         except (OSError, subprocess.TimeoutExpired) as error:
             raise HandoffError("PRODUCTION_PLAY_LAUNCH_UNVERIFIED") from error
+        payload = (completed.stdout or "").strip().splitlines()
+        try:
+            report = json.loads(payload[-1]) if payload else {}
+        except ValueError:
+            report = {}
+        if isinstance(report, dict) and report.get("game", {}).get("state") == (
+                "BLOCKED_GAME_SPAWN_STORM"):
+            raise HandoffError("GAME_SPAWN_STORM_AFTER_DISPATCH")
         deadline = time.monotonic() + 120
         while time.monotonic() < deadline:
-            instances = read_game_processes()
+            try:
+                instances = read_game_processes()
+            except FirstRunError as error:
+                raise HandoffError(
+                    "GAME_SPAWN_STORM_OR_INVENTORY_UNAVAILABLE:" + str(error)
+                ) from error
             if len(instances) > 1:
                 raise HandoffError("AMBIGUOUS_SIMS_PROCESSES")
             if instances:
