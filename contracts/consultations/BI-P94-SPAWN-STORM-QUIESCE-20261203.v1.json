@@ -1,0 +1,68 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-P94-SPAWN-STORM-QUIESCE-20261203",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "parent_objective": "When a Sims spawn storm is already latched, give the Windows host a deterministic, receipt-backed way to close only Sims game images so certification can recover without silent recursive relaunch or save mutation.",
+  "proposed_capability": "Add scripts.storm_quiesce that runs only while the activity stop latch reason is SPAWN_STORM, inventories TS4/TS4_x64/TS4_x64_fpb processes, terminates only those images, writes before/after PID receipts, and leaves the STOPPED latch in place until a later standing rearm with stable 0/1 inventory.",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "GAME_PROCESS_INSTANCE",
+    "CONTROL_PERMIT",
+    "OBSERVATION",
+    "PROOF_RECEIPT"
+  ],
+  "relevant_canonical_owners": [
+    "scripts/storm_quiesce.py",
+    "scripts/activity_control.py",
+    "scripts/smart_start.py",
+    ".cursor/hooks/operator_boundary.py",
+    "docs/incidents/BI-PRODUCTION-SPAWN-STORM-20261203.md"
+  ],
+  "game_build_scope": "EXACT_GAME_BUILD:1.121.361.1020",
+  "player_save_control_impact": "Terminates only recognized Sims game process images during an already-latched SPAWN_STORM. No save file reads/writes, no OS/HID changes, no automatic rearm, no recursive launch.",
+  "expected_outcome": "Operator-authorized storm cleanup becomes a reviewed CLI/hook entrypoint with durable receipts distinguishing AUTOMATION_STOP_REQUESTED from STORM_PROCESSES_QUIESCED; normal emergency stop remains non-killing.",
+  "negative_tests": [
+    "Refuse quiesce when latch is absent or reason is not SPAWN_STORM",
+    "Refuse quiesce on non-Windows hosts",
+    "Do not terminate non-Sims processes",
+    "Do not clear the SPAWN_STORM latch as a side effect of quiesce",
+    "Do not launch or rearm"
+  ],
+  "rollback_path": "Revert scripts/storm_quiesce.py, its tests, hook ENTRYPOINT and incident doc notes; leave activity_control stop/status/reset unchanged.",
+  "unresolved_unknowns": [
+    "Root cause of recursive TS4_x64_fpb spawn on this install including winmm.dll ProductName remains unproven"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-P94-SPAWN-STORM-QUIESCE-20261203.v1.json",
+    "scripts/storm_quiesce.py",
+    "tests/test_storm_quiesce.py",
+    "Stop-BetterInstincts-Automation.cmd",
+    "scripts/smart_start.py",
+    "tests/test_activity_control.py",
+    "docs/incidents/BI-PRODUCTION-SPAWN-STORM-20261203.md",
+    "docs/LEDGER.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-004",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-007",
+    "BI-ONT-008",
+    "BI-ONT-009",
+    "BI-ONT-010",
+    "BI-ONT-011",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-014",
+    "BI-ONT-015",
+    "BI-ONT-016",
+    "BI-ONT-017",
+    "BI-ONT-018"
+  ],
+  "evidence_ceiling": "HOST_STORM_QUIESCE_RECEIPT_NOT_GAMEPLAY_CERT"
+}
