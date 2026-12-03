@@ -112,7 +112,7 @@ def _ensure_production_profile() -> dict:
     return profile
 
 
-def _prepare_game_outside_agent_job(root: Path) -> dict:
+def _prepare_game_outside_agent_job(root: Path, *, on_native_dispatch=None) -> dict:
     """One bounded Windows production launch OR stable-session adoption.
 
     A previous launch storm is not permission to forbid the Windows host from
@@ -133,6 +133,8 @@ def _prepare_game_outside_agent_job(root: Path) -> dict:
         # never claimed as proof of this path; the Windows game host owns it.
         command = [sys.executable, "-m", "scripts.play",
                    "--profile-launch", "--native-start", "--json"]
+        if on_native_dispatch is not None:
+            on_native_dispatch()
         try:
             completed = subprocess.run(
                 command, cwd=root, check=False, timeout=180,
@@ -211,7 +213,7 @@ def dispatch(root: Path = ROOT) -> int:
     receipt_path = root / RECEIPT_DIR / (run_id + ".json")
     with checkout_dispatch(root):
         with StormWatchdog(root, max_seconds=AGENT_SECONDS + 480) as watchdog:
-            _prepare_game_outside_agent_job(root)
+            _prepare_game_outside_agent_job(root, on_native_dispatch=watchdog.note_owned_launch)
             timed_out = False
             supervised = False
             try:
