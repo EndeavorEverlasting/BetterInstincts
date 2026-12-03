@@ -25,7 +25,10 @@
     "betterinstincts/save_policy.py",
     "docs/LIVE_CERTIFICATION_HANDOFF.md",
     "contracts/save-policy.v1.json",
-    "docs/LIVE_CERT.md"
+    "docs/LIVE_CERT.md",
+    "contracts/human-first-harness.v1.json",
+    "betterinstincts/control_handoff.py",
+    "betterinstincts/effect_authority.py"
   ],
   "invariants_checked": [
     "BI-ONT-001",
@@ -51,7 +54,8 @@
     "Game stop requires actual process-exit readback; dispatch alone is not proof",
     "Historical dev-cert launcher is unchanged and overlapping dispatcher lock denies a second worker",
     "Print-handoff and receipt-assessment modes cause no game or agent effects",
-    "Native host functioning code may auto-merge only when exact-head source tests/review and mainline rules also pass"
+    "Native host functioning code may auto-merge only when exact-head source tests/review and mainline rules also pass",
+    "New WM_CLOSE caller must be registered in the canonical human-first effect inventory and require actual double idle/admission and exclusive screen ownership"
   ],
   "rollback_path": "Revert the new production task launcher, time-budget/supervision, lifecycle evidence and graceful exit adapter only, restoring previous default Play and developer certification without touching original Sims saves or unrelated PRs.",
   "unresolved_unknowns": [
@@ -69,7 +73,8 @@
     "scripts/production_lifecycle.py",
     "scripts/production_graceful_exit.py",
     "tests/test_production_lifecycle.py",
-    "tests/test_production_graceful_exit.py"
+    "tests/test_production_graceful_exit.py",
+    "contracts/human-first-harness.v1.json"
   ],
   "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE"
 }
