@@ -81,6 +81,34 @@ class SmartStartTests(unittest.TestCase):
         self.assertEqual(result["state"], "BLOCKED_MULTIPLE_ACTIVE_GAMES")
         launch.assert_not_called()
 
+    def test_feature_preview_image_counts_in_inventory(self):
+        runner = Mock(return_value=SimpleNamespace(
+            stdout='"TS4_x64_fpb.exe","9001","Console","1","500 K"\n'
+        ))
+        with patch.object(smart_start.sys, "platform", "win32"):
+            self.assertEqual(
+                smart_start.read_sims_processes(runner),
+                {9001: "TS4_x64_fpb.exe"},
+            )
+
+    def test_post_dispatch_spawn_storm_is_not_adopted(self):
+        launch = Mock(return_value={
+            "state": "GAME_LAUNCH_DISPATCHED_NOT_LIVE_MODE", "process_id": 72,
+        })
+        storm = {pid: "TS4_x64.exe" for pid in range(100, 108)}
+        chosen = Path("C:/EA Games/The Sims 4/Game/Bin/TS4_x64.exe")
+        with patch.object(smart_start.sys, "platform", "win32"), patch.object(
+            smart_start, "select_game", return_value=chosen,
+        ):
+            result = smart_start.auto_start(
+                process_reader=Mock(side_effect=[{}, {}, storm]),
+                discoverer=lambda: [chosen], launcher=launch,
+            )
+        self.assertEqual(result["state"], "BLOCKED_GAME_SPAWN_STORM")
+        self.assertEqual(result["observed_process_count"], 8)
+        self.assertIsNone(result["observed_game_process_id"])
+        self.assertIn("runaway", result["next_step"].lower())
+
     def test_missing_and_ambiguous_installations_retain_manual_picker(self):
         launch = Mock()
         with patch.object(smart_start.sys, "platform", "win32"):

@@ -1,0 +1,67 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-SMART-START-SPAWN-STORM-20261203",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Detect recursive Sims process spawn storms (including TS4_x64_fpb.exe) after production Play dispatch, fail closed before adopting an ambiguous host session, and let the production-hour launcher use the documented Windows --native-start path when Docker is absent.",
+  "parent_objective": "Production live certification requires a single observed Sims process; a host that forks hundreds of TS4_x64/TS4_x64_fpb children must abort launch admission rather than continuing under AMBIGUOUS or oversized inventory failures.",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "GAME_PROCESS_INSTANCE",
+    "OBSERVATION",
+    "PROOF_RECEIPT",
+    "CONTROL_PERMIT"
+  ],
+  "relevant_canonical_owners": [
+    "scripts/smart_start.py",
+    "scripts/play.py",
+    "scripts/production_hour_certification.py",
+    "docs/FIRST_RUN.md",
+    "docs/PRODUCTION_HOUR_CERTIFICATION.md"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-004",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-007",
+    "BI-ONT-008",
+    "BI-ONT-009",
+    "BI-ONT-010",
+    "BI-ONT-011",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-014",
+    "BI-ONT-015",
+    "BI-ONT-016",
+    "BI-ONT-017",
+    "BI-ONT-018"
+  ],
+  "game_build_scope": "EXACT_GAME_BUILD:1.121.361.1020",
+  "evidence_ceiling": "HOST_OBSERVED_SPAWN_STORM_AND_SOURCE_REGRESSION_NOT_FULL_GAMEPLAY_CERT",
+  "player_save_control_impact": "No save files are read or written. Spawn-storm detection only abstains from adopting a multi-process host and does not authorize force-kill; host recovery remains an operator/safety action outside Play admission.",
+  "expected_outcome": "SIMGAME inventory includes the feature-preview binary; post-dispatch counts above a small bound return BLOCKED_GAME_SPAWN_STORM; production-hour prepare uses --native-start so Docker absence does not mask the real Windows launch path.",
+  "negative_tests": [
+    "TS4_x64_fpb.exe counts toward Sims process inventory and multiple-active blocks",
+    "Post-dispatch inventory with more than three Sims images is classified as spawn storm, not a successful single-process handoff",
+    "Production-hour prepare invokes play with --native-start",
+    "Existing single-process and already-running paths remain unchanged",
+    "No TerminateProcess or taskkill is introduced into Play or production-hour admission"
+  ],
+  "rollback_path": "Revert the smart_start inventory/storm classification and production-hour native-start prepare arguments only.",
+  "unresolved_unknowns": [
+    "Root cause of the recursive re-exec on this install (observed winmm.dll ProductName EA Emulator) remains an install-local defect outside repository authority",
+    "Stable single-process launch and latest-save gameplay certification remain open until the host yields one process"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-SMART-START-SPAWN-STORM-20261203.v1.json",
+    "scripts/smart_start.py",
+    "tests/test_smart_start.py",
+    "scripts/production_hour_certification.py",
+    "tests/test_production_hour_certification.py",
+    "scripts/play.py"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE"
+}

@@ -39,6 +39,9 @@ LAUNCH_GUIDANCE = {
         '--game-exe "C:\\path\\to\\Game\\Bin\\TS4_x64.exe".',
     "BLOCKED_MULTIPLE_ACTIVE_GAMES":
         "Choose which open game to keep. Rerun when only one Sims process remains.",
+    "BLOCKED_GAME_SPAWN_STORM":
+        "A recursive Sims process storm was observed after launch. Stop the "
+        "runaway TS4/TS4_x64_fpb tree, restore one stable process, then rerun.",
     "SIMS_STARTED_DURING_PREFLIGHT_NO_DUPLICATE_LAUNCH":
         "The Sims 4 started while the launcher was checking. Continue in that game.",
     "GAME_DISPATCH_RESULT_UNTRUSTWORTHY":
