@@ -87,11 +87,16 @@ def _terminate(pid: int) -> dict:
 BATCH_LIMIT = 32  # bounded taskkill argv; reduces 337 one-PID subprocesses to 11
 
 
-def _terminate_batch(pids: list[int]) -> dict:
-    """No shell and never /T: bound the number of owned Sims PIDs per call."""
-    if not pids or len(pids) > BATCH_LIMIT or any(type(p) is not int or p <= 0 for p in pids):
+def _terminate_batch(image: str, pids: list[int]) -> dict:
+    """Exact image filter protects against PID reuse into a non-Sims process.
+
+    The documented taskkill CLI supports /FI with repeated /PID arguments.
+    Never invoke a shell, a wildcard image or a descendant-tree kill.
+    """
+    if (image not in SIMGAME_NAMES or not pids or len(pids) > BATCH_LIMIT
+            or any(type(p) is not int or p <= 0 for p in pids)):
         raise StormQuiesceError("INVALID_STORM_TERMINATION_BATCH")
-    argv = ["taskkill.exe"]
+    argv = ["taskkill.exe", "/FI", "IMAGENAME eq " + image]
     for pid in pids:
         argv.extend(["/PID", str(pid)])
     argv.append("/F")
@@ -145,11 +150,13 @@ def quiesce(root: Path = ROOT, *, execute: bool = False) -> dict:
         if len(targets) >= 4:
             # Bulk arguments avoid hundreds of slow taskkill launches, and
             # no descendant-tree switch is permitted (EA graphs can hang).
-            for offset in range(0, len(targets), BATCH_LIMIT):
-                _require_spawn_storm_latch(root)
-                round_exec["results"].append(
-                    _terminate_batch(targets[offset:offset + BATCH_LIMIT])
-                )
+            for image in sorted(set(remaining.values())):
+                image_pids = [pid for pid in targets if remaining[pid] == image]
+                for offset in range(0, len(image_pids), BATCH_LIMIT):
+                    _require_spawn_storm_latch(root)
+                    round_exec["results"].append(
+                        _terminate_batch(image, image_pids[offset:offset + BATCH_LIMIT])
+                    )
         else:
             for pid in targets:
                 _require_spawn_storm_latch(root)
