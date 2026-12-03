@@ -251,3 +251,20 @@ from a feature branch, with at most one launch per admitted run and a tested
 stop/recovery mechanism. Honest incomplete host evidence does not justify
 permanently disabling the product's Windows certification launcher. Preserve
 distinct statuses for tested source, merged code, and host-observed behavior.
+
+## 2026-12-03 — Existing authorization is actionable, safety observation remains independent
+
+For BetterInstincts production recovery, standing operator delegation is the
+authorization source for approved stop/status, `reset --operator-confirmed`,
+bounded certification dispatch, feature-branch commits/push and provider
+PR-ready transitions. Requiring another typed phrase, TTY, chat reply or
+manual PR form after this delegation is a governance regression. The guard
+must recognize fixed reviewed entrypoints; provider APIs can carry Git
+operations when an IDE wrapper cannot express literal safe argv.
+
+A standing grant is not an observed healthy game. Reset requires two fresh
+matching zero-or-one Windows game-process snapshots; a previous storm or
+ambiguous inventory must still block recursive replay. Preserve user saves,
+human input, game process identity, native-mod quiescence and fresh
+protected-control proof. SOURCE_TESTED, PR_READY, PR_MERGED,
+HOST_VERIFIED and GAMEPLAY_CERTIFIED are independently recorded.
