@@ -25,7 +25,7 @@
       "FEATURE_BRANCH_GIT_STAGE_COMMIT_PUSH_INTEGRATION",
       "CLEAN_FETCHED_FEATURE_BRANCH_CHECKOUT",
       "P94_INDEPENDENT_STOP_CMD_POWERSHELL_PYTHON_STATUS",
-      "P94_OPERATOR_INTERACTIVE_REARM_ONLY"
+      "P94_REVIEWED_STANDING_DELEGATION_REARM"
     ],
     "file_actions": {
       "delete": "DENY_ALL_AGENT_DELETE",
@@ -90,7 +90,9 @@
       "proof": "INDEPENDENT_NATIVE_GAME_SESSION_SAVE_AND_EXIT_RECEIPTS",
       "stop_control": "Stop-BetterInstincts-Automation.cmd or py -3 -m scripts.activity_control stop; neither shuts down The Sims nor proves native mod quiescence",
       "stop_status": "py -3 -m scripts.activity_control status; STOPPED exit 2 is expected evidence of an active latch",
-      "rearm": "py -3 -m scripts.activity_control reset --operator-confirmed; CLI requires a real interactive Windows terminal, an operator-typed phrase and two stable process inventories"
+      "rearm": "py -3 -m scripts.activity_control reset --operator-confirmed; reviewed standing delegation is sufficient, with no TTY or typed phrase; two fresh matching 0/1 Windows Sims process inventories still required; no recursive retry",
+      "pr_ready": "AUTHORIZED_AGENT_OR_PROVIDER_READY_FOR_REVIEW_TRANSITION_NO_USER_SUBMISSION_FORM",
+      "rearm_is_not_game_proof": true
     }
   },
   "coexistence": {
