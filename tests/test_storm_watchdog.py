@@ -46,6 +46,7 @@ class StormWatchdogTests(unittest.TestCase):
         })
         guard = watch.StormWatchdog(self.root, inventory=reader, quiesce=cleaner)
         guard.arm()
+        guard.note_owned_launch()
         self.assertEqual(guard.sample_once(), "WATCHDOG_SUSPECT_STOPPED")
         self.assertEqual(activity_control.status(self.root)["reason"], "SPAWN_STORM")
         cleaner.assert_not_called()
@@ -71,6 +72,7 @@ class StormWatchdogTests(unittest.TestCase):
                         side_effect=[{}, processes(count), processes(count)]
                     ), quiesce=cleaner)
                     guard.arm()
+                    guard.note_owned_launch()
                     self.assertEqual(guard.sample_once(), "WATCHDOG_STORM_QUIESCED")
                     cleaner.assert_called_once_with(root, execute=True)
                     self.assertEqual(activity_control.status(root)["reason"], "SPAWN_STORM")
@@ -146,6 +148,7 @@ class StormWatchdogTests(unittest.TestCase):
             side_effect=[{}, processes(4), processes(4)]
         ), quiesce=cleaner)
         guard.arm()
+        guard.note_owned_launch()
         self.assertEqual(guard.sample_once(), "WATCHDOG_STORM_QUIESCE_UNVERIFIED")
         self.assertEqual(guard.sample_once(), "WATCHDOG_STORM_QUIESCE_UNVERIFIED")
         cleaner.assert_called_once()
@@ -262,6 +265,33 @@ class StormWatchdogTests(unittest.TestCase):
     def test_full_agent_budget_includes_start_and_shutdown_guard_band(self):
         from scripts.production_hour_certification import AGENT_SECONDS
         self.assertGreaterEqual(watch.MAX_WATCH_SECONDS, AGENT_SECONDS + 480)
+
+
+    def test_zero_baseline_without_owned_launch_never_kills_new_player_game(self):
+        cleanup = Mock()
+        watchdog = watch.StormWatchdog(self.root, inventory=Mock(
+            side_effect=[{}, processes(4), processes(4)]
+        ), quiesce=cleanup)
+        watchdog.arm()
+        self.assertTrue(watchdog.auto_quiesce)
+        self.assertFalse(watchdog.owned_launch_dispatched)
+        self.assertEqual(watchdog.sample_once(),
+                         "WATCHDOG_UNOWNED_GAME_PROTECTED_NO_AUTO_KILL")
+        cleanup.assert_not_called()
+        self.assertEqual(activity_control.status(self.root)["reason"], "SPAWN_STORM")
+
+    def test_owned_launch_token_requires_clean_zero_baseline_and_one_dispatch(self):
+        guard = watch.StormWatchdog(self.root, inventory=lambda: {})
+        guard.arm()
+        guard.note_owned_launch()
+        self.assertTrue(guard.owned_launch_dispatched)
+        with self.assertRaisesRegex(watch.StormWatchdogError, "NOT_ADMITTED"):
+            guard.note_owned_launch()
+        with tempfile.TemporaryDirectory() as directory:
+            game = watch.StormWatchdog(Path(directory), inventory=lambda: processes(1))
+            game.arm()
+            with self.assertRaisesRegex(watch.StormWatchdogError, "NOT_ADMITTED"):
+                game.note_owned_launch()
 
 
 if __name__ == "__main__":
