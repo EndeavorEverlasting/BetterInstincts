@@ -166,7 +166,7 @@
     "containment_tail_seconds": 5,
     "receipt": "dist/game-host/storm-watchdog/watch-*.json",
     "native_mod_ack": "INDEPENDENT_UNPROVED",
-    "host_latency": "UNMEASURED_CI_IS_NOT_WINDOWS_RUNTIME_EVIDENCE",
+    "host_latency": "NOMINAL_250MS_POLL;_ACTUAL_WINDOWS_SENSOR_AND_CONTAINMENT_LATENCY_UNMEASURED",
     "operator_status": "NO_RENEWED_APPROVAL_FOR_PREAUTHORISED_BOUNDED_CONTAINMENT",
     "forbidden": [
       "SHELL_COMPOSITION",
@@ -175,6 +175,8 @@
       "ORIGINAL_SAVE_MUTATION",
       "HID_OR_OS_SETTINGS_MUTATION",
       "CLAIM_SAVE_EXIT_OR_NATIVE_MOD_ACK_FROM_STOP_MARKER"
-    ]
+    ],
+    "primary_sensor": "READ_ONLY_WIN32_TOOLHELP32_SNAPSHOT_NO_CHILD_PROCESS",
+    "fallback_sensor": "ONE_BOUNDED_TASKLIST_CSV_PROBE_TIMEOUT_2_SECONDS"
   }
 }
