@@ -128,6 +128,7 @@ class StormWatchdog:
         self.started: float | None = None
         self.armed = False
         self.auto_quiesce = False
+        self.owned_launch_dispatched = False
         self.terminal = False
         self.quiesce_attempted = False
         self.state = "NOT_STARTED"
@@ -167,12 +168,24 @@ class StormWatchdog:
             self.state = "WATCHING_OWNED_LAUNCH"
         return self
 
+    def note_owned_launch(self) -> None:
+        """Only the exact supervised game-start seam can enable auto-cleanup.
+
+        An empty baseline alone does not prove that a subsequently observed
+        player-launched game belongs to this automation run.
+        """
+        if (not self.armed or self.terminal or not self.auto_quiesce
+                or self.owned_launch_dispatched):
+            raise StormWatchdogError("WATCHDOG_OWNED_LAUNCH_NOT_ADMITTED")
+        require_permit(self.root)
+        self.owned_launch_dispatched = True
+
     def _emit(self, state: str, count: int | None = None, detail: str | None = None) -> None:
         event = {
             "schema": SCHEMA, "state": state, "count": count, "detail": detail,
             "elapsed_ms": (None if self.started is None else
                            int((self.clock() - self.started) * 1000)),
-            "auto_quiesce_authorized": self.auto_quiesce,
+            "auto_quiesce_authorized": self.auto_quiesce and self.owned_launch_dispatched,
             "stop": stop_status(self.root),
             "created_at_unix": int(time.time()),
         }
@@ -249,8 +262,10 @@ class StormWatchdog:
         if len(confirmed) < SEVERE_COUNT:
             self.state = "WATCHDOG_SEVERE_NOT_CONFIRMED_STOPPED"
             return self.state
-        if not self.auto_quiesce:
-            self.state = "WATCHDOG_EXISTING_GAME_PROTECTED_NO_AUTO_KILL"
+        if not self.auto_quiesce or not self.owned_launch_dispatched:
+            self.state = ("WATCHDOG_EXISTING_GAME_PROTECTED_NO_AUTO_KILL"
+                          if not self.auto_quiesce
+                          else "WATCHDOG_UNOWNED_GAME_PROTECTED_NO_AUTO_KILL")
             self.terminal = True
             self._emit(self.state, count=len(confirmed))
             return self.state
