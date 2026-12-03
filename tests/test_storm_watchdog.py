@@ -160,7 +160,7 @@ class StormWatchdogTests(unittest.TestCase):
         self.assertEqual(runner.call_args.kwargs["timeout"], 2.0)
 
     def test_limits_reject_unbounded_watchdog(self):
-        for seconds in (0, 3601):
+        for seconds in (0, 4201):
             with self.assertRaisesRegex(watch.StormWatchdogError, "BOUNDS_INVALID"):
                 watch.StormWatchdog(self.root, max_seconds=seconds)
         for interval in (0.0, 3.0):
@@ -232,6 +232,36 @@ class StormWatchdogTests(unittest.TestCase):
                 with self.assertRaisesRegex(OSError, "UNTRUSTWORTHY"):
                     watch._native_sims_inventory()
         self.assertEqual(duplicate.closed, [123])
+
+
+    def test_monitor_runtime_deadline_latches_stop_instead_of_silent_expiry(self):
+        now = [0.0]
+        watcher = watch.StormWatchdog(self.root, inventory=lambda: {},
+                                      max_seconds=10, clock=lambda: now[0])
+        watcher.arm()
+        now[0] = 11.0
+        watcher._run()
+        self.assertTrue(watcher.terminal)
+        self.assertEqual(watcher.state, "WATCHDOG_RUNTIME_DEADLINE_STOPPED")
+        self.assertEqual(activity_control.status(self.root)["reason"], "AUTOMATION_FAILURE")
+        self.assertTrue(any(e["state"] == "WATCHDOG_RUNTIME_DEADLINE_STOPPED"
+                            for e in watcher.events))
+
+    def test_non_daemon_containment_worker_is_joined_for_global_quiesce_budget(self):
+        with patch.object(watch.threading, "Thread") as thread_factory:
+            thread = thread_factory.return_value
+            thread.is_alive.return_value = False
+            with watch.StormWatchdog(self.root, inventory=lambda: {}) as observer:
+                observer.quiesce_attempted = True
+            self.assertFalse(thread_factory.call_args.kwargs["daemon"])
+            thread.start.assert_called_once()
+            thread.join.assert_called_once_with(
+                timeout=watch.QUIESCE_BUDGET_SECONDS + 30.0
+            )
+
+    def test_full_agent_budget_includes_start_and_shutdown_guard_band(self):
+        from scripts.production_hour_certification import AGENT_SECONDS
+        self.assertGreaterEqual(watch.MAX_WATCH_SECONDS, AGENT_SECONDS + 480)
 
 
 if __name__ == "__main__":
