@@ -80,7 +80,8 @@ class ProductionHourCertificationTests(unittest.TestCase):
             patch.object(hour, "uuid4", return_value=fake_id),
             patch.object(hour, "build_handoff", return_value="production one-hour"),
             patch.object(hour, "_reconcile_shutdown",
-                         return_value={"game_process_exited": True}) as shutdown,
+                         return_value={"game_process_exited": True,
+                                       "independent_new_save_proven": True}) as shutdown,
             patch.object(hour, "read_receipt", return_value=sample()) as read,
             patch.object(hour, "run_agent_job",
                          return_value=AgentRun(0, False, True)) as run,
@@ -113,6 +114,24 @@ class ProductionHourCertificationTests(unittest.TestCase):
             with self.assertRaisesRegex(hour.HandoffError, "AMBIGUOUS_SIMS_PROCESSES"):
                 hour._prepare_game_outside_agent_job(self.root)
 
+    def test_game_exit_without_independent_new_save_does_not_pass(self):
+        with (
+            patch.object(hour.sys, "platform", "win32"),
+            patch.object(hour, "_ensure_production_profile", return_value={"launch": {"mode": "production"}}),
+            patch.object(hour, "installed_codex", return_value=self.root.parent / "codex.cmd"),
+            patch.object(hour, "checkout_dispatch", return_value=nullcontext()),
+            patch.object(hour, "_prepare_game_outside_agent_job",
+                         return_value={"pid": 123, "creation_ticks": "t"}),
+            patch.object(hour, "build_handoff", return_value="production one-hour"),
+            patch.object(hour, "_reconcile_shutdown",
+                         return_value={"game_process_exited": True,
+                                       "independent_new_save_proven": False}),
+            patch.object(hour, "read_receipt", return_value=sample()),
+            patch.object(hour, "run_agent_job",
+                         return_value=AgentRun(0, False, True)),
+        ):
+            self.assertEqual(hour.dispatch(self.root), 2)
+
     def test_agent_timeout_is_not_reported_as_success(self):
         fake_id = type("FakeUUID", (), {"hex": "f" * 32})()
         with (
@@ -124,7 +143,8 @@ class ProductionHourCertificationTests(unittest.TestCase):
             patch.object(hour, "uuid4", return_value=fake_id),
             patch.object(hour, "build_handoff", return_value="production one-hour"),
             patch.object(hour, "_reconcile_shutdown",
-                         return_value={"game_process_exited": True}),
+                         return_value={"game_process_exited": True,
+                                       "independent_new_save_proven": True}),
             patch.object(hour, "read_receipt", return_value=sample()),
             patch.object(hour, "run_agent_job",
                          return_value=AgentRun(124, True, True)),
@@ -141,7 +161,8 @@ class ProductionHourCertificationTests(unittest.TestCase):
             patch.object(hour, "_prepare_game_outside_agent_job", return_value={"pid": 123, "creation_ticks": "t"}),
             patch.object(hour, "build_handoff", return_value="production one-hour"),
             patch.object(hour, "_reconcile_shutdown",
-                         return_value={"game_process_exited": True}),
+                         return_value={"game_process_exited": True,
+                                       "independent_new_save_proven": True}),
             patch.object(hour, "read_receipt", return_value=record),
             patch.object(hour, "run_agent_job",
                          return_value=AgentRun(0, False, True)),
