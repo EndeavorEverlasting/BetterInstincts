@@ -171,8 +171,11 @@ class ProductionHourCertificationTests(unittest.TestCase):
                          return_value=subprocess.CompletedProcess(
                              ["play"], 0, stdout='{"status":"ok"}', stderr="")) as launch,
         ):
-            result = hour._prepare_game_outside_agent_job(self.root)
+            owned_dispatch = __import__("unittest.mock", fromlist=["Mock"]).Mock()
+            result = hour._prepare_game_outside_agent_job(
+                self.root, on_native_dispatch=owned_dispatch)
         self.assertEqual(result["pid"], 321)
+        owned_dispatch.assert_called_once_with()
         launch.assert_called_once()
         args = launch.call_args.args[0]
         self.assertIn("--native-start", args)
@@ -348,7 +351,7 @@ class ProductionHourCertificationTests(unittest.TestCase):
             patch.object(hour, "checkout_dispatch", return_value=nullcontext()),
             patch.object(hour, "StormWatchdog", side_effect=lambda root, **kwargs: Watch()),
             patch.object(hour, "_prepare_game_outside_agent_job",
-                         side_effect=lambda root: calls.append("GAME_PREPARED")),
+                         side_effect=lambda root, **kwargs: calls.append("GAME_PREPARED")),
             patch.object(hour, "build_handoff", return_value="bounded production test"),
             patch.object(hour, "run_agent_job",
                          side_effect=lambda *args: (calls.append("AGENT_RUNNING") or AgentRun(0, False, True))),
