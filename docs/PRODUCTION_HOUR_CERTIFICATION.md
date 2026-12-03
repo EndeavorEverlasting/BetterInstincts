@@ -41,8 +41,13 @@ refuses a developer-mode profile without changing local preferences.
 The entrypoint checks that the checkout and installed Codex binary are
 valid, acquires the existing certification dispatch lock, and gives one
 Codex child the executable task and a **unique per-run private receipt**
-under `dist/game-host/production-hour/<run_id>.json`. The subprocess has a
-hard 3600-second timeout. It does not silently broaden Codex permissions
+under `dist/game-host/production-hour/<run_id>.json`. Codex and its child process tree are assigned to a separate Win32 Job Object
+before the worker resumes and receives its task. The agent process tree has a
+hard 3600-second timeout; the original Sims game is launched/adopted **outside**
+that Job Object. A game PID appearing inside the agent Job Object is an
+immediate protection hold, not a reason to kill Sims. The source-only Job
+Object logic still needs independent Windows testing with the actual installed
+Codex shim. It does not silently broaden Codex permissions
 or install a scheduler, launcher, game, mod, driver or system setting.
 Agent exit, source completion, game changes and shutdown are separate
 proofs. Current game/bridge observations must be recovered from the
@@ -86,11 +91,21 @@ actual Windows process and active save, not this document.
    loaded source. Do not use normal Save, overwrite, file copy, direct
    save-file editing, or a protected slot such as `Slot_00000007`.
    Record separate pre/post evidence refs; a click acknowledgment
-   does not verify a save. Refresh the exact-process in-game save catalog
-   (MAIN_MENU native inventory) after Save As; confirm both the original
-   and a different new slot/title are present, with an independent
-   fresh capture reference. An agent-authored success receipt alone is
-   insufficient authority to close the game.
+   does not verify a save. Return to the in-game MAIN_MENU and request a
+   fresh exact-process native save catalog through the **existing pinned
+   StartupBridge**, never manually manufacture one. After Save As, execute:
+
+   ```powershell
+   py -3 -m scripts.production_native_catalog --run-id "<run ID>" --context "<existing private production startup context>"
+   ```
+
+   The command reads the in-game Save inventory through the reviewed native
+   bridge and writes a bounded private `<run_id>.catalog.json`, validating
+   patch, process, source, scene and capture. It never reads or modifies raw
+   Sims saves. Confirm both the original and distinct new save slots/titles
+   are present with an independent capture reference. If the native bridge
+   cannot observe the exact build or the menu, retain the game and report
+   `NATIVE_CATALOG_BLOCKED` rather than forging proof.
 6. **After verified new Save As, shut the game down.** First prefer the
    current installed **native Sims Quit/Exit** operation if it has
    a verified exact-build, player-first path and can independently
