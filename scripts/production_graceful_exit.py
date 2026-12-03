@@ -19,6 +19,7 @@ from scripts.production_lifecycle import (
     LifecycleError, assess, exit_eligibility, read_receipt, MAX_BYTES,
 )
 from scripts.smart_start import read_game_processes
+from scripts.save_catalog import read_catalog, PROTECTED_SLOT
 
 WM_CLOSE = 0x0010
 CHECK_GAP_SECONDS = 0.20
@@ -40,6 +41,39 @@ def exact_process(record: dict, observed: tuple | list) -> object:
     if not str(proc.executable).lower().endswith(("ts4_x64.exe", "ts4.exe")):
         raise GracefulExitError("GAME_EXECUTABLE_UNVERIFIED")
     return proc
+
+
+def _load_native_catalog(path: Path) -> dict:
+    """Only a named, bounded, safe private catalog; never scan game saves."""
+    path = Path(path)
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 32768:
+        raise GracefulExitError("FRESH_NATIVE_SAVE_CATALOG_REQUIRED")
+    try:
+        packet = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, UnicodeError) as error:
+        raise GracefulExitError("NATIVE_SAVE_CATALOG_INVALID") from error
+    if not isinstance(packet, dict):
+        raise GracefulExitError("NATIVE_SAVE_CATALOG_INVALID")
+    return packet
+
+
+def _verify_distinct_catalog(record: dict, process, packet: dict, reader=read_catalog) -> None:
+    """Require a fresh exact-process *in-game* menu inventory, not an agent claim."""
+    saves = reader(process, packet)
+    save = next((e for e in record["events"]
+                 if e["kind"] == "SAVE_AS_VERIFIED_DISTINCT"), None)
+    if save is None:
+        raise GracefulExitError("SAVE_AS_NOT_VERIFIED")
+    original = saves.get(save["source_save_id"])
+    new = saves.get(save["new_save_id"])
+    if (original is None or new is None
+            or original.slot.casefold() == new.slot.casefold()
+            or new.slot.casefold() == PROTECTED_SLOT
+            or original.name.casefold() == new.name.casefold()):
+        raise GracefulExitError("NEW_SAVE_NOT_IN_NATIVE_CATALOG")
+    refs = {save["evidence_ref"], save["before_ref"], save["after_ref"]}
+    if packet.get("capture_ref") in refs:
+        raise GracefulExitError("NONINDEPENDENT_SAVE_CATALOG_CAPTURE")
 
 
 def _foreground_window(pid: int) -> int:
@@ -108,6 +142,8 @@ def _append_host_event(path: Path, record: dict, kind: str, suffix: str) -> dict
 def close_after_verified_save(
     receipt: Path,
     *,
+    catalog_path: Path | None = None,
+    catalog_readback=read_catalog,
     inventory=read_game_processes,
     probe=probe_windows,
     foreground=_foreground_window,
@@ -123,9 +159,14 @@ def close_after_verified_save(
     proc = exact_process(record, inventory())
     exit_eligibility(record, observed_pid=proc.pid,
                      observed_creation_ticks=proc.creation_ticks)
+    if catalog_path is None:
+        raise GracefulExitError("FRESH_NATIVE_SAVE_CATALOG_REQUIRED")
+    packet = _load_native_catalog(catalog_path)
+    _verify_distinct_catalog(record, proc, packet, reader=catalog_readback)
     with lock(proc.pid):
         _admit_twice(proc.pid, probe=probe, sleep=sleep)
-        exact_process(record, inventory())
+        proc = exact_process(record, inventory())
+        _verify_distinct_catalog(record, proc, packet, reader=catalog_readback)
         hwnd = foreground(proc.pid)
         # Mark before sending to avoid a double-close after an unknown result.
         record = _append_host_event(receipt, record, "GRACEFUL_EXIT_REQUESTED", "close")
@@ -149,6 +190,8 @@ def close_after_verified_save(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receipt", type=Path, required=True)
+    parser.add_argument("--catalog", type=Path,
+                        help="Fresh read-only native in-game save catalog; required for execution")
     parser.add_argument("--execute", action="store_true",
                         help="Request one admitted graceful exit; no force kill or retry")
     args = parser.parse_args(argv)
@@ -158,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
             result = assess(record)
             result["shutdown_dispatched"] = False
         else:
-            result = close_after_verified_save(args.receipt)
+            result = close_after_verified_save(args.receipt, catalog_path=args.catalog)
         print(json.dumps(result, sort_keys=True))
         return 0 if result.get("game_process_exited", False) or not args.execute else 2
     except (GracefulExitError, LifecycleError, OSError, ValueError, TypeError) as error:
