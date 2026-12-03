@@ -235,7 +235,8 @@ identity and stop on observed failure without attempting an alternate binary.
 A stop request is NOT evidence that an already-loaded Sims mod quiesced,
 that the main game exited, or that the operator manually closing the game
 was an agent graceful exit. An interactive operator-confirmed reset plus
-actual empty Windows game-process readback is required to release the latch;
+two matching fresh Windows game-process inventories (zero or one stable
+process) are required to release the latch; closing Sims is NOT required;
 the host may then run a new bounded, directly observed Windows test rather
 than recursively replaying the failed attempt. Linux is not a prerequisite
 for functionality that only executes on Windows. See
