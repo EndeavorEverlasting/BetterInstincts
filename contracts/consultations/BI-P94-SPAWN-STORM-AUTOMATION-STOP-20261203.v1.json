@@ -1,0 +1,49 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-P94-SPAWN-STORM-AUTOMATION-STOP-20261203",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "parent_objective": "Recover the failed production certification without redispatching into a recursive Sims process storm. Provide a persistent game-independent stop for cooperating automation, with independent native-mod quiescence remaining a host gate.",
+  "proposed_capability": "P94 regression-first persistent fail-closed automation stop latch, explicit manual rearm and stop readback; do not launch, kill or change Sims saves.",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "GAME_PROCESS_INSTANCE",
+    "CONTROL_PERMIT",
+    "OBSERVATION",
+    "PROOF_RECEIPT"
+  ],
+  "relevant_canonical_owners": [
+    "scripts/smart_start.py",
+    "scripts/production_hour_certification.py",
+    "scripts/windows_agent_job.py",
+    "scripts/activity_control.py",
+    "docs/PRODUCTION_HOUR_CERTIFICATION.md"
+  ],
+  "game_build_scope": "EXACT_GAME_BUILD:1.121.361.1020 (historical incident; current host unverified)",
+  "player_save_control_impact": "Stop future cooperating automation independently of Sims. Do not force-close game, modify original saves, or claim native EA mod suspension without an observed host bridge.",
+  "expected_outcome": "An operator or detected storm durably latches STOPPED; later BetterInstincts launch/agent work refuses; invalid marker fails closed; human-authorized host-observed rearm only.",
+  "negative_tests": [
+    "Repeated spawn storms do not automatically rearm or rerun",
+    "Stop works with game process absent or present without touching Sims",
+    "Corrupt/oversized/symlink marker denies automation",
+    "Protected save/game process never force-killed",
+    "Manual game shutdown is separate incident evidence",
+    "Previously working clean launch path remains permitted when no latch"
+  ],
+  "rollback_path": "Revert gate integration and stop control only; preserve latched stop receipts and game saves.",
+  "unresolved_unknowns": [
+    "Full root cause of install-local recursive launcher remains unverified",
+    "A native EA mod pause/quiescence adapter requires exact-build host proof",
+    "No Windows live process/control adapter available in this chat"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-P94-SPAWN-STORM-AUTOMATION-STOP-20261203.v1.json",
+    "scripts/activity_control.py",
+    "tests/test_activity_control.py",
+    "scripts/smart_start.py",
+    "scripts/production_hour_certification.py",
+    "scripts/windows_agent_job.py",
+    "docs/PRODUCTION_HOUR_CERTIFICATION.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE"
+}
