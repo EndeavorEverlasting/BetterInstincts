@@ -35,18 +35,51 @@ class ActivityControlTests(unittest.TestCase):
             return
         self.assertEqual(control.status(self.root)["reason"], "STOP_MARKER_SYMLINK")
 
-    def test_release_requires_both_operator_and_independent_process_proof(self):
+    def test_rearm_requires_confirmation_and_stable_process_not_game_quit(self):
         control.request_stop(self.root)
-        for op, absence in ((False, True), (True, False), (False, False)):
-            with self.assertRaises(control.ActivityStopped):
-                control.reset_after_review(self.root, operator_confirmed=op, inventory=(lambda absence=absence: () if absence else (123,)))
+        game = (123, "creation-ticks", "ts4_x64.exe")
+        with self.assertRaisesRegex(control.ActivityStopped, "OPERATOR_CONFIRMATION"):
+            control.reset_after_review(
+                self.root, operator_confirmed=False,
+                inventory=lambda: (game,), pause=lambda _: None,
+            )
+        unstable = iter(((game,), ((124, "new-ticks", "ts4_x64.exe"),)))
+        with self.assertRaisesRegex(control.ActivityStopped, "STABLE_ZERO_OR_ONE"):
+            control.reset_after_review(
+                self.root, operator_confirmed=True,
+                inventory=lambda: next(unstable), pause=lambda _: None,
+            )
         with self.assertRaisesRegex(control.ActivityStopped, "INVENTORY_UNAVAILABLE"):
             control.reset_after_review(
                 self.root, operator_confirmed=True,
                 inventory=lambda: (_ for _ in ()).throw(ValueError("broken")),
+                pause=lambda _: None,
             )
         self.assertEqual(control.status(self.root)["state"], "STOPPED")
-        self.assertEqual(control.reset_after_review(self.root, operator_confirmed=True, inventory=lambda: ())["state"], "RUN_PERMITTED")
+        # A stable running game is allowed. Reset cannot and need not close it.
+        self.assertEqual(
+            control.reset_after_review(
+                self.root, operator_confirmed=True,
+                inventory=lambda: (game,), pause=lambda _: None,
+            )["state"],
+            "RUN_PERMITTED",
+        )
+
+    def test_rearm_requires_no_spawn_storm_but_no_linux_dependency(self):
+        control.request_stop(self.root)
+        with self.assertRaisesRegex(control.ActivityStopped, "STABLE_ZERO_OR_ONE"):
+            control.reset_after_review(
+                self.root, operator_confirmed=True,
+                inventory=lambda: (11, 22), pause=lambda _: None,
+            )
+        self.assertEqual(control.status(self.root)["state"], "STOPPED")
+        self.assertEqual(
+            control.reset_after_review(
+                self.root, operator_confirmed=True,
+                inventory=lambda: (), pause=lambda _: None,
+            )["state"],
+            "RUN_PERMITTED",
+        )
 
     def test_environment_stop_blocks_without_game_process_effect(self):
         with patch.dict("os.environ", {"BETTERINSTINCTS_STOP": "1"}):
