@@ -285,9 +285,11 @@ class SmartStartTests(unittest.TestCase):
             )
         launch.assert_called_once()
         self.assertIsNone(result["observed_game_process_id"])
-        self.assertEqual(result["observed_process_count"], 0)
+        self.assertIsNone(result["observed_process_count"])
+        self.assertEqual(result["state"], "BLOCKED_POST_DISPATCH_INVENTORY_UNTRUSTWORTHY")
         self.assertEqual(result["process_observation_state"],
                          "PROCESS_INVENTORY_UNAVAILABLE_AFTER_DISPATCH")
+        self.stop.assert_called_once()
         self.assertEqual(result["menu_state"], "NOT_OBSERVED")
 
 
