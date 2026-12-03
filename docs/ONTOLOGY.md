@@ -242,3 +242,22 @@ protected control and independent readback. If an effect is unproven, retain the
 accurate feature/branch evidence status rather than forbid testing itself.
 Machine owner: contracts/production-certification-lifecycle.v1.json
 runtime_evidence and merge_eligibility. P94 protects this distinction.
+
+## 2026-12-03 — P94 standing authorization versus host observation
+
+Existing `CONTROL_PERMIT` and `PROOF_RECEIPT` concepts distinguish
+**STANDING_OPERATOR_DELEGATION** from **HOST_REARM_OBSERVED**.
+`--operator-confirmed` is the reviewed authorization token for the
+delegated rearm operation, not a request for a new interactive person.
+No extra TTY/typed phrase or PR submission UI is required.
+
+`REARM_ELIGIBLE` still needs two matching fresh Windows 0/1 game
+inventories. `AUTOMATION_STOP_REQUESTED`, `AUTOMATION_QUIESCED`,
+`MOD_QUIESCED`, `GAME_PROCESS_EXIT_OBSERVED` and
+`OPERATOR_MANUAL_TERMINATION` remain distinct. A successful reset
+only demonstrates release of the cooperating automation latch.
+`PR_READY` is a provider-owned state transition, not a human consent gate
+or a merge/gameplay proof. Machine owners remain
+`contracts/production-certification-lifecycle.v1.json` and
+`contracts/operator-desktop-boundary.v1.json`; this interpretation adds
+no desktop effect authority.
