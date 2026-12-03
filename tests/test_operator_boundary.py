@@ -233,5 +233,28 @@ class OperatorBoundaryTests(unittest.TestCase):
                 self.assertEqual(json.loads(run.stdout)["permission"], "deny")
 
 
+    def test_standing_delegation_and_pr_ready_contract_forbid_redundant_human_form(self):
+        root = Path(__file__).resolve().parents[1]
+        desktop = json.loads((root / "contracts/operator-desktop-boundary.v1.json").read_text(encoding="utf-8"))
+        lifecycle = json.loads((root / "contracts/production-certification-lifecycle.v1.json").read_text(encoding="utf-8"))
+        standing = desktop["project_hook"]["standing_authority"]
+        stop = lifecycle["automation_stop"]
+        merge = lifecycle["merge_eligibility"]
+        self.assertIn("--operator-confirmed", standing["rearm"])
+        self.assertIn("no TTY or typed phrase", standing["rearm"])
+        self.assertEqual(stop["reset_authority"], "REVIEWED_STANDING_OPERATOR_DELEGATION")
+        self.assertFalse(stop["reset_extra_tty_prompt_required"])
+        self.assertFalse(stop["reset_extra_typed_phrase_required"])
+        self.assertEqual(stop["reset_proof"], "FRESH_TWO_MATCHING_ZERO_OR_ONE_WINDOWS_GAME_PROCESS_INVENTORIES")
+        self.assertEqual(merge["pr_ready_action"], "PROVIDER_READY_FOR_REVIEW_DIRECT_NO_OPERATOR_SUBMISSION_FORM")
+        self.assertTrue(merge["pr_ready_not_equal_merged"])
+        for owner in ("docs/AGENT_OPERATING_RULES.md", "docs/DOCTRINE.md", "docs/ONTOLOGY.md"):
+            self.assertIn("2026-12-03", (root / owner).read_text(encoding="utf-8"))
+        for command in ("py -3 -m scripts.activity_control reset --operator-confirmed",
+                        "python -m scripts.activity_control status"):
+            self.assertEqual(boundary.evaluate({"command": command})["permission"], "allow")
+        self.assert_denies({"command": "python -m scripts.activity_control reset"})
+
+
 if __name__ == "__main__":
     unittest.main()
