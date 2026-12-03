@@ -34,8 +34,74 @@ class StormWatchdogError(RuntimeError):
     pass
 
 
+def _native_sims_inventory() -> dict[int, str]:
+    """Read-only Win32 ToolHelp process census; no child process or OS writes."""
+    if sys.platform != "win32":
+        raise FirstRunError("WINDOWS_PROCESS_SNAPSHOT_REQUIRED")
+    import ctypes
+    from ctypes import wintypes
+    from scripts.smart_start import SIMGAME_NAMES
+
+    class ProcessEntry32W(ctypes.Structure):
+        _fields_ = [
+            ("dwSize", wintypes.DWORD),
+            ("cntUsage", wintypes.DWORD),
+            ("th32ProcessID", wintypes.DWORD),
+            ("th32DefaultHeapID", ctypes.c_void_p),
+            ("th32ModuleID", wintypes.DWORD),
+            ("cntThreads", wintypes.DWORD),
+            ("th32ParentProcessID", wintypes.DWORD),
+            ("pcPriClassBase", wintypes.LONG),
+            ("dwFlags", wintypes.DWORD),
+            ("szExeFile", wintypes.WCHAR * 260),
+        ]
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
+    kernel.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+    kernel.Process32FirstW.argtypes = [wintypes.HANDLE, ctypes.POINTER(ProcessEntry32W)]
+    kernel.Process32FirstW.restype = wintypes.BOOL
+    kernel.Process32NextW.argtypes = [wintypes.HANDLE, ctypes.POINTER(ProcessEntry32W)]
+    kernel.Process32NextW.restype = wintypes.BOOL
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel.CloseHandle.restype = wintypes.BOOL
+    handle = kernel.CreateToolhelp32Snapshot(0x00000002, 0)  # TH32CS_SNAPPROCESS
+    if not handle or handle == ctypes.c_void_p(-1).value:
+        raise OSError("TOOLHELP_SNAPSHOT_UNAVAILABLE")
+    try:
+        row = ProcessEntry32W()
+        row.dwSize = ctypes.sizeof(ProcessEntry32W)
+        if not kernel.Process32FirstW(handle, ctypes.byref(row)):
+            raise OSError("TOOLHELP_FIRST_PROCESS_UNAVAILABLE")
+        found: dict[int, str] = {}
+        scanned = 0
+        while True:
+            scanned += 1
+            if scanned > 16384:
+                raise OSError("TOOLHELP_PROCESS_CENSUS_OVERSIZED")
+            image = str(row.szExeFile).casefold()
+            if image in SIMGAME_NAMES:
+                pid = int(row.th32ProcessID)
+                if pid <= 0 or pid in found:
+                    raise OSError("TOOLHELP_SIMS_PROCESS_ID_UNTRUSTWORTHY")
+                found[pid] = image
+            if not kernel.Process32NextW(handle, ctypes.byref(row)):
+                if ctypes.get_last_error() != 18:  # ERROR_NO_MORE_FILES
+                    raise OSError("TOOLHELP_NEXT_PROCESS_UNAVAILABLE")
+                break
+        return found
+    finally:
+        kernel.CloseHandle(handle)
+
+
 def fast_sims_inventory() -> dict[int, str]:
-    """Tasklist is read-only; tighter timeout bounds a stuck inventory probe."""
+    """Prefer native read-only Windows census; bounded tasklist fallback."""
+    try:
+        return _native_sims_inventory()
+    except (FirstRunError, OSError, AttributeError, ValueError):
+        # Native ToolHelp may fail under a restricted host context. Do not
+        # treat that as an empty census; make ONE bounded fallback attempt.
+        pass
     def runner(command, **kwargs):
         kwargs["timeout"] = min(kwargs.get("timeout", 8), FAST_INVENTORY_TIMEOUT_SECONDS)
         return subprocess.run(command, **kwargs)
