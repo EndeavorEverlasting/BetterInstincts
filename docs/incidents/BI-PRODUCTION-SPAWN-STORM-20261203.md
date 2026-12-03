@@ -94,3 +94,58 @@ Deterministic mechanisms retained:
 
 This incident note does not authorize game process effects outside an active
 `SPAWN_STORM` latch and reviewed quiesce entrypoint.
+
+## 2026-12-03 — P94 bounded rapid spawn-storm watcher (source candidate)
+
+The earlier containment path discovered storms *after* a synchronous Windows
+native launch could block. New canonical `scripts/storm_watchdog.py` is wired
+around launch **and** the supervised agent session. It prefers native read-only Win32 ToolHelp32
+snapshots at a nominal 250 ms cadence, with bounded tasklist fallback
+(two-second timeout) if native census fails;
+actual Windows detection latency must be measured, not inferred from cadence.
+A 2+ Sims-image count or game PID churn triggers the durable `SPAWN_STORM`
+stop latch. At 4+ images across two fresh snapshots, an owned run that began
+with **zero Sims images** may trigger the already-approved Sims-only quiesce.
+An existing player Sims session is monitored for stop, but is **never**
+automatically terminated by the watcher.
+
+Storm cleanup uses bounded groups of at most 32 inventoried Sims PIDs in
+`taskkill /PID ... /F`, never `/T`. Quiesce revalidates the storm latch before
+each group, never relaunches or clears STOPPED, and reports partial/unknown
+outcomes separately. A bounded five-second containment tail handles storms
+that grow just after an early production hold. The watcher does not install
+an always-on service, seize the desktop, modify saves, or claim native-mod ACK.
+Synthetic counts 2, 3, 4, 33, 100, 337 and sensor/fault paths are owned by
+`tests/test_storm_watchdog.py` and `tests/test_storm_quiesce.py`. Native
+Windows response time, autonomous host activation, Save As and graceful
+exit remain separate certification gates under issue #343.
+
+## 2026-12-03 — Independent P94 review: timeout and cleanup correctness
+
+The rapid watchdog uses a 4,200-second maximum, and the production runner
+passes the one-hour agent budget plus a 480-second startup/shutdown allowance.
+The monitor deadline is anchored to the **original prelaunch baseline**, not
+to worker scheduling. If the deadline expires while the session is active,
+the watchdog persists an `AUTOMATION_FAILURE` stop and an explicit
+`WATCHDOG_RUNTIME_DEADLINE_STOPPED` event, never silently dropping coverage.
+
+The separate approved storm-only quiesce now has a **120-second aggregate
+termination budget**. A non-daemon containment worker and a 150-second
+bounded join ensure the process cannot abandon in-flight Sims-only batches
+before the cleanup finishes; exhaustion leaves STOPPED and reports
+`STORM_QUIESCE_BUDGET_EXCEEDED` with last observed remaining count,
+never a fabricated zero. This corrects independent PR #346 P1/P2 review
+findings. CI tests for an expired watcher and partial cleanup are
+source-level proof only; actual Windows response/cleanup timing is a
+separate #343 host receipt.
+
+## 2026-12-03 — Automatic cleanup additionally requires owned launch dispatch
+
+A zero-Sims baseline does not alone prove that a later Sims process is
+agent-owned. An unrelated player may start Sims concurrently. The rapid
+watchdog's auto-quiesce gate therefore additionally needs the one native
+production dispatch seam to call `note_owned_launch()` after the zero-process
+preflight and before its one supervised start. Without this token, watchdog
+alerts and latches STOPPED but never kills the player's game. A preexisting
+player game never obtains this token. Synthetic regression coverage now
+includes the player-launch-after-empty-baseline race.

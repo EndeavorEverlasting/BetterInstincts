@@ -1,0 +1,64 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-P94-WIN32-FAST-SNAPSHOT-20261203",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "parent_objective": "Reduce spawn-storm detection latency and external process-spawn overhead on Windows by using native read-only process snapshots, while retaining bounded tasklist fallback and the existing guarded stop/quiesce behavior.",
+  "proposed_capability": "Use kernel32 ToolHelp32 CreateToolhelp32Snapshot/Process32FirstW/Process32NextW read-only process-name/PID enumeration as the primary fast watchdog sensor. Validate snapshot API errors, duplicate/nonpositive IDs and snapshot handle closure; on API failure fall back once to the current bounded tasklist command, with sensor failures latching STOPPED rather than inferring no Sims.",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "GAME_PROCESS_INSTANCE",
+    "CONTROL_PERMIT",
+    "OBSERVATION",
+    "PROOF_RECEIPT"
+  ],
+  "relevant_canonical_owners": [
+    "scripts/storm_watchdog.py",
+    "tests/test_storm_watchdog.py",
+    "contracts/production-certification-lifecycle.v1.json",
+    "docs/incidents/BI-PRODUCTION-SPAWN-STORM-20261203.md"
+  ],
+  "game_build_scope": "EXACT_GAME_BUILD:1.121.361.1020",
+  "player_save_control_impact": "Only an explicitly owned certification starting from zero Sims processes can auto-quiesce after two severe-storm samples; all Sims game process effects require the existing SPAWN_STORM latch. Never touch saves/HID/OS settings. An already-running game is never automatically killed by the observer.",
+  "expected_outcome": "Typical Windows sampling needs no child PowerShell/tasklist process, polling interval remains 250ms nominal and measurements stay host-scoped; invalid native snapshot never grants a new game launch. No native termination via ToolHelp and no changes to save, input or OS settings.",
+  "negative_tests": [
+    "Native census recognizes only three exact Sims image names and deduplicates PIDs",
+    "Every snapshot handle closes; native Win32 error is not interpreted as zero processes",
+    "If native census fails, bounded tasklist fallback runs at most once",
+    "Both native and tasklist unavailable latch PROCESS_INVENTORY_UNTRUSTWORTHY and do not kill Sims",
+    "No native census API performs OS configuration, user input or save mutation"
+  ],
+  "rollback_path": "Remove fast native sensor and retain the preexisting two-second bounded tasklist reader within storm_watchdog; leave latch, quiesce and save controls untouched.",
+  "unresolved_unknowns": [
+    "Actual Windows monitor sampling/response latency, native mod ACK, full game launch Save As and graceful exit are not host certified in this GitHub session"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-P94-WIN32-FAST-SNAPSHOT-20261203.v1.json",
+    "scripts/storm_watchdog.py",
+    "tests/test_storm_watchdog.py",
+    "contracts/production-certification-lifecycle.v1.json",
+    "docs/incidents/BI-PRODUCTION-SPAWN-STORM-20261203.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-004",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-007",
+    "BI-ONT-008",
+    "BI-ONT-009",
+    "BI-ONT-010",
+    "BI-ONT-011",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-014",
+    "BI-ONT-015",
+    "BI-ONT-016",
+    "BI-ONT-017",
+    "BI-ONT-018"
+  ],
+  "evidence_ceiling": "OFFLINE_NATIVE_SENSOR_CONTRACT_TESTS_NO_WINDOWS_LATENCY_PROOF"
+}

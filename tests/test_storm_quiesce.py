@@ -96,5 +96,92 @@ class StormQuiesceTests(unittest.TestCase):
         self.assertTrue(Path(second["receipt"]).is_file())
 
 
+    def test_337_storm_images_are_batched_with_no_descendant_tree_or_other_images(self):
+        control.request_stop(self.root, "SPAWN_STORM")
+        inventory = {n: "TS4_x64_fpb.exe" for n in range(100, 437)}
+        calls = []
+
+        def fake_run(command, **kwargs):
+            calls.append(command)
+            from types import SimpleNamespace
+            return SimpleNamespace(returncode=0, stdout="done", stderr="")
+
+        with patch.object(quiesce, "_inventory", side_effect=[inventory, {}]):
+            with patch.object(quiesce.subprocess, "run", side_effect=fake_run):
+                result = quiesce.quiesce(self.root, execute=True)
+        self.assertEqual(result["state"], "STORM_PROCESSES_QUIESCED")
+        self.assertEqual(result["before_count"], 337)
+        self.assertEqual(result["after_count"], 0)
+        self.assertEqual(len(calls), 11)
+        self.assertTrue(all(command[0] == "taskkill.exe" and command[-1] == "/F"
+                            and "/T" not in command for command in calls))
+        self.assertTrue(all(1 <= command.count("/PID") <= 32 for command in calls))
+        self.assertEqual(sum(c.count("/PID") for c in calls), 337)
+        self.assertTrue(all("/FI" in c and c[c.index("/FI") + 1] ==
+                            "IMAGENAME eq ts4_x64_fpb.exe" for c in calls))
+        self.assertEqual(control.status(self.root)["reason"], "SPAWN_STORM")
+
+    def test_batch_partial_command_failure_not_claimed_as_zero(self):
+        control.request_stop(self.root, "SPAWN_STORM")
+        inventory = {n: "TS4_x64.exe" for n in range(100, 133)}
+        from types import SimpleNamespace
+        with patch.object(quiesce, "_inventory", side_effect=[
+            inventory, inventory, inventory, inventory, inventory, inventory, inventory
+        ]), patch.object(quiesce.subprocess, "run", return_value=SimpleNamespace(
+            returncode=1, stdout="", stderr="access denied"
+        )), patch.object(quiesce.time, "sleep"):
+            result = quiesce.quiesce(self.root, execute=True)
+        self.assertEqual(result["state"], "STORM_QUIESCE_PARTIAL_REMAINING")
+        self.assertEqual(result["after_count"], 33)
+        self.assertEqual(control.status(self.root)["reason"], "SPAWN_STORM")
+
+    def test_batch_rejects_invalid_pid_or_unbounded_argv(self):
+        for targets in ([], [0], [1, "2"], list(range(1, 34))):
+            with self.subTest(targets=targets):
+                with self.assertRaisesRegex(quiesce.StormQuiesceError, "INVALID_STORM"):
+                    quiesce._terminate_batch("ts4_x64.exe", targets)
+
+
+    def test_batch_filters_mixed_sims_images_before_pid_selection(self):
+        control.request_stop(self.root, "SPAWN_STORM")
+        inventory = {100: "TS4_x64.exe", 101: "TS4_x64_fpb.exe",
+                     102: "TS4_x64.exe", 103: "TS4_x64_fpb.exe"}
+        from types import SimpleNamespace
+        commands = []
+        def fake_run(command, **_kwargs):
+            commands.append(command)
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+        with patch.object(quiesce, "_inventory", side_effect=[inventory, {}]):
+            with patch.object(quiesce.subprocess, "run", side_effect=fake_run):
+                result = quiesce.quiesce(self.root, execute=True)
+        self.assertEqual(result["state"], "STORM_PROCESSES_QUIESCED")
+        self.assertEqual(len(commands), 2)
+        self.assertEqual({command[2] for command in commands},
+                         {"IMAGENAME eq ts4_x64.exe", "IMAGENAME eq ts4_x64_fpb.exe"})
+        for command in commands:
+            self.assertNotIn("/T", command)
+            self.assertEqual(command.count("/PID"), 2)
+
+    def test_batch_does_not_admit_arbitrary_windows_image(self):
+        with self.assertRaisesRegex(quiesce.StormQuiesceError, "INVALID_STORM"):
+            quiesce._terminate_batch("explorer.exe", [100])
+
+
+    def test_global_quiesce_budget_expires_without_abandoning_cleanup_receipt(self):
+        control.request_stop(self.root, "SPAWN_STORM")
+        running = {pid: "TS4_x64.exe" for pid in range(100, 133)}
+        with patch.object(quiesce, "_inventory", side_effect=[running, running]):
+            with patch.object(quiesce.time, "monotonic", side_effect=[0.0, 0.0, 121.0]):
+                with patch.object(quiesce.subprocess, "run") as spawned:
+                    with patch.object(quiesce.time, "sleep"):
+                        report = quiesce.quiesce(self.root, execute=True)
+        spawned.assert_not_called()
+        self.assertEqual(report["state"], "STORM_QUIESCE_BUDGET_EXCEEDED")
+        self.assertTrue(report["quiesce_budget_exceeded"])
+        self.assertEqual(report["after_count"], 33)
+        self.assertEqual(control.status(self.root)["reason"], "SPAWN_STORM")
+        self.assertTrue(Path(report["receipt"]).is_file())
+
+
 if __name__ == "__main__":
     unittest.main()
