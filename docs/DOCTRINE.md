@@ -222,3 +222,7 @@ a source-proven exact-build adapter registers. It requires fresh input
 generation and target evidence at the native dispatch boundary. Passive
 observation and analysis may continue while effects yield. See
 [installed native lifecycle](JUDGMENT_LEARNING.md#installed-native-lifecycle).
+
+## Automation-first standing authority; host evidence primary (2026-12-02)
+
+The default is to execute approved in-scope production and repository work autonomously, without redundant consent forms. Production opens the newest eligible save through native controls, creates an independently verified new Save As, and exits gracefully. Functional host evidence is the primary game-behavior acceptance signal; distinguish source checks, hosted CI, host launch, gameplay, save, exit, commit, push and merge. A GitHub Action that never executed proves nothing about host functionality. Do not conflate harness authorization with save, player, OS or provider policy, which stay effective. Owners: `contracts/operator-desktop-boundary.v1.json`, `.cursor/hooks/operator_boundary.py`, and `tests/test_operator_boundary.py`.
