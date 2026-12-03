@@ -154,8 +154,20 @@ def _prepare_game_outside_agent_job(root: Path) -> dict:
             request_stop(root, "SPAWN_STORM")
             raise HandoffError("GAME_LAUNCH_ANOMALY_STOP_LATCHED")
         if completed.returncode != 0:
-            request_stop(root, "AUTOMATION_FAILURE")
-            raise HandoffError("PRODUCTION_PLAY_FAILED_STOP_LATCHED")
+            # An ordinary prelaunch/configuration failure is recoverable and
+            # must not become a permanent governance prohibition. Require two
+            # clean inventory samples before deciding that no effect happened.
+            try:
+                before_failure = read_game_processes()
+                time.sleep(0.25)
+                after_failure = read_game_processes()
+            except FirstRunError as error:
+                request_stop(root, "PROCESS_INVENTORY_UNTRUSTWORTHY")
+                raise HandoffError("PLAY_FAILED_INVENTORY_UNKNOWN_STOP_LATCHED") from error
+            if before_failure or after_failure:
+                request_stop(root, "AUTOMATION_FAILURE")
+                raise HandoffError("PLAY_FAILED_GAME_PROCESS_OBSERVED_STOP_LATCHED")
+            raise HandoffError("PRODUCTION_PLAY_FAILED_NO_RUNNING_GAME_OBSERVED")
         # Observe without re-dispatching, even if the expected process is late.
         deadline = time.monotonic() + 120
         while time.monotonic() < deadline:
