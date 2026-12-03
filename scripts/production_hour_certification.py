@@ -9,6 +9,7 @@ import argparse
 from dataclasses import asdict
 import json
 import subprocess  # retained test seam: certify no relaunch on quarantined hosts
+import time
 from pathlib import Path
 import sys
 from uuid import uuid4
@@ -128,7 +129,21 @@ def _prepare_game_outside_agent_job(root: Path) -> dict:
         raise HandoffError("AMBIGUOUS_SIMS_PROCESSES_STOP_LATCHED")
     if not instances:
         raise HandoffError("PRODUCTION_AUTO_LAUNCH_QUARANTINED_ADOPT_EXISTING_GAME_ONLY")
-    return {"pid": instances[0].pid, "creation_ticks": instances[0].creation_ticks}
+    first = instances[0]
+    # Require the SAME exact PID, process creation identity and executable
+    # across separated observations. A transient lull in a spawn storm is not
+    # a stable game available for adoption.
+    for _ in range(2):
+        time.sleep(0.25)
+        try:
+            observed = read_game_processes()
+        except FirstRunError as error:
+            request_stop(root, "PROCESS_INVENTORY_UNTRUSTWORTHY")
+            raise HandoffError("GAME_PROCESS_STABILITY_INVENTORY_UNTRUSTWORTHY") from error
+        if observed != (first,):
+            request_stop(root, "SPAWN_STORM")
+            raise HandoffError("GAME_PROCESS_UNSTABLE_STOP_LATCHED")
+    return {"pid": first.pid, "creation_ticks": first.creation_ticks}
 
 
 def dispatch(root: Path = ROOT) -> int:
