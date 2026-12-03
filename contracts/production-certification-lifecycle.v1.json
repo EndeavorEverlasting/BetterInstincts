@@ -75,7 +75,9 @@
     "policy": "OBEY_BRANCH_PROTECTION_AND_EXPLICIT_HOLD",
     "scope": "VERIFIED_BEHAVIOR_FIXES_ONLY",
     "no_blind_merge": true,
-    "protected_governance_and_account_changes": "SEPARATE_AUTHORIZATION_REQUIRED"
+    "protected_governance_and_account_changes": "SEPARATE_AUTHORIZATION_REQUIRED",
+    "pr_ready_action": "PROVIDER_READY_FOR_REVIEW_DIRECT_NO_OPERATOR_SUBMISSION_FORM",
+    "pr_ready_not_equal_merged": true
   },
   "native_runtime": {
     "auto_improve": "CONTINUOUS_REUSABLE_DETERMINISTIC_POLICY",
@@ -119,7 +121,14 @@
     "game_exit_status": "SEPARATE_EVIDENCE",
     "operator_manual_shutdown": "MUST_NOT_BE_MISCLASSIFIED_AS_GRACEFUL_AGENT_QUIT",
     "reset_requires_current_windows_process_inventory_stable_zero_or_one": true,
-    "reset_does_not_require_game_exit": true
+    "reset_does_not_require_game_exit": true,
+    "reset_authority": "REVIEWED_STANDING_OPERATOR_DELEGATION",
+    "reset_cli": "py -3 -m scripts.activity_control reset --operator-confirmed",
+    "reset_extra_tty_prompt_required": false,
+    "reset_extra_typed_phrase_required": false,
+    "reset_proof": "FRESH_TWO_MATCHING_ZERO_OR_ONE_WINDOWS_GAME_PROCESS_INVENTORIES",
+    "reset_authority_not_runtime_proof": true,
+    "reset_cannot_replay_failed_dispatch": true
   },
   "runtime_evidence": {
     "portability_principle": "FEATURE_SCOPED_COMPATIBLE_RUNTIME_NOT_ALL_OPERATING_SYSTEMS",
