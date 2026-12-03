@@ -1,0 +1,55 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-PRODUCTION-HOUR-AGENT-SHELL-20261203",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Under an active live-certification goal with standing host run authority, allow the Cursor agent Shell tool to invoke ONLY the exact reviewed production-hour entrypoints already admitted by BI-PRODUCTION-HOUR-LIVE-CERT-20261202, without chat confirmation about production mode or asking the operator to double-click the launcher.",
+  "parent_objective": "Run BetterInstincts Sixth Gear live certification on the Windows host through Start-BetterInstincts-Production-Hour.cmd / scripts.production_hour_certification without converting agent authority into operator Q&A.",
+  "affected_concepts": [
+    "PLAYER_INTENT",
+    "HOST_SESSION",
+    "CONTROL_PERMIT",
+    "PROOF_RECEIPT",
+    "GAME_PROCESS_INSTANCE"
+  ],
+  "relevant_canonical_owners": [
+    ".cursor/hooks/operator_boundary.py",
+    "contracts/operator-desktop-boundary.v1.json",
+    "scripts/production_hour_certification.py",
+    "Start-BetterInstincts-Production-Hour.cmd",
+    "contracts/production-certification-lifecycle.v1.json",
+    "docs/PRODUCTION_HOUR_CERTIFICATION.md"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-008",
+    "BI-ONT-010"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "SOURCE_POLICY_ADMISSION_NOT_WINDOWS_GAMEPLAY_PROOF",
+  "player_save_control_impact": "No new save or input permission. Exact argv allowlist only. Existing production-hour save, Slot_00000007, graceful-exit, Job Object and player-first gates remain unchanged. General python/unittest/checkers and composed shell stay denied.",
+  "expected_outcome": "Agent Shell fullmatch allows only: Start-BetterInstincts-Production-Hour.cmd, .\\Start-BetterInstincts-Production-Hour.cmd, py -3 -m scripts.production_hour_certification, and the same module with --print-handoff. All other interpreter and composed commands remain denied. Local hook activation still required for the allowlist to take effect.",
+  "negative_tests": [
+    "General python -m unittest and scripts.check_* remain denied",
+    "Composed shell and redirection remain denied",
+    "python -m scripts.game_host launch --execute remains denied",
+    "Arbitrary py -3 -m scripts.* remains denied",
+    "Policy files remain Write-protected from ordinary agent edits",
+    "Allowlist does not claim gameplay, Save As, or process-exit proof"
+  ],
+  "rollback_path": "Revert the SAFE_SHELL production-hour patterns, contract allowed_shell_classes entry, and matching unit assertions only.",
+  "unresolved_unknowns": [
+    "Cursor must reload project hooks after merge for local activation",
+    "Codex binary presence and live Sims session remain host-runtime gates"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-PRODUCTION-HOUR-AGENT-SHELL-20261203.v1.json",
+    ".cursor/hooks/operator_boundary.py",
+    "contracts/operator-desktop-boundary.v1.json",
+    "tests/test_operator_boundary.py"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE"
+}
