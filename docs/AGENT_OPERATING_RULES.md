@@ -218,3 +218,7 @@ evidence before advancing. After reviewed completion, follow the household
 choice and attested lab ranking described in [Live certification](LIVE_CERTIFICATION_HANDOFF.md).
 Before changing which household is preferred, ask the player only if the
 current choice is unresolved. A saved choice never grants a save or input permit.
+
+## Standing authority and host-evidence-first integration (2026-12-02)
+
+The operator already authorizes a production certification, latest eligible in-game save, distinct new Save As, graceful exit, routine repo tests, feature-branch commits, pushes and integration. Do not require another PR submission form, per-command question or redundant mode confirmation. Use the exact reviewed production launcher and project hook's positive command matrix. An external harness policy denial is **not** a missing operator approval or game-host failure. Source changes and feature-branch pushes require source acceptance; claims of working Sims behavior and live readiness require fresh same-revision native host, save and effect evidence. Zero-step cloud CI does not refute host functionality. GitHub/provider rules still apply; do not bypass protected-save, human-input or device boundaries. Test a formerly blocked productive command plus negative shell-injection cases to prevent recurrence.
