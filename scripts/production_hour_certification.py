@@ -1,10 +1,8 @@
-"""Dispatch the operator's distinct one-hour production Sims live certification.
+"""Dispatch a bounded production Sims agent, then reconcile safe game shutdown.
 
-No game input, save modification, or timer proof is manufactured here. The
-installed local Codex and the existing checked-out host must perform and prove
-the game work under the current BetterInstincts authority contracts.
+The agent receives a unique private receipt path. Closing Sims is allowed only
+after independently observed new Save As and fresh game/player admission.
 """
-
 from __future__ import annotations
 
 import argparse
@@ -13,19 +11,25 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from uuid import uuid4
 
 from betterinstincts.first_run import FirstRunError
 from scripts.continue_certification import (
     HandoffError, checkout_dispatch, evidence_checkout, installed_codex,
 )
+from scripts.production_lifecycle import (
+    LifecycleError, assess, read_receipt, MAX_AGENT_MS,
+)
 from scripts.smart_start import read_game_processes
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK = ROOT / "docs" / "PRODUCTION_HOUR_CERTIFICATION.md"
+RECEIPT_DIR = Path("dist/game-host/production-hour")
+AGENT_SECONDS = MAX_AGENT_MS // 1000
 
 
-def build_handoff(root: Path = ROOT) -> str:
-    """Bind the current read-only host process inventory to the correct task."""
+def build_handoff(root: Path = ROOT, *, run_id: str | None = None) -> str:
+    """Scope actual source evidence and optional unique private receipt."""
     root = evidence_checkout(root)
     try:
         instances = read_game_processes()
@@ -38,37 +42,93 @@ def build_handoff(root: Path = ROOT) -> str:
                       else "HOLD_MULTIPLE_GAME_PROCESSES"),
             "instances": [asdict(instance) for instance in instances],
         }
-
     task = (root / TASK.relative_to(ROOT)).read_text(encoding="utf-8")
+    if run_id is None:
+        receipt_instructions = "DRY_INSPECTION_ONLY: no run ID or receipt was created."
+    else:
+        path = root / RECEIPT_DIR / (run_id + ".json")
+        receipt_instructions = (
+            "Production run ID: " + run_id + "; write ONLY observed bounded "
+            "private receipt data to " + str(path) + ". Use the exact "
+            "betterinstincts.production-lifecycle-receipt/v1 schema, validate "
+            "with scripts.production_lifecycle, and never invent intervals, "
+            "game evidence, save names or process exit. Reserve sufficient "
+            "agent budget for new Save As and verified graceful shutdown."
+        )
     return (
         "OPERATOR-REQUESTED PRODUCTION-HOUR CERTIFICATION, NOT THE OLDEST-LAB "
-        "DEVELOPER CERTIFICATION. Follow the current repository-owned player, "
-        "save, scene, native adapter and desktop gates. A process inventory "
-        "is NOT a game input authorization or gameplay receipt. "
+        "DEVELOPER CERTIFICATION. Agent wall-clock limit: 3600 seconds. "
+        "Meaningful-work attention floor: 1800 seconds if safe useful work "
+        "exists; do not pad idle time or make false effort receipts. The "
+        "Sims gameplay lifecycle is independent of the agent token budget. "
+        "Follow repo-owned player, save, scene, native adapter and desktop "
+        "gates. A process inventory is NOT game input authorization. "
         "Read-only process snapshot: " + json.dumps(observed, sort_keys=True)
-        + "\n\n" + task
+        + "\n" + receipt_instructions + "\n\n" + task
     )
 
 
+def _reconcile_shutdown(path: Path, expected_run_id: str) -> dict:
+    """After the agent ends, verify a saved session is closed; never force kill."""
+    from scripts.production_graceful_exit import close_after_verified_save
+
+    try:
+        receipt = read_receipt(path)
+        if receipt.get("run_id") != expected_run_id:
+            raise LifecycleError("CERTIFICATION_RUN_ID_MISMATCH")
+        summary = assess(receipt)
+        running = read_game_processes()
+        if not running and summary["save_as_distinct_claim_recorded"]:
+            return {"state": "GAME_PROCESS_ABSENT_AFTER_NEW_SAVE",
+                    "game_process_exited": True, "receipt_proof": summary}
+        if not summary["save_as_distinct_claim_recorded"]:
+            raise LifecycleError("SAVE_AS_NOT_VERIFIED_KEEP_GAME_AND_PROTECT_DATA")
+        if summary["exit_requested_claim_recorded"]:
+            raise LifecycleError("EXIT_WAS_REQUESTED_BUT_GAME_REMAINS_NO_BLIND_RETRY")
+        return close_after_verified_save(path)
+    except (LifecycleError, FirstRunError, OSError, ValueError) as error:
+        return {"state": "SAFE_HOLD_SAVE_OR_EXIT_UNVERIFIED",
+                "reason": str(error), "game_process_exited": False}
+
+
 def dispatch(root: Path = ROOT) -> int:
-    """Run one installed local agent; do not fork a competing game controller."""
     if sys.platform != "win32":
         raise HandoffError("Production-hour certification requires the Windows Sims host.")
     root = evidence_checkout(root)
     executable = installed_codex(root)
+    run_id = uuid4().hex
+    receipt_path = root / RECEIPT_DIR / (run_id + ".json")
     with checkout_dispatch(root):
-        result = subprocess.run(
-            [str(executable), "exec", "-"],
-            cwd=root, input=build_handoff(root).encode("utf-8"), check=False,
-        )
-    return result.returncode
+        timed_out = False
+        try:
+            result = subprocess.run(
+                [str(executable), "exec", "-"], cwd=root,
+                input=build_handoff(root, run_id=run_id).encode("utf-8"),
+                check=False, timeout=AGENT_SECONDS,
+            )
+            agent_exit = result.returncode
+        except subprocess.TimeoutExpired:
+            agent_exit = 124
+            timed_out = True
+        shutdown = _reconcile_shutdown(receipt_path, run_id)
+    print(json.dumps({
+        "run_id": run_id,
+        "agent_exit_code": agent_exit,
+        "agent_budget_exceeded": timed_out,
+        "shutdown": shutdown,
+        "gameplay_certified": False,
+        "source_integrated": False,
+    }, sort_keys=True))
+    if not shutdown.get("game_process_exited", False):
+        return 2 if agent_exit == 0 else agent_exit
+    return agent_exit
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkout", type=Path, default=ROOT)
     parser.add_argument("--print-handoff", action="store_true",
-                        help="Inspect the task and read-only process inventory; no agent starts")
+                        help="Read-only task/observations, no agent or game effects")
     args = parser.parse_args()
     try:
         root = args.checkout.resolve()
