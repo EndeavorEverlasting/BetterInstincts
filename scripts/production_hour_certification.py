@@ -210,7 +210,7 @@ def dispatch(root: Path = ROOT) -> int:
     run_id = uuid4().hex
     receipt_path = root / RECEIPT_DIR / (run_id + ".json")
     with checkout_dispatch(root):
-        with StormWatchdog(root) as watchdog:
+        with StormWatchdog(root, max_seconds=AGENT_SECONDS + 480) as watchdog:
             _prepare_game_outside_agent_job(root)
             timed_out = False
             supervised = False
