@@ -168,5 +168,71 @@ class StormWatchdogTests(unittest.TestCase):
                 watch.StormWatchdog(self.root, interval=interval)
 
 
+    def test_native_process_sensor_avoids_subprocess_for_337_images(self):
+        images = processes(337)
+        with patch.object(watch, "_native_sims_inventory", return_value=images) as native:
+            with patch.object(watch.subprocess, "run") as child:
+                self.assertEqual(watch.fast_sims_inventory(), images)
+        native.assert_called_once_with()
+        child.assert_not_called()
+
+    def test_native_sensor_failure_falls_back_once_to_bounded_tasklist(self):
+        simulated = SimpleNamespace(stdout='"TS4_x64.exe","113","Console","1","5 K"\\n')
+        with patch.object(watch, "_native_sims_inventory", side_effect=OSError("snapshot error")):
+            with patch.object(watch.subprocess, "run", return_value=simulated) as child:
+                self.assertEqual(watch.fast_sims_inventory(), {113: "TS4_x64.exe"})
+        child.assert_called_once()
+        self.assertEqual(child.call_args.kwargs["timeout"], 2.0)
+
+    def test_win32_toolhelp_snapshot_filters_images_and_closes_handle(self):
+        import ctypes
+        class Call:
+            def __init__(self, action):
+                self.action = action
+            def __call__(self, *args):
+                return self.action(*args)
+
+        class FakeKernel:
+            def __init__(self, rows):
+                self.rows = rows
+                self.cursor = 0
+                self.closed = []
+                self.CreateToolhelp32Snapshot = Call(lambda *_: 123)
+                self.Process32FirstW = Call(self.first)
+                self.Process32NextW = Call(self.next)
+                self.CloseHandle = Call(lambda handle: (self.closed.append(handle) or True))
+            def _fill(self, p):
+                row = p._obj
+                row.th32ProcessID, row.szExeFile = self.rows[self.cursor]
+            def first(self, _handle, p):
+                self.cursor = 0
+                self._fill(p)
+                return True
+            def next(self, _handle, p):
+                self.cursor += 1
+                if self.cursor >= len(self.rows):
+                    return False
+                self._fill(p)
+                return True
+
+        kernel = FakeKernel([
+            (5, "explorer.exe"), (100, "TS4_x64.exe"),
+            (101, "TS4_x64_fpb.exe"),
+        ])
+        with patch.object(ctypes, "WinDLL", create=True, return_value=kernel):
+            with patch.object(ctypes, "get_last_error", create=True, return_value=18):
+                self.assertEqual(watch._native_sims_inventory(), {
+                    100: "ts4_x64.exe", 101: "ts4_x64_fpb.exe"
+                })
+        self.assertEqual(kernel.closed, [123])
+
+        duplicate = FakeKernel([(100, "TS4_x64.exe"), (100, "TS4_x64_fpb.exe")])
+        with patch.object(ctypes, "WinDLL", create=True, return_value=duplicate):
+            with patch.object(ctypes, "get_last_error", create=True, return_value=18):
+                with self.assertRaisesRegex(OSError, "UNTRUSTWORTHY"):
+                    watch._native_sims_inventory()
+        self.assertEqual(duplicate.closed, [123])
+
+
 if __name__ == "__main__":
     unittest.main()
