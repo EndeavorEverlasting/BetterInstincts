@@ -32,6 +32,13 @@ SAFE_SHELL = (
     re.compile(r"(?:pwd|ls|dir|Get-Location)", re.I),
 )
 
+# Exact reviewed production-hour live-cert entrypoints only (consultation
+# BI-PRODUCTION-HOUR-AGENT-SHELL-20261203). Not a general interpreter permit.
+PRODUCTION_HOUR_SHELL = (
+    re.compile(r"(?:\.\\)?Start-BetterInstincts-Production-Hour\.cmd", re.I),
+    re.compile(r"py -3 -m scripts\.production_hour_certification(?: --print-handoff)?", re.I),
+)
+
 # Agent cannot remove its own policy through ordinary project Write tools.
 POLICY_FILES = {
     "agents.md",
@@ -67,6 +74,8 @@ def _safe_shell(command: Any) -> dict[str, str]:
     cmd = command.strip()
     if any(c in cmd for c in ("\n", "\r", "\x00", ";", "|", "&", ">", "<", chr(96), "$", "(", ")", "{", "}")):
         return _decision(False, "SHELL_COMPOSITION_DENIED")
+    if any(p.fullmatch(cmd) for p in PRODUCTION_HOUR_SHELL):
+        return _decision(True, "PRODUCTION_HOUR_REVIEWED_ENTRYPOINT")
     if any(p.fullmatch(cmd) for p in SAFE_SHELL):
         return _decision(True, "SAFE_READ_ONLY")
     return _decision(False, "SHELL_NOT_IN_SAFE_ALLOWLIST")

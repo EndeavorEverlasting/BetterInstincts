@@ -40,12 +40,39 @@ class OperatorBoundaryTests(unittest.TestCase):
         self.assertEqual(contract["project_hook"]["mode"], "FAIL_CLOSED")
         self.assertEqual(contract["project_hook"]["file_actions"]["delete"], "DENY_ALL_AGENT_DELETE")
         self.assertEqual(contract["project_hook"]["file_actions"]["unknown_effectful_tools"], "DENY")
+        self.assertIn("PRODUCTION_HOUR_REVIEWED_ENTRYPOINT",
+                      contract["project_hook"]["allowed_shell_classes"])
 
     def test_read_only_diagnostics_still_allowed(self):
         for command in ("git status --short", "git diff --check", "git rev-parse HEAD",
                         "git branch --show-current", "pwd"):
             with self.subTest(command=command):
                 self.assertEqual(boundary.evaluate({"command": command})["permission"], "allow")
+
+    def test_exact_production_hour_entrypoints_are_allowed(self):
+        for command in (
+            "Start-BetterInstincts-Production-Hour.cmd",
+            ".\\Start-BetterInstincts-Production-Hour.cmd",
+            "py -3 -m scripts.production_hour_certification",
+            "py -3 -m scripts.production_hour_certification --print-handoff",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(boundary.evaluate({
+                    "hook_event_name": "beforeShellExecution",
+                    "command": command,
+                })["permission"], "allow")
+
+    def test_near_miss_production_hour_argv_remains_denied(self):
+        for command in (
+            "py -3 -m scripts.production_hour_certification --execute",
+            "python -m scripts.production_hour_certification",
+            "py -3 -m scripts.play --profile-launch --json",
+            "Start-BetterInstincts.cmd",
+            "Continue-BetterInstincts-Certification.cmd",
+        ):
+            with self.subTest(command=command):
+                self.assert_denies({"hook_event_name": "beforeShellExecution",
+                                    "command": command})
 
     def test_mutable_local_python_tests_and_checker_modules_are_denied(self):
         # unittest imports repository files the agent is allowed to edit;

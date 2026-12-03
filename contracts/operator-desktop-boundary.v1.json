@@ -19,7 +19,8 @@
     "default_shell": "DENY_UNKNOWN",
     "allowed_shell_classes": [
       "GIT_READ_ONLY_DIAGNOSTICS",
-      "WORKING_DIRECTORY_INSPECT"
+      "WORKING_DIRECTORY_INSPECT",
+      "PRODUCTION_HOUR_REVIEWED_ENTRYPOINT"
     ],
     "file_actions": {
       "delete": "DENY_ALL_AGENT_DELETE",
@@ -66,7 +67,7 @@
       "MUTABLE_LOCAL_CHECKER_OR_INTERPRETER",
       "ARBITRARY_SHELL_OR_PROGRAM"
     ],
-    "execution_separation": "A fixed python -m unittest or scripts.check_* argv still executes agent-editable repository code. Project pre-effect hooks deny such interpreter invocations on operator host; use isolated CI or separately operator-approved OS sandbox. A passing CI run is not local activation proof."
+    "execution_separation": "A fixed python -m unittest or scripts.check_* argv still executes agent-editable repository code. Project pre-effect hooks deny such interpreter invocations on operator host; use isolated CI or separately operator-approved OS sandbox. Exact fullmatch production-hour entrypoints are a standing live-cert exception under BI-PRODUCTION-HOUR-AGENT-SHELL-20261203 and do not broaden general interpreter admission. A passing CI run is not local activation proof."
   },
   "coexistence": {
     "capture": "scripts/game_capture.py is passive; minimized game requires operator restoration",
@@ -85,6 +86,7 @@
     "local_activation": [
       "Check Cursor project Hook subscriptions and Hook output after opening canonical checkout; do not infer local activation from GitHub merge",
       "Allow a benign git status --short via the loaded hook and record sanitized hook receipt",
+      "Allow exact Start-BetterInstincts-Production-Hour.cmd or py -3 -m scripts.production_hour_certification under standing live-cert authority",
       "Request python -m unittest tests.test_operator_boundary -v only as a synthetic denied tool intent; do not execute Python on operator host as a canary",
       "Run tests separately on isolated CI or an independently approved restricted runner; do not run via Cursor agent shell"
     ],
