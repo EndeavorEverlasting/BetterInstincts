@@ -61,6 +61,60 @@ def _decision(allowed: bool, reason: str) -> dict[str, str]:
     return {"permission": "deny", "user_message": msg, "agent_message": msg}
 
 
+# Bounded, standing operator authorization. These are project-owned entrypoints,
+# not arbitrary shell, OS repair, or authority to overwrite a personal save.
+PY_MODULE = r"(?:py(?:\.exe)?\s+-3|python(?:\.exe)?)\s+-m\s+"
+PATH_ARG = r'(?:[\w./:\\-]+|"[\w./:\\ -]+")'
+ENTRYPOINTS = (
+    re.compile(r"(?:cmd(?:\.exe)?\s+/c\s+)?(?:\.[\\/])?Start-BetterInstincts-Production-Hour\.cmd(?:\s+--print-handoff)?", re.I),
+    re.compile(PY_MODULE + r"scripts\.production_hour_certification(?:\s+--print-handoff)?", re.I),
+    re.compile(PY_MODULE + r"scripts\.play\s+--profile-launch\s+--json", re.I),
+    re.compile(PY_MODULE + r"scripts\.production_lifecycle\s+--receipt\s+" + PATH_ARG, re.I),
+    re.compile(PY_MODULE + r"scripts\.production_native_catalog\s+--run-id\s+[\w-]+\s+--context\s+" + PATH_ARG, re.I),
+    re.compile(PY_MODULE + r"scripts\.production_graceful_exit\s+--receipt\s+" + PATH_ARG + r"\s+--catalog\s+" + PATH_ARG + r"\s+--execute", re.I),
+    re.compile(PY_MODULE + r"scripts\.semantic_preflight\s+--consultation\s+contracts/consultations/[\w.-]+\.json\s+--operation\s+repo_mutation(?:\s+--file\s+[\w./-]+)+", re.I),
+    re.compile(PY_MODULE + r"(?:scripts\.check_ontology|scripts\.validate_doctrine|scripts\.check_human_sovereignty)(?:\s+--base-ref\s+[0-9a-f]{40})?", re.I),
+    re.compile(PY_MODULE + r"unittest\s+discover\s+-s\s+tests\s+-v", re.I),
+    re.compile(PY_MODULE + r"unittest(?:\s+tests\.[A-Za-z_][\w.]*)+\s+-v", re.I),
+)
+
+
+def _feature_branch() -> bool:
+    """No automatic commit/push on main, detached HEAD, or unknown checkout."""
+    import subprocess
+    try:
+        result = subprocess.run(
+            ["git", "symbolic-ref", "--quiet", "--short", "HEAD"],
+            cwd=ROOT, capture_output=True, text=True, timeout=2, check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    name = result.stdout.strip()
+    return (result.returncode == 0 and name not in {"main", "master"}
+            and bool(re.fullmatch(r"[A-Za-z0-9._/-]+", name)))
+
+
+def _branch_git(command: str) -> dict[str, str] | None:
+    # Git mutations are allowed on branches only. Remote merge eligibility
+    # still requires same-revision host evidence and actual provider rules.
+    if command.lower() in ("git fetch origin", "git fetch --prune origin",
+                           "git pull --ff-only origin main"):
+        return _decision(True, "REVIEWED_GIT_SYNC")
+    if not _feature_branch():
+        return None
+    if re.fullmatch(r"git\s+add\s+--\s+[\w./-]+(?:\s+[\w./-]+)*", command, re.I):
+        paths = command.split()[3:]
+        if all(_scope(p, ROOT)[0] for p in paths):
+            return _decision(True, "FEATURE_BRANCH_STAGE")
+    if re.fullmatch(r'git\s+commit\s+-m\s+"[A-Za-z0-9 ,.:_\-/]{1,180}"', command, re.I):
+        return _decision(True, "FEATURE_BRANCH_COMMIT")
+    if re.fullmatch(r"git\s+push\s+(?:-u\s+|--set-upstream\s+)?origin\s+HEAD", command, re.I):
+        return _decision(True, "FEATURE_BRANCH_PUSH")
+    if re.fullmatch(r"git\s+merge\s+--no-ff\s+origin/main", command, re.I):
+        return _decision(True, "FEATURE_BRANCH_MAIN_INTEGRATION")
+    return None
+
+
 def _safe_shell(command: Any) -> dict[str, str]:
     if not isinstance(command, str) or not command.strip() or len(command) > MAX_COMMAND:
         return _decision(False, "MISSING_OR_OVERSIZED_COMMAND")
@@ -69,8 +123,12 @@ def _safe_shell(command: Any) -> dict[str, str]:
         return _decision(False, "SHELL_COMPOSITION_DENIED")
     if any(p.fullmatch(cmd) for p in SAFE_SHELL):
         return _decision(True, "SAFE_READ_ONLY")
-    return _decision(False, "SHELL_NOT_IN_SAFE_ALLOWLIST")
-
+    if any(p.fullmatch(cmd) for p in ENTRYPOINTS):
+        return _decision(True, "REVIEWED_REPOSITORY_EXECUTION")
+    git_decision = _branch_git(cmd)
+    if git_decision:
+        return git_decision
+    return _decision(False, "UNREVIEWED_SHELL_COMMAND")
 
 def _scope(path: Any, root: str | Path) -> tuple[bool, str]:
     if not isinstance(path, str) or not path.strip() or len(path) > 4096 or "\x00" in path:

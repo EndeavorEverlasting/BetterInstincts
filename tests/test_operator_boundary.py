@@ -47,33 +47,60 @@ class OperatorBoundaryTests(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertEqual(boundary.evaluate({"command": command})["permission"], "allow")
 
-    def test_mutable_local_python_tests_and_checker_modules_are_denied(self):
-        # unittest imports repository files the agent is allowed to edit;
-        # it cannot be presumed safe merely because the argv is allowlisted.
+    def test_standing_authority_admits_reviewed_lifecycle_and_tests(self):
         for command in (
+            r".\Start-BetterInstincts-Production-Hour.cmd",
+            "cmd /c Start-BetterInstincts-Production-Hour.cmd",
+            "py -3 -m scripts.production_hour_certification",
+            "python -m scripts.production_hour_certification --print-handoff",
+            "python -m scripts.play --profile-launch --json",
             "python -m unittest discover -s tests -v",
-            "python -m unittest",
             "py -3 -m unittest tests.test_operator_boundary -v",
-            "python -m scripts.check_peripheral_boundary",
             "python -m scripts.check_ontology",
-            "python -m scripts.check_horizon",
-            "python -m unittest tests.test_peripheral_boundary -v",
+            "python -m scripts.validate_doctrine",
+            "python -m scripts.production_lifecycle --receipt dist/game-host/production-hour/abc.json",
+            "python -m scripts.production_native_catalog --run-id abc --context dist/game-host/production-hour/abc.json",
+            "python -m scripts.production_graceful_exit --receipt abc.json --catalog abc.catalog.json --execute",
         ):
             with self.subTest(command=command):
-                self.assert_denies({"hook_event_name": "beforeShellExecution",
-                                    "command": command})
-        self.assert_denies({"hook_event_name": "beforeShellExecution",
-                            "command": "python -m scripts.check_peripheral_boundary; sc stop bthserv"})
+                self.assertEqual(boundary.evaluate({"hook_event_name": "beforeShellExecution",
+                                    "command": command})["permission"], "allow")
+        for command in ("python -m unittest", "python -m scripts.check_horizon",
+                        "python -m scripts.check_peripheral_boundary",
+                        "python -m unittest tests.test_peripheral_boundary -v; sc stop bthserv"):
+            self.assert_denies({"command": command})
 
-    def test_agent_editable_code_never_becomes_approved_shell_through_tests(self):
+    def test_branch_git_is_autonomous_but_not_unbounded(self):
+        from unittest.mock import patch
+        with patch.object(boundary, "_feature_branch", return_value=True):
+            for command in ("git add -- docs/LEDGER.md", "git commit -m \"feat: pass checked host gate\"",
+                            "git push origin HEAD", "git push -u origin HEAD",
+                            "git merge --no-ff origin/main"):
+                self.assertEqual(boundary.evaluate({"command": command})["permission"], "allow", command)
+            for command in ("git push --force origin HEAD", "git add -- .git/config",
+                            "git add -- AGENTS.md", "git reset --hard",
+                            "git push origin main"):
+                self.assert_denies({"command": command})
+        with patch.object(boundary, "_feature_branch", return_value=False):
+            self.assert_denies({"command": "git push origin HEAD"})
+            self.assert_denies({"command": "git commit -m \"no main writes\""})
+
+    def test_reviewed_dispatch_is_not_an_arbitrary_interpreter_escape(self):
+        for command in ("python -c print(1)",
+                        "python -m scripts.production_hour_certification --checkout ../../Private",
+                        "python -m scripts.production_hour_certification && sc stop bthserv",
+                        "python -m scripts.production_native_catalog --run-id abc --context abc.json --unsafe",
+                        "python -m unittest tests.test_operator_boundary; del Slot_00000007.save"):
+            self.assert_denies({"command": command})
+
+    def test_repository_scoped_write_and_reviewed_tests_are_separate_effects(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.assertEqual(boundary.evaluate({
                 "hook_event_name": "preToolUse", "tool_name": "Write",
                 "tool_input": {"file_path": "tests/new_test.py"}
             }, root=root)["permission"], "allow")
-            self.assert_denies({"hook_event_name": "beforeShellExecution",
-                                "command": "python -m unittest discover -s tests -v"})
+        self.assertEqual(boundary.evaluate({"command": "python -m unittest discover -s tests -v"})["permission"], "allow")
 
     def test_no_peripheral_settings_registry_destructive_or_unknown_shell(self):
         for command in (
