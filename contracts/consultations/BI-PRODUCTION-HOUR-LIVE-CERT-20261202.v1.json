@@ -34,7 +34,8 @@
     "BI-ONT-005",
     "BI-ONT-006",
     "BI-ONT-008",
-    "BI-ONT-010"
+    "BI-ONT-010",
+    "BI-ONT-012"
   ],
   "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
   "evidence_ceiling": "SOURCE_AND_OFFLINE_DISPATCH_TEST_NOT_WINDOWS_GAMEPLAY_OR_NEW_SAVE_PROOF",
