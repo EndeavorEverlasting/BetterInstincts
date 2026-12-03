@@ -31,7 +31,7 @@ on this observation.
 | Corrupt/symlink marker | Fail closed without evidence erasure | Regression target |
 | Operator game close | Record operator takeover, not graceful agent exit | Host receipt open |
 | Saves | Never overwrite originals or kill game in stop operation | Protected invariant |
-| Rearm | Human acknowledgement + independent current process absence | Explicit step |
+| Rearm | Human acknowledgement + stable zero/one process snapshots; game exit not required | Explicit step |
 | Loaded EA mod | Do not claim native quiescence without independent responder ACK | OPEN |
 
 ## Practical call stacks and proof
