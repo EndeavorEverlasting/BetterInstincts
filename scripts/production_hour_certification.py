@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import time
 from uuid import uuid4
 
 from betterinstincts.first_run import FirstRunError
@@ -22,6 +23,7 @@ from scripts.production_lifecycle import (
     LifecycleError, assess, read_receipt, MAX_AGENT_MS,
 )
 from scripts.smart_start import read_game_processes
+from scripts.windows_agent_job import AgentJobError, run_agent_job
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK = ROOT / "docs" / "PRODUCTION_HOUR_CERTIFICATION.md"
@@ -106,26 +108,55 @@ def _ensure_production_profile() -> dict:
     return profile
 
 
+def _prepare_game_outside_agent_job(root: Path) -> dict:
+    """Adopt one existing game or start production OUTSIDE the Codex job tree."""
+    instances = read_game_processes()
+    if len(instances) > 1:
+        raise HandoffError("AMBIGUOUS_SIMS_PROCESSES")
+    if not instances:
+        try:
+            subprocess.run(
+                [sys.executable, "-m", "scripts.play", "--profile-launch", "--json"],
+                cwd=root, check=False, timeout=180,
+            )
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise HandoffError("PRODUCTION_PLAY_LAUNCH_UNVERIFIED") from error
+        deadline = time.monotonic() + 120
+        while time.monotonic() < deadline:
+            instances = read_game_processes()
+            if len(instances) > 1:
+                raise HandoffError("AMBIGUOUS_SIMS_PROCESSES")
+            if instances:
+                break
+            time.sleep(1)
+    if len(instances) != 1:
+        raise HandoffError("SINGLE_RUNNING_GAME_PROCESS_REQUIRED")
+    return {"pid": instances[0].pid, "creation_ticks": instances[0].creation_ticks}
+
+
 def dispatch(root: Path = ROOT) -> int:
     if sys.platform != "win32":
         raise HandoffError("Production-hour certification requires the Windows Sims host.")
     root = evidence_checkout(root)
     _ensure_production_profile()
     executable = installed_codex(root)
+    _prepare_game_outside_agent_job(root)
     run_id = uuid4().hex
     receipt_path = root / RECEIPT_DIR / (run_id + ".json")
     with checkout_dispatch(root):
         timed_out = False
+        supervised = False
         try:
-            result = subprocess.run(
-                [str(executable), "exec", "-"], cwd=root,
-                input=build_handoff(root, run_id=run_id).encode("utf-8"),
-                check=False, timeout=AGENT_SECONDS,
+            result = run_agent_job(
+                executable, root, build_handoff(root, run_id=run_id).encode("utf-8"),
+                AGENT_SECONDS,
             )
             agent_exit = result.returncode
-        except subprocess.TimeoutExpired:
-            agent_exit = 124
-            timed_out = True
+            timed_out = result.timed_out
+            supervised = result.process_tree_supervised
+        except AgentJobError as error:
+            agent_exit = 2
+            print("Agent supervision: " + str(error), file=sys.stderr)
         shutdown = _reconcile_shutdown(receipt_path, run_id)
     try:
         attention = assess(read_receipt(receipt_path))
@@ -136,12 +167,13 @@ def dispatch(root: Path = ROOT) -> int:
         "run_id": run_id,
         "agent_exit_code": agent_exit,
         "agent_budget_exceeded": timed_out,
+        "agent_process_tree_supervised": supervised,
         "attention_floor_claim_recorded": floor_recorded,
         "shutdown": shutdown,
         "gameplay_certified": False,
         "source_integrated": False,
     }, sort_keys=True))
-    if not shutdown.get("game_process_exited", False) or not floor_recorded:
+    if not shutdown.get("game_process_exited", False) or not floor_recorded or not supervised:
         return 2 if agent_exit == 0 else agent_exit
     return agent_exit
 
