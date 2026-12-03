@@ -202,6 +202,21 @@ def auto_start(
             ),
             "proof_ceiling": "PROCESS_DISPATCH_ONLY_SPAWN_STORM_NOT_ADOPTED",
         }
+    if len(observed) > 1:
+        # Even 2-3 Sims executable identities after one dispatch cannot be
+        # adopted as a single safe game. The >3 case above is a stronger
+        # positively observed storm signal; this smaller case is ambiguity.
+        request_stop(Path(__file__).resolve().parents[1], "AUTOMATION_FAILURE")
+        return {
+            "state": "BLOCKED_MULTIPLE_GAME_PROCESSES_AFTER_DISPATCH",
+            "reason": "AMBIGUOUS_SIMS_PROCESS_IDENTITIES",
+            "observed_process_count": len(observed),
+            "observed_process_ids": observed,
+            "observed_game_process_id": None,
+            "automatic_input": False,
+            "save_selection": "PLAYER_ONLY_NO_AUTOMATIC_RESUME",
+            "proof_ceiling": "MULTIPLE_GAME_PROCESSES_NOT_ADOPTED",
+        }
     return {
         "state": "GAME_LAUNCH_DISPATCHED_SAVE_HANDOFF",
         "game_executable": str(target),
