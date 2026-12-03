@@ -1,0 +1,172 @@
+"""A supervised production agent is distinct from the historical dev cert."""
+
+from contextlib import nullcontext, redirect_stdout
+from io import StringIO
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from betterinstincts.first_run import FirstRunError
+from scripts import production_hour_certification as hour
+from scripts.smart_start import GameProcess
+from tests.test_production_lifecycle import sample
+
+
+class ProductionHourCertificationTests(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = Path(scratch.name).resolve() / "betterinstincts"
+        self.root.mkdir()
+        (self.root / ".git").write_text("gitdir: ../gitdir\n", encoding="utf-8")
+        for name in ("docs/AGENT_OPERATING_RULES.md",
+                     "plans/active/BI-002.execution.v1.json"):
+            f = self.root / name
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.touch()
+        task = self.root / "docs/PRODUCTION_HOUR_CERTIFICATION.md"
+        task.write_text(
+            "PRODUCTION most-recently-played save; Save As NEW then shutdown. "
+            "No newest-to-oldest fallthrough.\n", encoding="utf-8")
+
+    def test_process_snapshot_and_production_objective_without_side_effects(self):
+        process = GameProcess(6124, "638987600000000000",
+                              "c:\\sims\\game\\bin\\ts4_x64.exe")
+        with patch.object(hour, "read_game_processes", return_value=(process,)):
+            task = hour.build_handoff(self.root, run_id="a" * 32)
+        self.assertIn("UNIQUE_GAME_PROCESS_OBSERVED", task)
+        self.assertIn('"pid": 6124', task)
+        self.assertIn('"creation_ticks": "638987600000000000"', task)
+        self.assertIn("Agent wall-clock limit: 3600", task)
+        self.assertIn("attention floor: 1800", task)
+        self.assertIn("NOT THE OLDEST-LAB", task)
+        self.assertIn("Save As NEW then shutdown", task)
+        self.assertIn("a" * 32 + ".json", task)
+        self.assertFalse((self.root / "dist").exists())
+
+    def test_empty_inventory_not_a_live_claim(self):
+        with patch.object(hour, "read_game_processes", return_value=()):
+            task = hour.build_handoff(self.root)
+        self.assertIn("NO_GAME_PROCESS_OBSERVED", task)
+        self.assertIn("DRY_INSPECTION_ONLY", task)
+
+    def test_missing_host_inventory_holds(self):
+        with patch.object(hour, "read_game_processes",
+                          side_effect=FirstRunError("TASKLIST_UNAVAILABLE")):
+            task = hour.build_handoff(self.root)
+        self.assertIn("PROCESS_INVENTORY_UNAVAILABLE", task)
+
+    def test_ambiguous_process_identity_holds(self):
+        processes = (
+            GameProcess(1, "1", "c:\\sims\\ts4_x64.exe"),
+            GameProcess(2, "2", "c:\\sims\\ts4_x64.exe"),
+        )
+        with patch.object(hour, "read_game_processes", return_value=processes):
+            task = hour.build_handoff(self.root)
+        self.assertIn("HOLD_MULTIPLE_GAME_PROCESSES", task)
+
+    def test_agent_budget_and_unique_private_reconciliation(self):
+        installed = self.root.parent / "codex.cmd"
+        fake_id = type("FakeUUID", (), {"hex": "f" * 32})()
+        with (
+            patch.object(hour.sys, "platform", "win32"),
+            patch.object(hour, "_ensure_production_profile", return_value={"launch": {"mode": "production"}}),
+            patch.object(hour, "installed_codex", return_value=installed),
+            patch.object(hour, "checkout_dispatch", return_value=nullcontext()) as lock,
+            patch.object(hour, "uuid4", return_value=fake_id),
+            patch.object(hour, "build_handoff", return_value="production one-hour"),
+            patch.object(hour, "_reconcile_shutdown",
+                         return_value={"game_process_exited": True}) as shutdown,
+            patch.object(hour, "read_receipt", return_value=sample()) as read,
+            patch.object(hour.subprocess, "run",
+                         return_value=subprocess.CompletedProcess([], 0)) as run,
+        ):
+            self.assertEqual(hour.dispatch(self.root), 0)
+        lock.assert_called_once_with(self.root)
+        run.assert_called_once_with(
+            [str(installed), "exec", "-"], cwd=self.root,
+            input=b"production one-hour", check=False, timeout=3600,
+        )
+        expected = self.root / "dist/game-host/production-hour" / ("f" * 32 + ".json")
+        shutdown.assert_called_once_with(expected, "f" * 32)
+        read.assert_called_once_with(expected)
+
+    def test_agent_timeout_is_not_reported_as_success(self):
+        fake_id = type("FakeUUID", (), {"hex": "f" * 32})()
+        with (
+            patch.object(hour.sys, "platform", "win32"),
+            patch.object(hour, "_ensure_production_profile", return_value={"launch": {"mode": "production"}}),
+            patch.object(hour, "installed_codex", return_value=self.root.parent / "codex.cmd"),
+            patch.object(hour, "checkout_dispatch", return_value=nullcontext()),
+            patch.object(hour, "uuid4", return_value=fake_id),
+            patch.object(hour, "build_handoff", return_value="production one-hour"),
+            patch.object(hour, "_reconcile_shutdown",
+                         return_value={"game_process_exited": True}),
+            patch.object(hour, "read_receipt", return_value=sample()),
+            patch.object(hour.subprocess, "run",
+                         side_effect=subprocess.TimeoutExpired(["codex"], 3600)),
+        ):
+            self.assertEqual(hour.dispatch(self.root), 124)
+
+    def test_zero_attention_floor_cannot_pass_even_if_game_closed(self):
+        record = sample(focus_ms=1000)
+        with (
+            patch.object(hour.sys, "platform", "win32"),
+            patch.object(hour, "_ensure_production_profile", return_value={"launch": {"mode": "production"}}),
+            patch.object(hour, "installed_codex", return_value=self.root.parent / "codex.cmd"),
+            patch.object(hour, "checkout_dispatch", return_value=nullcontext()),
+            patch.object(hour, "build_handoff", return_value="production one-hour"),
+            patch.object(hour, "_reconcile_shutdown",
+                         return_value={"game_process_exited": True}),
+            patch.object(hour, "read_receipt", return_value=record),
+            patch.object(hour.subprocess, "run",
+                         return_value=subprocess.CompletedProcess([], 0)),
+        ):
+            self.assertEqual(hour.dispatch(self.root), 2)
+
+    def test_non_windows_refused_before_lookup(self):
+        with (patch.object(hour.sys, "platform", "linux"),
+              patch.object(hour, "installed_codex") as lookup):
+            with self.assertRaisesRegex(hour.HandoffError, "Windows Sims host"):
+                hour.dispatch(self.root)
+        lookup.assert_not_called()
+
+    def test_dev_profile_refuses_agent_dispatch_without_mutating_settings(self):
+        with (
+            patch.object(hour.sys, "platform", "win32"),
+            patch.object(hour, "view",
+                         return_value={"launch": {"mode": "dev"}}),
+            patch.object(hour, "installed_codex") as lookup,
+        ):
+            with self.assertRaisesRegex(hour.HandoffError,
+                                        "ACTIVE_PROFILE_IS_NOT_PRODUCTION"):
+                hour.dispatch(self.root)
+        lookup.assert_not_called()
+
+    def test_invalid_checkout_refused(self):
+        invalid = self.root.parent / "invalid"
+        invalid.mkdir()
+        with (patch.object(hour.sys, "platform", "win32"),
+              patch.object(hour, "installed_codex") as lookup):
+            with self.assertRaises(hour.HandoffError):
+                hour.dispatch(invalid)
+        lookup.assert_not_called()
+
+    def test_print_handoff_never_dispatches_agent(self):
+        output = StringIO()
+        with (
+            patch.object(hour.sys, "argv", [
+                "hour", "--checkout", str(self.root), "--print-handoff"]),
+            patch.object(hour, "read_game_processes", return_value=()),
+            patch.object(hour, "dispatch") as dispatch,
+            redirect_stdout(output),
+        ):
+            self.assertEqual(hour.main(), 0)
+        self.assertIn("DRY_INSPECTION_ONLY", output.getvalue())
+        dispatch.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()
