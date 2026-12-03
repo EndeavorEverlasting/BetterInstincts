@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import asdict
 import json
+import subprocess  # retained test seam: certify no relaunch on quarantined hosts
 from pathlib import Path
 import sys
 from uuid import uuid4
