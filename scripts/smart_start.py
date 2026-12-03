@@ -18,6 +18,7 @@ import sys
 import time
 from typing import Callable
 
+from scripts.activity_control import require_permit, request_stop
 from betterinstincts.first_run import (
     FirstRunError, discover_game_installs, launch_game, select_game,
 )
@@ -114,6 +115,7 @@ def auto_start(
     """
     if sys.platform != "win32":
         raise FirstRunError("LOCAL_WINDOWS_GAME_HOST_REQUIRED")
+    require_permit(Path(__file__).resolve().parents[1])
     before = _checked_process_inventory(process_reader())
     if len(before) > 1:
         return {
@@ -150,6 +152,7 @@ def auto_start(
     # Recheck after path selection: a concurrently started game wins.
     if _checked_process_inventory(process_reader()):
         raise FirstRunError("SIMS_STARTED_DURING_PREFLIGHT_NO_DUPLICATE_LAUNCH")
+    require_permit(Path(__file__).resolve().parents[1])
     dispatched = launcher(target, user_clicked_launch=True)
     if dispatched.get("state") != "GAME_LAUNCH_DISPATCHED_NOT_LIVE_MODE":
         raise FirstRunError("GAME_DISPATCH_RESULT_UNTRUSTWORTHY")
@@ -168,6 +171,7 @@ def auto_start(
             "PROCESS_INVENTORY_UNAVAILABLE_OR_TOO_LARGE",
             "GAME_PROCESS_IDENTITY_UNAVAILABLE",
         }:
+            request_stop(Path(__file__).resolve().parents[1], "SPAWN_STORM")
             return {
                 "state": "BLOCKED_GAME_SPAWN_STORM",
                 "reason": "POST_DISPATCH_PROCESS_INVENTORY_UNBOUNDED",
@@ -188,6 +192,7 @@ def auto_start(
             }
     observed = sorted(after)
     if len(observed) > MAX_ADOPTABLE_SIMS_PROCESSES:
+        request_stop(Path(__file__).resolve().parents[1], "SPAWN_STORM")
         return {
             "state": "BLOCKED_GAME_SPAWN_STORM",
             "reason": "POST_DISPATCH_SIMS_PROCESS_COUNT_EXCEEDED",

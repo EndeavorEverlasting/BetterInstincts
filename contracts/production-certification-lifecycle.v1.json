@@ -99,5 +99,25 @@
     "NATIVE_FIX_RETESTED",
     "HOST_VERIFIED_MERGE"
   ],
-  "rollback": "Revert source-only prototype without touching game files, save slots, user desktop settings or other worktrees"
+  "rollback": "Revert source-only prototype without touching game files, save slots, user desktop settings or other worktrees",
+  "automation_stop": {
+    "schema": "betterinstincts.activity-stop/v1",
+    "stop_command": "Stop-BetterInstincts-Automation.cmd",
+    "cli": "python -m scripts.activity_control stop",
+    "marker": "dist/game-host/activity-stop.v1.json",
+    "independent_from_game_quit": true,
+    "no_sims_process_kill": true,
+    "modes": [
+      "DURABLE_FILE_STOP",
+      "ENVIRONMENT_STOP",
+      "AGENT_JOB_COOPERATIVE_POLL"
+    ],
+    "stop_on_detected_spawn_storm": true,
+    "never_auto_rearm": true,
+    "reset_requires_operator_confirmation": true,
+    "reset_requires_current_windows_process_inventory_empty": true,
+    "native_mod_quiescence": "UNIMPLEMENTED_REQUIRES_EXACT_BUILD_HOST_ADAPTER_PROOF",
+    "game_exit_status": "SEPARATE_EVIDENCE",
+    "operator_manual_shutdown": "MUST_NOT_BE_MISCLASSIFIED_AS_GRACEFUL_AGENT_QUIT"
+  }
 }

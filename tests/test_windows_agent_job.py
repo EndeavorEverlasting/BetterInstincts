@@ -94,17 +94,39 @@ class WindowsAgentJobTests(unittest.TestCase):
         result, calls = self.run_job(job, process)
         self.assertEqual(result, jobs.AgentRun(0, False, True))
         self.assertEqual(calls, [("resume", 777)])
-        self.assertIn(("communicate", b"private task", 3600), process.events)
+        self.assertIn(("communicate", b"private task", 1.0), process.events)
         self.assertTrue(job.terminated)
         self.assertLess(job.events.index(("assign", 777)),
                         job.events.index(("terminate",)))
 
     def test_timeout_terminates_only_admitted_agent_job(self):
         job, process = FakeJob(), FakeProcess(timeout=True)
-        result, _ = self.run_job(job, process)
+        with patch.object(jobs, "_wait_or_stop", return_value="TIMEOUT"):
+            result, _ = self.run_job(job, process)
         self.assertEqual(result, jobs.AgentRun(124, True, True))
         self.assertTrue(job.terminated)
         self.assertTrue(process.finished)
+
+    def test_stop_latch_terminates_only_admitted_agent_job(self):
+        job, process = FakeJob(), FakeProcess(timeout=True)
+        with patch.object(jobs, "_wait_or_stop", return_value="STOP"):
+            result, _ = self.run_job(job, process)
+        self.assertEqual(result, jobs.AgentRun(125, False, True))
+        self.assertTrue(job.terminated)
+        self.assertTrue(process.finished)
+
+    def test_stop_poll_reacts_without_waiting_for_hour(self):
+        process = FakeProcess(timeout=True)
+        self.assertEqual(
+            jobs._wait_or_stop(
+                process, b"prompt", 3600,
+                stopped=lambda: bool(process.events),
+                clock=lambda: 10.0,
+            ),
+            "STOP",
+        )
+        self.assertEqual(len(process.events), 1)
+        self.assertEqual(process.events[0], ("communicate", b"prompt", 1.0))
 
     def test_game_member_holds_and_does_not_kill_process_tree(self):
         job = FakeJob(contains_game=True)

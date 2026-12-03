@@ -22,6 +22,35 @@ the final portion of the run for preservation/reconciliation.
 This is distinct from the older Video Gaming preference / oldest
 lab-disposable BI-002 developer certification. Preserve its own gates.
 
+## Emergency stop — independent of game Save As and Quit
+
+PRODUCTION AUTO-LAUNCH QUARANTINE: Following the December 3 incident, the
+production-hour dispatcher can only ADOPT one verified running Sims process.
+If no Sims process exists, it refuses to start one. This remains enforced
+until the host root-cause defect and bounded launch admission are independently
+certified; resetting the stop latch does NOT grant automatic game launch.
+
+Run Stop-BetterInstincts-Automation.cmd from the existing Windows checkout
+to persist a stop request for cooperating automation, even while Sims or the
+Codex worker is still active. The underlying portable CLI is:
+py -3 -m scripts.activity_control stop
+py -3 -m scripts.activity_control status
+
+Production launch admission and the supervised Codex job poll this latch.
+A detected launch storm persists STOPPED, preventing another dispatch. The
+stop never kills Sims, writes saves, changes Windows settings, or proves native
+EA mod quiescence. The independent native mod no-op/quiescence handshake is
+an OPEN game-host gate. Human operator closure must be reported as such.
+
+Rearm is not automatic. An authorized human may use:
+py -3 -m scripts.activity_control reset --operator-confirmed
+in an interactive terminal; this also requires a fresh empty Windows Sims
+process inventory. Repeated retries, alternate TS4 binaries, untrusted process
+inventory, or an invalid stop marker must not silently release the hold.
+Do not rerun the original production certificate merely because the marker
+was reset; establish a stable single-process host and fault-injection proof first.
+Incident reference: docs/incidents/BI-PRODUCTION-SPAWN-STORM-20261203.md.
+
 ## Operator-facing entrypoint and modes
 
 From the existing verified Windows checkout:
@@ -61,7 +90,7 @@ actual Windows process and active save, not this document.
    `docs/FIRST_RUN.md`, `docs/LIVE_CERT.md`, and
    `contracts/production-certification-lifecycle.v1.json`. Recover the
    exact MoonWake prompt registry and validated host capability.
-2. Adopt an already running Sims process if present. Otherwise launch
+2. Adopt an already running Sims process. Do NOT automatically launch
    **production** through `py -3 -m scripts.play --profile-launch --json`.
    Bind exact executable, PID plus creation ticks, full game patch,
    household/portrait roster, scene and installed native responder.

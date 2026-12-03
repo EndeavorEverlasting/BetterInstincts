@@ -9,10 +9,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Callable
 
 from scripts.smart_start import read_game_processes
+from scripts.activity_control import require_permit, status as activity_status
 
 CREATE_SUSPENDED = 0x00000004
 PROCESS_SET_QUOTA = 0x0100
@@ -163,6 +165,29 @@ def _resume_suspended_primary(pid: int) -> None:
         k.CloseHandle(snapshot)
 
 
+def _wait_or_stop(
+    proc, prompt: bytes, timeout: int, *, stopped, clock=time.monotonic,
+) -> str:
+    """Cooperatively poll the durable stop latch without killing the game.
+
+    Re-entering Popen.communicate after TimeoutExpired is supported by Python;
+    never resend the prompt on subsequent attempts.
+    """
+    began = clock()
+    pending = prompt
+    while True:
+        if stopped():
+            return "STOP"
+        remaining = timeout - (clock() - began)
+        if remaining <= 0:
+            return "TIMEOUT"
+        try:
+            proc.communicate(input=pending, timeout=min(1.0, remaining))
+            return "EXIT"
+        except subprocess.TimeoutExpired:
+            pending = None
+
+
 def run_agent_job(
     executable: Path, root: Path, prompt: bytes, timeout: int,
     *, spawn=subprocess.Popen, job_factory=WindowsJob,
@@ -173,6 +198,9 @@ def run_agent_job(
         raise AgentJobError("WINDOWS_JOB_OBJECT_REQUIRED")
     if type(timeout) is not int or not 1 <= timeout <= 3600:
         raise AgentJobError("AGENT_BUDGET_INVALID")
+    # Unlike a successful Save As, emergency automation stop does not depend
+    # on any game process, save catalog or foreground window being available.
+    require_permit(root)
     job = job_factory()
     proc = None
     try:
@@ -182,21 +210,22 @@ def run_agent_job(
         )
         job.assign(proc.pid)
         job.assert_no_game_member(game_inventory)
+        require_permit(root)
         resume(proc.pid)
-        try:
-            proc.communicate(input=prompt, timeout=timeout)
-            job.assert_no_game_member(game_inventory)
-            code = proc.returncode
-            # Explicitly stop surviving agent descendants, but NEVER Sims.
-            job.terminate()
-            return AgentRun(code, False, True)
-        except subprocess.TimeoutExpired:
-            # Game is separately launched by the host, outside the agent job.
-            # Never kill that game, even when budget expires.
-            job.assert_no_game_member(game_inventory)
-            job.terminate()
-            proc.wait(timeout=10)
-            return AgentRun(124, True, True)
+        outcome = _wait_or_stop(
+            proc, prompt, timeout,
+            stopped=lambda: activity_status(root)["state"] != "RUN_PERMITTED",
+        )
+        # Protect any Sims process accidentally attached to this job before
+        # ending descendants. A stop signal never authorizes a game kill.
+        job.assert_no_game_member(game_inventory)
+        job.terminate()
+        if outcome == "EXIT":
+            return AgentRun(proc.returncode, False, True)
+        proc.wait(timeout=10)
+        if outcome == "STOP":
+            return AgentRun(125, False, True)
+        return AgentRun(124, True, True)
     finally:
         if proc is not None and proc.poll() is None:
             # Do not silently kill a game accidentally attached to this job.
