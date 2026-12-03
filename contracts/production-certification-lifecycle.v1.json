@@ -1,0 +1,96 @@
+{
+  "schema": "betterinstincts.production-certification-lifecycle/v1",
+  "version": 1,
+  "owner": "EndeavorEverlasting/BetterInstincts",
+  "entrypoint": "scripts.production_hour_certification",
+  "proof_owner": "scripts.production_lifecycle",
+  "shutdown_owner": "scripts.production_graceful_exit",
+  "mode": "PRODUCTION",
+  "save_selection": {
+    "source": "FRESH_IN_GAME_LAST_PLAYED",
+    "explicit_player_choice_for_protected": true,
+    "never_fallback_to_oldest_dev": true,
+    "unknown_or_user_protected_auto_load": false,
+    "prohibited": [
+      "RESUME",
+      "OVERWRITE",
+      "DELETE",
+      "MIGRATE",
+      "DIRECT_SAVE_FILE_MODIFICATION"
+    ]
+  },
+  "budgets": {
+    "agent_wall_clock_max_seconds": 3600,
+    "agent_meaningful_attention_floor_seconds": 1800,
+    "floor_counts_only_verified_active_work": true,
+    "never_pad_idle_time": true,
+    "gameplay_runtime": "INDEPENDENT_OF_AGENT_BUDGET",
+    "continuous_product_logic": "REUSABLE_WHILE_APPROVED_AND_HOST_ACTIVE"
+  },
+  "evidence": {
+    "schema": "betterinstincts.production-lifecycle-receipt/v1",
+    "private_only": true,
+    "max_bytes": 32768,
+    "max_intervals": 128,
+    "max_events": 256,
+    "required_session": [
+      "run_id",
+      "game_process_pid",
+      "game_process_creation_ticks"
+    ],
+    "event_states": [
+      "PRODUCTION_SAVE_OBSERVED",
+      "AUTONOMOUS_GAMEPLAY_OBSERVED",
+      "SAVE_AS_REQUESTED",
+      "SAVE_AS_DISPATCHED",
+      "SAVE_AS_VERIFIED_DISTINCT",
+      "GRACEFUL_EXIT_REQUESTED",
+      "GAME_PROCESS_EXIT_OBSERVED"
+    ],
+    "sequence": "VERIFY_DISTINCT_NEW_SAVE_BEFORE_GRACEFUL_EXIT",
+    "game_proof_requires_native_receipts": true
+  },
+  "graceful_shutdown": {
+    "no_force_kill": true,
+    "target_exact_pid_and_creation_ticks": true,
+    "require_independent_save_as_distinct_readback": true,
+    "require_live_host_session": true,
+    "wm_close_single_attempt": true,
+    "process_absence_readback_required": true,
+    "failed_exit": "EXIT_UNVERIFIED_ESCALATE_OR_NATIVE_RECOVERY",
+    "never_suppress_player_prompt": true
+  },
+  "merge_eligibility": {
+    "standing_authority": "ROUTINE_FUNCTIONAL_HOST_VERIFIED_CHANGE",
+    "host_proof": "FRESH_SAME_REVISION_EFFECT_AND_CONTROL",
+    "source_checks": "TARGETED_TESTS_PLUS_RELEVANT_REPO_CHECKS",
+    "review": "INDEPENDENT_EXACT_HEAD_REVIEW",
+    "policy": "OBEY_BRANCH_PROTECTION_AND_EXPLICIT_HOLD",
+    "scope": "VERIFIED_BEHAVIOR_FIXES_ONLY",
+    "no_blind_merge": true,
+    "protected_governance_and_account_changes": "SEPARATE_AUTHORIZATION_REQUIRED"
+  },
+  "native_runtime": {
+    "auto_improve": "CONTINUOUS_REUSABLE_DETERMINISTIC_POLICY",
+    "no_unbounded_agent_tokens": true,
+    "human_input_priority": true,
+    "build_buy_library_checkpoint_required": true,
+    "no_agent_desktop_input_without_fresh_admission": true
+  },
+  "proof_distinctions": [
+    "SOURCE_IMPLEMENTED",
+    "SOURCE_TESTED",
+    "PR_MERGED",
+    "HOST_AGENT_DELIVERED",
+    "GAME_LAUNCHED",
+    "LATEST_SAVE_SELECTED",
+    "GAMEPLAY_OBSERVED",
+    "SAVE_AS_VERIFIED_DISTINCT",
+    "GRACEFUL_EXIT_REQUESTED",
+    "GAME_PROCESS_EXIT_OBSERVED",
+    "EVALUATION_REVIEWED",
+    "NATIVE_FIX_RETESTED",
+    "HOST_VERIFIED_MERGE"
+  ],
+  "rollback": "Revert source-only prototype without touching game files, save slots, user desktop settings or other worktrees"
+}
