@@ -12,18 +12,6 @@ Native gameplay: EA tuning/scripts; GUI lab-only. Assisted effects require disco
 
 `contracts/peripheral-authority.v1.json` and `scripts/check_peripheral_boundary.py` deny game agents Windows Bluetooth service, driver, pairing and input-preference changes. Idle/player permits never grant OS repair authority: route incidents to SysAdminSuite Field Workflow. Run the checker and `tests.test_peripheral_boundary` with ontology preflight; see `docs/PERIPHERAL_INCIDENT.md`.
 
-## Incident-class emergency automation stop
-
-Run Stop-BetterInstincts-Automation.cmd (or py -3 -m scripts.activity_control stop)
-to durably block cooperating BetterInstincts launchers and agent dispatchers
-without closing the game. A spawn storm latches STOPPED and must never retry
-automatically. A stop request is NOT proof that an already-loaded Sims mod
-quiesced, that the main game exited, or that operator manual closure was
-automatic. Only an interactive operator-confirmed reset after actual empty
-Windows game-process readback can rearm. See docs/incidents/
-BI-PRODUCTION-SPAWN-STORM-20261203.md. Do not redispatch the production
-certification until host fault containment has been independently proved.
-
 ## Invariants
 
 - **Player first:** explicit user control wins; no uncontrolled loops. Preserve any chosen interaction shape.
