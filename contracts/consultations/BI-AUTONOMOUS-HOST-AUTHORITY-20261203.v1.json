@@ -1,0 +1,70 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-AUTONOMOUS-HOST-AUTHORITY-20261203",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Replace the overrestrictive read-only Cursor shell hook with bounded standing operator authority for reviewed production certification dispatch, repository checks and ordinary branch Git operations, with no redundant user form; judge live outcomes by independent same-host proofs, not a zero-step cloud CI event.",
+  "parent_objective": "Unblock BetterInstincts production Sims 4 latest-save gameplay certification and let authorized agents run, create a new distinct Save As, exit safely, test, commit, push, integrate and merge functioning work without re-requesting standing approval.",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "PLAYER_INTENT",
+    "CONTROL_PERMIT",
+    "GAME_PROCESS_INSTANCE",
+    "PROOF_RECEIPT",
+    "SAVE_SLOT",
+    "AGENT_EFFECT_PERIMETER",
+    "MISSING_REPOSITORY_LOGIC"
+  ],
+  "relevant_canonical_owners": [
+    ".cursor/hooks/operator_boundary.py",
+    "contracts/operator-desktop-boundary.v1.json",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/DOCTRINE.md",
+    "scripts/production_hour_certification.py",
+    "scripts/semantic_preflight.py"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "GITHUB_SOURCE_AND_TEST_POLICY_ONLY_UNTIL_WINDOWS_HOST_EXECUTION",
+  "player_save_control_impact": "Already authorized production automation and new distinct Save As proceed through the native current-session game and human-first gates. No overwrite/delete of existing user saves, external OS input or device configuration, unsanctioned shell chaining, game process force-kill or replacement of a player-owned game session. Git actions are scoped to the current feature branch and are not substitutes for exact-host gameplay proof.",
+  "expected_outcome": "Cursor admits reviewed production launch and repeatable focused repo diagnostics/tests plus safe branch stage/commit/push without a form; unauthorized shell and protected files remain blocked; host-functionality receipts are independently checked and a valid source PR may merge under actual provider policies.",
+  "negative_tests": [
+    "Exact production launcher accepted without reasking for permission",
+    "Exact production module and --print-handoff supported",
+    "Git branch add/commit/push permitted but force push, hard reset, clean and shell composition denied",
+    "Dangerous device, save and settings commands denied",
+    "Arbitrary Python -c and arbitrary script module denied",
+    "Read-only and recognized repository checks allowed, with no shell chaining",
+    "Unknown or missing host proof cannot become GAMEPLAY_OBSERVED or merge-ready",
+    "GitHub required checks or branch protection may still reject a merge",
+    "Protected files and out-of-repository writes denied"
+  ],
+  "rollback_path": "Revert this branch's scoped hook changes, manifest, focused tests and documentation; keep merged production lifecycle, last-known-good Sims process and all original save files untouched.",
+  "unresolved_unknowns": [
+    "Current user's actual Windows Cursor hook activation not observable via GitHub API",
+    "Windows Sims runtime and latest-save/catalog/exit receipts not available in cloud context",
+    "Hosted GitHub run conclusions do not establish running gameplay"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-AUTONOMOUS-HOST-AUTHORITY-20261203.v1.json",
+    ".cursor/hooks/operator_boundary.py",
+    "contracts/operator-desktop-boundary.v1.json",
+    "tests/test_operator_boundary.py",
+    "AGENTS.md",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/DOCTRINE.md",
+    "docs/ONTOLOGY.md",
+    "docs/LEDGER.md",
+    "docs/PRODUCTION_HOUR_CERTIFICATION.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE"
+}
