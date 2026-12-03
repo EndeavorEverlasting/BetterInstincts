@@ -18,7 +18,7 @@ RELATIVE_MARKER = Path("dist/game-host/activity-stop.v1.json")
 REASONS = frozenset({"OPERATOR_REQUEST", "SPAWN_STORM", "PROCESS_INVENTORY_UNTRUSTWORTHY", "AUTOMATION_FAILURE"})
 
 
-class ActivityStopped(RuntimeError):
+class ActivityStopped(ValueError):
     """An active stop latch, invalid marker, or stop environment blocks effects."""
 
 
