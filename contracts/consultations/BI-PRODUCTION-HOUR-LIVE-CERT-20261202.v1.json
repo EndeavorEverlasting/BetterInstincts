@@ -55,7 +55,8 @@
     "Historical dev-cert launcher is unchanged and overlapping dispatcher lock denies a second worker",
     "Print-handoff and receipt-assessment modes cause no game or agent effects",
     "Native host functioning code may auto-merge only when exact-head source tests/review and mainline rules also pass",
-    "New WM_CLOSE caller must be registered in the canonical human-first effect inventory and require actual double idle/admission and exclusive screen ownership"
+    "New WM_CLOSE caller must be registered in the canonical human-first effect inventory and require actual double idle/admission and exclusive screen ownership",
+    "A Windows .cmd wrapper cannot outlive its protected agent job on timeout; the job must not terminate any Sims game process and process-tree supervision must be proven independently before advertising a hard cap"
   ],
   "rollback_path": "Revert the new production task launcher, time-budget/supervision, lifecycle evidence and graceful exit adapter only, restoring previous default Play and developer certification without touching original Sims saves or unrelated PRs.",
   "unresolved_unknowns": [
@@ -74,7 +75,9 @@
     "scripts/production_graceful_exit.py",
     "tests/test_production_lifecycle.py",
     "tests/test_production_graceful_exit.py",
-    "contracts/human-first-harness.v1.json"
+    "contracts/human-first-harness.v1.json",
+    "scripts/windows_agent_job.py",
+    "tests/test_windows_agent_job.py"
   ],
   "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE"
 }
