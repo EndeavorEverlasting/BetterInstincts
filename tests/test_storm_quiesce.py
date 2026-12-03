@@ -48,6 +48,53 @@ class StormQuiesceTests(unittest.TestCase):
         )
         self.assertTrue(Path(result["receipt"]).is_file())
 
+    def test_single_pid_timeout_never_escalates_to_tree_kill(self):
+        from subprocess import TimeoutExpired
+
+        calls = []
+
+        def timeout(command, **kwargs):
+            calls.append(command)
+            raise TimeoutExpired(command, kwargs["timeout"])
+
+        with patch.object(quiesce.subprocess, "run", side_effect=timeout):
+            result = quiesce._terminate(123)
+        self.assertEqual(calls, [["taskkill.exe", "/PID", "123", "/F"]])
+        self.assertEqual(len(result["attempts"]), 1)
+        self.assertTrue(result["attempts"][0]["timed_out"])
+        self.assertNotIn("/T", str(result))
+
+    def test_unavailable_post_inventory_cannot_be_reported_as_zero(self):
+        control.request_stop(self.root, "SPAWN_STORM")
+        with patch.object(quiesce, "_inventory", side_effect=[
+            {101: "TS4_x64.exe"}, quiesce.StormQuiesceError("inventory lost")
+        ]), patch.object(quiesce, "_terminate", return_value={"pid": 101, "attempts": []}), patch.object(quiesce.time, "sleep"):
+            result = quiesce.quiesce(self.root, execute=True)
+        self.assertEqual(result["state"], "STORM_QUIESCE_INVENTORY_UNVERIFIED")
+        self.assertIsNone(result["after_count"])
+        self.assertIsNone(result["after"])
+        self.assertEqual(result["after_inventory_state"], "UNAVAILABLE_AFTER_QUIESCE")
+        self.assertEqual(control.status(self.root)["reason"], "SPAWN_STORM")
+        receipt = __import__("json").loads(Path(result["receipt"]).read_text(encoding="utf-8"))
+        self.assertIsNone(receipt["after_count"])
+
+    def test_cli_returns_failure_for_unverified_inventory(self):
+        with patch.object(quiesce, "quiesce", return_value={
+            "state": "STORM_QUIESCE_INVENTORY_UNVERIFIED"
+        }):
+            self.assertEqual(quiesce.main(["--execute"]), 2)
+
+    def test_same_second_repeated_quiesce_has_distinct_receipts(self):
+        control.request_stop(self.root, "SPAWN_STORM")
+        with patch.object(quiesce, "_inventory", return_value={}), patch.object(quiesce.time, "time", return_value=1000), patch.object(quiesce.time, "time_ns", side_effect=[1001, 1002]):
+            first = quiesce.quiesce(self.root, execute=True)
+            second = quiesce.quiesce(self.root, execute=True)
+        self.assertNotEqual(first["receipt"], second["receipt"])
+        self.assertEqual(first["state"], "STORM_ALREADY_ABSENT")
+        self.assertEqual(second["state"], "STORM_ALREADY_ABSENT")
+        self.assertTrue(Path(first["receipt"]).is_file())
+        self.assertTrue(Path(second["receipt"]).is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

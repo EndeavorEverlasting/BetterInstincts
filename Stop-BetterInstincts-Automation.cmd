@@ -31,12 +31,18 @@ rem Ordinary OPERATOR_REQUEST stops remain non-killing.
 where py.exe >nul 2>nul
 if not errorlevel 1 (
     py -3 -m scripts.storm_quiesce --execute
+    if errorlevel 1 goto :quiesce_failed
     goto :done
 )
 where python.exe >nul 2>nul
 if not errorlevel 1 (
     python -m scripts.storm_quiesce --execute
+    if errorlevel 1 goto :quiesce_failed
 )
 :done
 popd
 exit /b 0
+:quiesce_failed
+echo STORM_QUIESCE_FAILED_OR_UNVERIFIED 1>&2
+popd
+exit /b 2

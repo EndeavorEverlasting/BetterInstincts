@@ -132,7 +132,10 @@ def main(argv: list[str] | None = None) -> int:
     else:
         result = request_stop(args.checkout, args.reason) if args.action == "stop" else status(args.checkout)
     print(json.dumps(result, sort_keys=True))
-    return 0 if result["state"] == "RUN_PERMITTED" or args.action == "stop" else 2
+    if args.action == "stop":
+        # An invalid/symlinked/failed marker is NOT a persisted stop receipt.
+        return 0 if result.get("state") == "STOPPED" and result.get("reason") in REASONS else 2
+    return 0 if result["state"] == "RUN_PERMITTED" else 2
 
 
 if __name__ == "__main__":
