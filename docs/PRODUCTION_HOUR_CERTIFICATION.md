@@ -50,12 +50,15 @@ stop never kills Sims, writes saves, changes Windows settings, or proves native
 EA mod quiescence. The independent native mod no-op/quiescence handshake is
 an OPEN game-host gate. Human operator closure must be reported as such.
 
-Rearm is not automatic. An authorized human may use:
+Rearm is not automatic. An authorized operator or standing-authority Windows
+agent may use:
 py -3 -m scripts.activity_control reset --operator-confirmed
-in an interactive terminal; this requires two matching fresh Windows Sims
-process inventories with zero OR one stable exact game process. The game
-need not be closed just to reset cooperating automation. Repeated retries, alternate TS4 binaries, untrusted process
-inventory, or an invalid stop marker must not silently release the hold.
+The reviewed `--operator-confirmed` flag is the confirmation; no second
+TTY/typed-phrase prompt is required. Reset still requires two matching fresh
+Windows Sims process inventories with zero OR one stable exact game process.
+The game need not be closed just to reset cooperating automation. Repeated
+retries, alternate TS4 binaries, untrusted process inventory, or an invalid
+stop marker must not silently release the hold.
 After explicitly resetting an observed incident stop, the Windows host can
 execute a fresh bounded production certification. Prove source regressions
 and validate the actual host launch and process controls; no automatic retry
