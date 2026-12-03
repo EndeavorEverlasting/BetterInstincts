@@ -67,8 +67,8 @@ PY_MODULE = r"(?:py(?:\.exe)?\s+-3|python(?:\.exe)?)\s+-m\s+"
 PATH_ARG = r'(?:[\w./:\\-]+|"[\w./:\\ -]+")'
 ENTRYPOINTS = (
     # Game-independent emergency controls: reviewed literal entrypoints only.
-    # Reset is still blocked by the CLI's interactive operator confirmation
-    # and two fresh matching Windows game-process inventories.
+    # Reset uses standing operator delegation via the reviewed CLI flag,
+    # with no TTY/typed-phrase request, AND two fresh matching Windows inventories.
     re.compile(r"(?:cmd(?:\.exe)?\s+/c\s+)?(?:\.[\\/])?Stop-BetterInstincts-Automation\.cmd", re.I),
     re.compile(r"(?:pwsh(?:\.exe)?|powershell(?:\.exe)?)\s+-NoProfile\s+-NonInteractive\s+-File\s+(?:\.[\\/])?Stop-BetterInstincts-Automation\.ps1", re.I),
     re.compile(PY_MODULE + r"scripts\.activity_control\s+status", re.I),
