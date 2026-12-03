@@ -111,15 +111,21 @@ def dispatch(root: Path = ROOT) -> int:
             agent_exit = 124
             timed_out = True
         shutdown = _reconcile_shutdown(receipt_path, run_id)
+    try:
+        attention = assess(read_receipt(receipt_path))
+        floor_recorded = attention["attention_floor_met_by_recorded_intervals"]
+    except (LifecycleError, OSError, ValueError):
+        floor_recorded = False
     print(json.dumps({
         "run_id": run_id,
         "agent_exit_code": agent_exit,
         "agent_budget_exceeded": timed_out,
+        "attention_floor_claim_recorded": floor_recorded,
         "shutdown": shutdown,
         "gameplay_certified": False,
         "source_integrated": False,
     }, sort_keys=True))
-    if not shutdown.get("game_process_exited", False):
+    if not shutdown.get("game_process_exited", False) or not floor_recorded:
         return 2 if agent_exit == 0 else agent_exit
     return agent_exit
 
