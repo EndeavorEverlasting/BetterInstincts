@@ -4,6 +4,7 @@ from contextlib import nullcontext, redirect_stdout
 from io import StringIO
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import subprocess
 import tempfile
 import unittest
@@ -32,6 +33,14 @@ class ProductionHourCertificationTests(unittest.TestCase):
         task.write_text(
             "PRODUCTION most-recently-played save; Save As NEW then shutdown. "
             "No newest-to-oldest fallthrough.\n", encoding="utf-8")
+        # Offline dispatch fixtures replace the real Windows runtime watcher.
+        # Dedicated storm watchdog tests exercise its actual admission logic.
+        watchdog = patch.object(
+            hour, "StormWatchdog",
+            return_value=nullcontext(SimpleNamespace(state="TEST_WATCHDOG", events=[])),
+        )
+        watchdog.start()
+        self.addCleanup(watchdog.stop)
 
     def test_runtime_proof_scope_is_capability_specific_not_linux_veto(self):
         contract = json.loads((
