@@ -59,6 +59,13 @@ def _load_native_catalog(path: Path) -> dict:
 
 def _verify_distinct_catalog(record: dict, process, packet: dict, reader=read_catalog) -> None:
     """Require a fresh exact-process *in-game* menu inventory, not an agent claim."""
+    stamp = packet.get("observed_at_unix")
+    moment = time.time()
+    if (type(stamp) not in (int, float)
+            or not moment - 5 <= stamp <= moment
+            or packet.get("scene") != "MAIN_MENU"
+            or packet.get("source") != "IN_GAME_SAVE_INVENTORY"):
+        raise GracefulExitError("FRESH_MAIN_MENU_SAVE_CATALOG_REQUIRED")
     saves = reader(process, packet)
     save = next((e for e in record["events"]
                  if e["kind"] == "SAVE_AS_VERIFIED_DISTINCT"), None)
@@ -139,6 +146,11 @@ def _append_host_event(path: Path, record: dict, kind: str, suffix: str) -> dict
     return fresh
 
 
+def _guarded_screen_lock(pid: int):
+    """Actual canonical exclusive desktop+game lock, injectable for tests."""
+    return exclusive_screen_owner(pid)
+
+
 def close_after_verified_save(
     receipt: Path,
     *,
@@ -150,7 +162,7 @@ def close_after_verified_save(
     send=_send_graceful_close,
     sleep=time.sleep,
     monotonic=time.monotonic,
-    lock=exclusive_screen_owner,
+    lock=_guarded_screen_lock,
 ) -> dict:
     """One safe request and independent OS process-exit readback; no force kill."""
     if sys.platform != "win32":
