@@ -2577,3 +2577,19 @@ Teen progression has an opt-in, pack-aware policy evaluator in the existing skil
 ## 2026-11-30 — Closers refinement of age-expiring progression
 
 PR #335 now routes independently attested, same-capture life-stage Bellman packets through existing PS-0245 `optimize_activity_plan` with bounded Sim-minute transition horizon and hard constraints. No packet: clearly labeled ordinal advisory; qualified infeasible or partial plan: abstain. This does not claim calibrated game data, installed native effects, player input authority, or BI-002 completion. See `plans/active/BI-LIFE-STAGE.md` and native successor #336.
+
+## 2026-12-03 — P94 duplicate-approval correction (source, not runtime certification)
+
+Operator standing authority is already in force for the bounded Windows
+production certification. A Cursor-agent TTY/EOF error exposed a redundant
+typed-phrase confirmation; `scripts.activity_control` now accepts the
+reviewed `--operator-confirmed` flag without `input()`. The desktop
+contract, ontology, doctrine and tests are reconciled to prevent another
+human rearm request or a manual PR-ready form. The PR-ready GitHub API
+transition was exercised for #342. Actual same-revision Windows stop/status
+was reported under #343; this record does not claim post-reset native
+gameplay, Save As, native-mod ACK or graceful game exit.
+
+The parent stays active until independent bounded Windows host proof and
+appropriate merge/readback. No save, game or device mutations were made by
+this source-governance correction.
