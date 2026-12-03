@@ -4,6 +4,7 @@ from contextlib import nullcontext
 import json
 from pathlib import Path
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -35,7 +36,10 @@ class GracefulExitTests(unittest.TestCase):
         self.receipt = Path(tmp.name) / "prod.json"
         self.receipt.write_text(json.dumps(sample()), encoding="utf-8")
         self.catalog = self.receipt.with_suffix(".catalog.json")
-        self.catalog.write_text(json.dumps({"capture_ref": "capture:independent-menu"}), encoding="utf-8")
+        self.catalog.write_text(json.dumps({"capture_ref": "capture:independent-menu",
+                                            "observed_at_unix": time.time(),
+                                            "scene": "MAIN_MENU",
+                                            "source": "IN_GAME_SAVE_INVENTORY"}), encoding="utf-8")
 
     def invoke(self, *, inventory, probe=lambda process_id: idle(), send=lambda hwnd: True,
                catalog_readback=None):
@@ -107,8 +111,21 @@ class GracefulExitTests(unittest.TestCase):
                                                 "Before", None, ()),
                         })
 
+    def test_stale_catalog_cannot_authorize_shutdown(self):
+        self.catalog.write_text(json.dumps({
+            "capture_ref": "capture:old-menu",
+            "observed_at_unix": time.time() - 20,
+            "scene": "MAIN_MENU",
+            "source": "IN_GAME_SAVE_INVENTORY",
+        }), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "FRESH_MAIN_MENU_SAVE_CATALOG_REQUIRED"):
+            self.invoke(inventory=lambda: (sims(),))
+
     def test_catalog_capture_must_be_independent(self):
-        self.catalog.write_text(json.dumps({"capture_ref": "capture:source-before"}),
+        self.catalog.write_text(json.dumps({"capture_ref": "capture:source-before",
+                                            "observed_at_unix": time.time(),
+                                            "scene": "MAIN_MENU",
+                                            "source": "IN_GAME_SAVE_INVENTORY"}),
                                 encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "NONINDEPENDENT_SAVE_CATALOG_CAPTURE"):
             self.invoke(inventory=lambda: (sims(),))
