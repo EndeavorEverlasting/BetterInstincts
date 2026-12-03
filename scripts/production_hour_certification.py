@@ -9,9 +9,7 @@ import argparse
 from dataclasses import asdict
 import json
 from pathlib import Path
-import subprocess
 import sys
-import time
 from uuid import uuid4
 
 from betterinstincts.first_run import FirstRunError
@@ -23,7 +21,7 @@ from scripts.production_lifecycle import (
     LifecycleError, assess, read_receipt, MAX_AGENT_MS,
 )
 from scripts.smart_start import read_game_processes
-from scripts.activity_control import require_permit, request_stop, ActivityStopped
+from scripts.activity_control import require_permit, request_stop
 from scripts.windows_agent_job import AgentJobError, run_agent_job
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,54 +110,23 @@ def _ensure_production_profile() -> dict:
 
 
 def _prepare_game_outside_agent_job(root: Path) -> dict:
-    """Adopt one existing game or start production OUTSIDE the Codex job tree."""
+    """Adopt one stable, already-running game; do not risk another launch storm.
+
+    The December 3 recursive TS4/fpb incident invalidated automatic production
+    launch on this unproved host. Restore automatic launch only after separate
+    root-cause repair and exact-build fault-injection/live admission proof.
+    """
+    require_permit(root)
     try:
         instances = read_game_processes()
     except FirstRunError as error:
+        request_stop(root, "PROCESS_INVENTORY_UNTRUSTWORTHY")
         raise HandoffError("GAME_PROCESS_INVENTORY_UNAVAILABLE:" + str(error)) from error
     if len(instances) > 1:
-        raise HandoffError("AMBIGUOUS_SIMS_PROCESSES")
-    require_permit(root)
+        request_stop(root, "SPAWN_STORM")
+        raise HandoffError("AMBIGUOUS_SIMS_PROCESSES_STOP_LATCHED")
     if not instances:
-        # Windows production hosts use the documented --native-start path so a
-        # missing Docker CLI cannot mask the real game-process admission gate.
-        command = [
-            sys.executable, "-m", "scripts.play",
-            "--profile-launch", "--native-start", "--json",
-        ]
-        try:
-            completed = subprocess.run(
-                command, cwd=root, check=False, timeout=180,
-                capture_output=True, encoding="utf-8", errors="replace",
-            )
-        except (OSError, subprocess.TimeoutExpired) as error:
-            raise HandoffError("PRODUCTION_PLAY_LAUNCH_UNVERIFIED") from error
-        payload = (completed.stdout or "").strip().splitlines()
-        try:
-            report = json.loads(payload[-1]) if payload else {}
-        except ValueError:
-            report = {}
-        if isinstance(report, dict) and report.get("game", {}).get("state") == (
-                "BLOCKED_GAME_SPAWN_STORM"):
-            request_stop(root, "SPAWN_STORM")
-            raise HandoffError("GAME_SPAWN_STORM_AFTER_DISPATCH")
-        deadline = time.monotonic() + 120
-        while time.monotonic() < deadline:
-            try:
-                instances = read_game_processes()
-            except FirstRunError as error:
-                request_stop(root, "PROCESS_INVENTORY_UNTRUSTWORTHY")
-                raise HandoffError(
-                    "GAME_SPAWN_STORM_OR_INVENTORY_UNAVAILABLE:" + str(error)
-                ) from error
-            if len(instances) > 1:
-                request_stop(root, "SPAWN_STORM")
-                raise HandoffError("AMBIGUOUS_SIMS_PROCESSES")
-            if instances:
-                break
-            time.sleep(1)
-    if len(instances) != 1:
-        raise HandoffError("SINGLE_RUNNING_GAME_PROCESS_REQUIRED")
+        raise HandoffError("PRODUCTION_AUTO_LAUNCH_QUARANTINED_ADOPT_EXISTING_GAME_ONLY")
     return {"pid": instances[0].pid, "creation_ticks": instances[0].creation_ticks}
 
 
