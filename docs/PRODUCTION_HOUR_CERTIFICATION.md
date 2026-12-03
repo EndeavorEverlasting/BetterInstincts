@@ -30,6 +30,11 @@ If no Sims process exists, it refuses to start one. This remains enforced
 until the host root-cause defect and bounded launch admission are independently
 certified; resetting the stop latch does NOT grant automatic game launch.
 
+The emergency CMD tries the Python stop control and falls back to the standalone
+PowerShell Stop-BetterInstincts-Automation.ps1 if Python cannot run. Both
+write the same bounded durable stop marker; neither closes Sims or proves
+quiescence of an already-loaded game mod.
+
 Run Stop-BetterInstincts-Automation.cmd from the existing Windows checkout
 to persist a stop request for cooperating automation, even while Sims or the
 Codex worker is still active. The underlying portable CLI is:
