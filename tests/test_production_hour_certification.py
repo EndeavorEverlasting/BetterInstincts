@@ -11,6 +11,7 @@ from unittest.mock import patch
 from betterinstincts.first_run import FirstRunError
 from scripts import production_hour_certification as hour
 from scripts.smart_start import GameProcess
+from scripts.windows_agent_job import AgentRun
 from tests.test_production_lifecycle import sample
 
 
@@ -74,24 +75,43 @@ class ProductionHourCertificationTests(unittest.TestCase):
             patch.object(hour.sys, "platform", "win32"),
             patch.object(hour, "_ensure_production_profile", return_value={"launch": {"mode": "production"}}),
             patch.object(hour, "installed_codex", return_value=installed),
-            patch.object(hour, "checkout_dispatch", return_value=nullcontext()) as lock,
+            patch.object(hour, "checkout_dispatch", return_value=nullcontext()),
+            patch.object(hour, "_prepare_game_outside_agent_job", return_value={"pid": 123, "creation_ticks": "t"}) as lock,
             patch.object(hour, "uuid4", return_value=fake_id),
             patch.object(hour, "build_handoff", return_value="production one-hour"),
             patch.object(hour, "_reconcile_shutdown",
                          return_value={"game_process_exited": True}) as shutdown,
             patch.object(hour, "read_receipt", return_value=sample()) as read,
-            patch.object(hour.subprocess, "run",
-                         return_value=subprocess.CompletedProcess([], 0)) as run,
+            patch.object(hour, "run_agent_job",
+                         return_value=AgentRun(0, False, True)) as run,
         ):
             self.assertEqual(hour.dispatch(self.root), 0)
         lock.assert_called_once_with(self.root)
         run.assert_called_once_with(
-            [str(installed), "exec", "-"], cwd=self.root,
-            input=b"production one-hour", check=False, timeout=3600,
+            installed, self.root, b"production one-hour", 3600,
         )
         expected = self.root / "dist/game-host/production-hour" / ("f" * 32 + ".json")
         shutdown.assert_called_once_with(expected, "f" * 32)
         read.assert_called_once_with(expected)
+
+    def test_existing_game_is_adopted_before_agent_job_start(self):
+        process = GameProcess(123, "638987600000000000",
+                              "c:\\sims\\game\\bin\\ts4_x64.exe")
+        with (
+            patch.object(hour, "read_game_processes", return_value=(process,)),
+            patch.object(hour.subprocess, "run") as starter,
+        ):
+            identity = hour._prepare_game_outside_agent_job(self.root)
+        self.assertEqual(identity["pid"], 123)
+        starter.assert_not_called()
+
+    def test_ambiguous_game_processes_cannot_start_agent(self):
+        first = GameProcess(123, "one", "c:\\sims\\ts4_x64.exe")
+        second = GameProcess(124, "two", "c:\\sims\\ts4_x64.exe")
+        with patch.object(hour, "read_game_processes",
+                          return_value=(first, second)):
+            with self.assertRaisesRegex(hour.HandoffError, "AMBIGUOUS_SIMS_PROCESSES"):
+                hour._prepare_game_outside_agent_job(self.root)
 
     def test_agent_timeout_is_not_reported_as_success(self):
         fake_id = type("FakeUUID", (), {"hex": "f" * 32})()
@@ -100,13 +120,14 @@ class ProductionHourCertificationTests(unittest.TestCase):
             patch.object(hour, "_ensure_production_profile", return_value={"launch": {"mode": "production"}}),
             patch.object(hour, "installed_codex", return_value=self.root.parent / "codex.cmd"),
             patch.object(hour, "checkout_dispatch", return_value=nullcontext()),
+            patch.object(hour, "_prepare_game_outside_agent_job", return_value={"pid": 123, "creation_ticks": "t"}),
             patch.object(hour, "uuid4", return_value=fake_id),
             patch.object(hour, "build_handoff", return_value="production one-hour"),
             patch.object(hour, "_reconcile_shutdown",
                          return_value={"game_process_exited": True}),
             patch.object(hour, "read_receipt", return_value=sample()),
-            patch.object(hour.subprocess, "run",
-                         side_effect=subprocess.TimeoutExpired(["codex"], 3600)),
+            patch.object(hour, "run_agent_job",
+                         return_value=AgentRun(124, True, True)),
         ):
             self.assertEqual(hour.dispatch(self.root), 124)
 
@@ -117,12 +138,13 @@ class ProductionHourCertificationTests(unittest.TestCase):
             patch.object(hour, "_ensure_production_profile", return_value={"launch": {"mode": "production"}}),
             patch.object(hour, "installed_codex", return_value=self.root.parent / "codex.cmd"),
             patch.object(hour, "checkout_dispatch", return_value=nullcontext()),
+            patch.object(hour, "_prepare_game_outside_agent_job", return_value={"pid": 123, "creation_ticks": "t"}),
             patch.object(hour, "build_handoff", return_value="production one-hour"),
             patch.object(hour, "_reconcile_shutdown",
                          return_value={"game_process_exited": True}),
             patch.object(hour, "read_receipt", return_value=record),
-            patch.object(hour.subprocess, "run",
-                         return_value=subprocess.CompletedProcess([], 0)),
+            patch.object(hour, "run_agent_job",
+                         return_value=AgentRun(0, False, True)),
         ):
             self.assertEqual(hour.dispatch(self.root), 2)
 
