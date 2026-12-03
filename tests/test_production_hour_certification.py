@@ -115,6 +115,24 @@ class ProductionHourCertificationTests(unittest.TestCase):
             with self.assertRaisesRegex(hour.HandoffError, "AMBIGUOUS_SIMS_PROCESSES"):
                 hour._prepare_game_outside_agent_job(self.root)
 
+    def test_transient_single_game_process_latches_instead_of_adopting(self):
+        first = GameProcess(321, "638987600000000000",
+                            "c:\\sims\\game\\bin\\ts4_x64.exe")
+        second = GameProcess(322, "638987600000000001",
+                             "c:\\sims\\game\\bin\\ts4_x64.exe")
+        with (
+            patch.object(hour, "read_game_processes",
+                         side_effect=[(first,), (second,)]),
+            patch.object(hour.time, "sleep") as wait,
+            patch.object(hour.subprocess, "run") as launcher,
+        ):
+            with self.assertRaisesRegex(hour.HandoffError, "UNSTABLE_STOP_LATCHED"):
+                hour._prepare_game_outside_agent_job(self.root)
+        wait.assert_called_once()
+        launcher.assert_not_called()
+        from scripts.activity_control import status
+        self.assertEqual(status(self.root)["reason"], "SPAWN_STORM")
+
     def test_production_launch_quarantine_does_not_spawn_again(self):
         with (
             patch.object(hour, "read_game_processes", return_value=()),
