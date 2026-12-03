@@ -167,5 +167,21 @@ class StormQuiesceTests(unittest.TestCase):
             quiesce._terminate_batch("explorer.exe", [100])
 
 
+    def test_global_quiesce_budget_expires_without_abandoning_cleanup_receipt(self):
+        control.request_stop(self.root, "SPAWN_STORM")
+        running = {pid: "TS4_x64.exe" for pid in range(100, 133)}
+        with patch.object(quiesce, "_inventory", side_effect=[running, running]):
+            with patch.object(quiesce.time, "monotonic", side_effect=[0.0, 0.0, 121.0]):
+                with patch.object(quiesce.subprocess, "run") as spawned:
+                    with patch.object(quiesce.time, "sleep"):
+                        report = quiesce.quiesce(self.root, execute=True)
+        spawned.assert_not_called()
+        self.assertEqual(report["state"], "STORM_QUIESCE_BUDGET_EXCEEDED")
+        self.assertTrue(report["quiesce_budget_exceeded"])
+        self.assertEqual(report["after_count"], 33)
+        self.assertEqual(control.status(self.root)["reason"], "SPAWN_STORM")
+        self.assertTrue(Path(report["receipt"]).is_file())
+
+
 if __name__ == "__main__":
     unittest.main()
