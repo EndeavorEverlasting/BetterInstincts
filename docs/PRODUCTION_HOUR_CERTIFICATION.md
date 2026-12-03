@@ -1,106 +1,157 @@
-# BetterInstincts — production-hour native Windows live certification
+# BetterInstincts — production play, new Save As, and graceful shutdown
 
-**Operator objective (2026-12-02):** Run The Sims 4 in production mode on the
-Windows game host, load the game's **most recently played save**, let an admitted
-BetterInstincts agent play for **60 actual active-play minutes**, then make a
-**different new save** with in-game **Save As**. Evaluate the experiences,
-repair missing code, test, and integrate safe improvements through MoonWake's
-Sixth Gear. This is NOT the historical Video Gaming offer / oldest-development-
-save BI-002 run, and it does not supersede that separate certification.
+**Operator objective updated 2026-12-02:** On the Windows game host,
+use BetterInstincts in production mode against the most recently played
+Sims 4 save, autonomously play and collect real experiences, create a
+**distinct new in-game Save As**, and **close The Sims 4** so it is not
+running needlessly while the operator is away. Evaluate real outcomes
+and repair deterministic/native gameplay code; keep integrating
+host-validated improvements through MoonWake's Sixth Gear and Closers.
 
-**Windows entrypoint:** `Start-BetterInstincts-Production-Hour.cmd`, or from
-the existing verified checkout `py -3 -m scripts.production_hour_certification`.
-`--print-handoff` displays the actual task and read-only game-process
-inventory without spawning an agent. The dispatcher reuses
-`scripts.continue_certification.evidence_checkout`,
-`installed_codex`, and `checkout_dispatch`. It does not install Codex,
-change its permissions, open a game, acquire input authority, or create a
-game-save file. This source-only entrypoint is not a gameplay test.
+**Crucial separation:** The **agent** has a hard **60-minute wall-clock
+maximum** (token/cost protection), and a **30-minute minimum of meaningful
+engineering/play-observation attention where safe, reachable work exists**.
+Do not pad attention with idle time or fabricated actions. The one-hour
+limit is **NOT** a mandate to play for 3600 game-active seconds. Gameplay
+runtime is its own evidence dimension. Repository-native reusable logic
+may improve across successive sessions without unlimited model tokens,
+unbounded polling, or unattended game operation beyond the admitted run.
+Finish Save As and shutdown before the agent's deadline, ideally reserving
+the final portion of the run for preservation/reconciliation.
 
-## Execute the game session on the admitted Windows host
+This is distinct from the older Video Gaming preference / oldest
+lab-disposable BI-002 developer certification. Preserve its own gates.
 
-1. Read `AGENTS.md`, `docs/AGENT_OPERATING_RULES.md`, `docs/ONTOLOGY.md`,
+## Operator-facing entrypoint and modes
+
+From the existing verified Windows checkout:
+
+```powershell
+.\Start-BetterInstincts-Production-Hour.cmd
+# Equivalent when Python 3 is already configured:
+py -3 -m scripts.production_hour_certification
+# Read-only task/host inspection, no agent:
+py -3 -m scripts.production_hour_certification --print-handoff
+```
+
+The entrypoint checks that the checkout and installed Codex binary are
+valid, acquires the existing certification dispatch lock, and gives one
+Codex child the executable task and a **unique per-run private receipt**
+under `dist/game-host/production-hour/<run_id>.json`. The subprocess has a
+hard 3600-second timeout. It does not silently broaden Codex permissions
+or install a scheduler, launcher, game, mod, driver or system setting.
+Agent exit, source completion, game changes and shutdown are separate
+proofs. Current game/bridge observations must be recovered from the
+actual Windows process and active save, not this document.
+
+## One admitted production gameplay session
+
+1. Refresh the BetterInstincts main/head and other writers; read
+   `AGENTS.md`, `docs/AGENT_OPERATING_RULES.md`, `docs/ONTOLOGY.md`,
    `docs/DOCTRINE.md`, `docs/LEDGER.md`, `docs/PROMPT_INVOCATIONS.md`,
-   `docs/FIRST_RUN.md`, `docs/LIVE_CERT.md`,
-   `contracts/save-policy.v1.json`, and current existing host receipts.
-   Recover MoonWake's current Sixth Gear prompt identities through its actual
-   prompt catalog. Keep one desktop/game writer and the original running game.
-2. Observe the game process by PID **and creation time** plus installed binary,
-   exact full patch, scene, in-game household roster and current player input.
-   If Sims is not running, use the existing *production profile* launcher:
-   `py -3 -m scripts.play --profile-launch --json`. Read its receipt and
-   reconcile the first failed gate; do not launch another copy if already
-   running. Host security, Windows runner, game patch and installed native
-   responder must be independently verified, not inferred from repository CI.
-3. Resolve the game's **most recently played** save via the *in-game* observed
-   menu catalog and the existing production route, not save-file timestamps.
-   Do not fall back to the oldest disposable lab save. Automatic access to a
-   protected, unknown or unapproved save is prohibited. If latest is protected,
-   leave it to the player to open that save in-game; then adopt the freshly
-   observed scene and save identity without editing any source slot. If
-   protected save cannot be opened under existing operator/game authority,
-   preserve the session and report that exact gate. Do not invoke Resume.
-4. Bind one actual process + build + save + household + native controller
-   session. Record a private, bounded start receipt. Run a monotonic
-   **3600-second ACTIVE gameplay** accounting period. Include only fresh
-   independently observed, unpaused Live Mode intervals under the same
-   admitted session; exclude loading, menus, pause, human takeover, unknown
-   timestamps and unobserved gaps. A wall-clock sleep or an agent session
-   staying open for an hour cannot prove active gameplay. Persist bounded
-   checkpoints (e.g. at meaningful state transitions) for recoverability,
-   not per-frame logging. Yield to the player on every input conflict.
-5. For each agent-owned decision, retain its semantic goal, before state,
-   two-source scene/target and player/queue admission, native response/effect,
-   independently observed after state, and outcome/unknown status. Never
-   reissue an effect when its outcome is uncertain. Note spontaneous autonomy
-   separately from BetterInstincts-owned dispatch. Preserve all six needs,
-   income/skill progression, personality, playfulness and direct player
-   orders; no unauthorized Build/Buy changes, OS configuration, EA Connect or
-   unbounded image collection. A native responder gap is an engineering
-   finding, not authority to blindly click game HUD controls.
-6. At the end of **at least 3600 verified active seconds**, enter the
-   in-game **Save As** flow under current scene/input permits, create a
-   **new, unique** destination and verify the distinct target identity
-   through actual game UI readback. **Never overwrite, delete, migrate or
-   manipulate the original save files** (including `Slot_00000007`).
-   Distinguish `SAVE_AS_REQUESTED`, `SAVE_AS_DISPATCHED`,
-   `SAVE_AS_OBSERVED`, and `SAVE_AS_VERIFIED_DISTINCT`.
-   Unknown or duplicate destination means STOP and reconcile, not a second
-   blind write. Keep private names/slot IDs out of public source and issues.
+   `docs/FIRST_RUN.md`, `docs/LIVE_CERT.md`, and
+   `contracts/production-certification-lifecycle.v1.json`. Recover the
+   exact MoonWake prompt registry and validated host capability.
+2. Adopt an already running Sims process if present. Otherwise launch
+   **production** through `py -3 -m scripts.play --profile-launch --json`.
+   Bind exact executable, PID plus creation ticks, full game patch,
+   household/portrait roster, scene and installed native responder.
+   Read and repair the first actual startup gate, never start competing
+   desktop controllers or claim source/CI as native proof.
+3. Resolve **most recently played** via fresh in-game save catalog.
+   Never infer from filesystem timestamps or quietly switch to the
+   oldest developer save. A protected/unknown/latest personal slot
+   cannot be auto-loaded: the player may open it through the supported
+   game UI; only then adopt its actual session, and do not overwrite it.
+   The user's general improvement authorization is NOT authorization
+   to overwrite original saves or disable human-first control.
+4. Run bounded productive gameplay and evaluate decisions against all
+   needs, income, skill progression, relationships, personality and
+   player intent. Classify each actual **native** action separately
+   from ordinary EA autonomy or an agent's proposed but unperformed
+   action. Preserve fresh game-scene/target, effect-admission, queue
+   ownership, before/after native evidence and unexpected outcomes.
+   Human activity in any application suspends effects, while trusted
+   read-only analysis may continue. Never steal focus, cancel player
+   orders, perform unauthorized Build/Buy, change peripherals or
+   trigger EA Connect. Recover once from known blockers; uncertain
+   effects require observed reconciliation before any retry.
+5. Reserve adequate agent time to finish the run. Use the in-game
+   **Save As** procedure to create a **unique new destination** and
+   verify from the actual game that its slot/title differs from the
+   loaded source. Do not use normal Save, overwrite, file copy, direct
+   save-file editing, or a protected slot such as `Slot_00000007`.
+   Record separate pre/post evidence refs; a click acknowledgment
+   does not verify a save.
+6. **After verified new Save As, shut the game down.** First prefer the
+   current installed **native Sims Quit/Exit** operation if it has
+   a verified exact-build, player-first path and can independently
+   observe process exit. Otherwise, the reviewed Windows
+   `scripts.production_graceful_exit` can issue **one** scoped
+   `WM_CLOSE` to the exact foreground Sims process after two fresh
+   15-second idle probes and the canonical exclusive game/desktop lock:
 
-## Evaluate, build, verify and converge
+   ```powershell
+   py -3 -m scripts.production_lifecycle --receipt "<run private JSON>"
+   py -3 -m scripts.production_graceful_exit --receipt "<run private JSON>" --execute
+   ```
 
-Use `scripts.live_cert` for relevant baseline/modified/rollback evidence
-without inflating its BI-002 hunger-specific metrics into certification of the
-production hour. Create a separate bounded private production-hour summary
-with real active elapsed time, patch, session identity, new-save proof,
-agent-control duration, observed actions, interventions and adverse outcomes.
-A numerical advisory cannot substitute for in-game evidence.
+   The alternate exit sends no keyboard/mouse input, never force-kills
+   a process, and waits for **OS-observed game-process absence**.
+   A pending Quit confirmation, failed Win32 request, game-replacement
+   PID, recent player input, unverified save or ambiguous foreground
+   produces a **safe hold**, not a blind repeat or forced shutdown.
+   Game remains open rather than discarding progress if the save
+   could not be proved. Record unresolved shutdown as a high-priority
+   native responder defect; never label the hardware-safe endpoint
+   successful until process exit is observed.
+7. Assess the run receipt; separately retain actual agent duration,
+   evidenced meaningful-work intervals, game-active intervals,
+   native effects, player interruptions, unique Save As proof,
+   exact shutdown and any native gaps. `scripts.production_lifecycle`
+   validates structure and ordering only; it is not the independent
+   source of image, game or save truth. Never convert a claimed
+   event into authoritative game proof without native readback.
 
-Cluster verified failures by first source owner: launcher/catalog and household
-binding; native responder/queue; goals and needs; scene/target uncertainty;
-human takeover; long-duration continuity and native runtime; Save As; and
-session/evidence accounting. For every actionable gap, use
-`NATIVE_RESPONDER_GAP` and `scripts/seam_closure.py` where applicable and
-give one falsifiable before/after regression. Avoid duplicated defect lanes.
+## Engineering feedback and routine host-proven merging
 
-Use the current MoonWake invocation catalog for the Sixth Gear:
-**P141** selects an evidence-backed opportunity; **P95** designs the owning
-call stack; **P82** prototypes and measures; **P08** independently proves real
-behavior; **P07** implements and tests; **P124** reviews structural clarity.
-Use Closers for independent reconciliation and authorized integration.
-Create `contracts/consultations/` evidence before behavioral changes; use
-`python -m scripts.semantic_preflight`, relevant doctrine/ontology/safety
-validators, focused tests and exact-head review. One task branch per writer.
-Source-only improvements may land on main after required checks; live-effect
-claims remain unverified until new native host observations. BI-002's hunger
-5+5 and rollback gate remains independently open until its own criteria pass.
+Close the loop after every observed failure: group by existing
+native/semantic owner, reproduce, build a small regression, and
+implement in an isolated branch. The consultation under
+`contracts/consultations/` is mandatory before source mutation;
+run `python -m scripts.semantic_preflight`, focused tests,
+existing ontology/doctrine/human-first checks and independent
+review. Preserve unrelated PR branches and old certifications.
+BI-002 hunger's separate 5+5 A/B, rollback and reviewer gate
+remains open until its actual game evidence passes.
 
-**Completion receipt:** separately report
-`SOURCE_IMPLEMENTED`, `SOURCE_TESTED`, `PR_MERGED`,
-`HOST_AGENT_DELIVERED`, `GAME_LAUNCHED`, `LATEST_SAVE_LOADED`,
-`ACTIVE_GAMEPLAY_SECONDS`, `SAVE_AS_VERIFIED_DISTINCT`,
-`EVALUATION_REVIEWED`, `NATIVE_GAP_REPAIRED`, and
-`REPAIRED_GAMEPLAY_RETESTED`, each with actual evidence. Missing host
-access is `BLOCKED_LOCAL_GAME_ACCESS` for those game dimensions only;
-continue independent source work instead of misreporting a complete run.
+The operator has standing merge authority for **routine bounded
+improvements that actually function on the game host**. Do not
+keep asking permission for every safe validated source fix.
+MoonWake should automatically merge exact-head reviewed code
+when fresh same-revision native behavior **and a protected control**
+are observed, relevant source tests pass, no active HOLD or owner
+collision exists and provider branch protections are satisfied.
+A GitHub runner failure with **zero executed test steps** is
+infrastructure uncertainty, not an executed failing product test;
+independently verified host/local tests can satisfy source evidence
+where branch policy allows. Real failing tests, policy violations,
+uncertain effects or missing host proof still block an unqualified
+merge claim. Merge is provider-confirmed and mainline-read back,
+not inferred from one successful action.
+
+Use the MoonWake current catalog and the product's domain
+delegates: Sixth Gear P141 → P95 → P82 → P08 → P07 → P124,
+then Closers P83/P03/P141/P124/P04 to reconcile, verify and
+integrate. Continuous improvement means repeatable bounded
+code-owned workflows with durable event learning, not a
+permanently burning Codex or foreground Sims process.
+
+**Finish receipt:** independently track `SOURCE_IMPLEMENTED`,
+`SOURCE_TESTED`, `PR_MERGED`, `HOST_AGENT_DELIVERED`,
+`LATEST_SAVE_SELECTED`, `GAMEPLAY_OBSERVED`,
+`AGENT_FOCUSED_SECONDS`, `AGENT_WALL_SECONDS`,
+`SAVE_AS_VERIFIED_DISTINCT`, `GAME_PROCESS_EXIT_OBSERVED`,
+`EVALUATION_REVIEWED`, `NATIVE_FIX_RETESTED` and
+`HOST_PROVEN_MERGE`. Never report success just because
+Codex returned 0 or a GitHub PR became mergeable.
