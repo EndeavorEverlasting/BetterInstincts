@@ -53,8 +53,11 @@ def build_handoff(root: Path = ROOT, *, run_id: str | None = None) -> str:
             "private receipt data to " + str(path) + ". Use the exact "
             "betterinstincts.production-lifecycle-receipt/v1 schema, validate "
             "with scripts.production_lifecycle, and never invent intervals, "
-            "game evidence, save names or process exit. Reserve sufficient "
-            "agent budget for new Save As and verified graceful shutdown."
+            "game evidence, save names or process exit. A separately observed fresh "
+            "in-game save inventory must be written to " + str(path.with_suffix(".catalog.json"))
+            + " and validated by scripts.save_catalog; do not treat the agent "
+            "receipt as independent save proof. Reserve sufficient agent budget "
+            "for new Save As, catalog readback and verified graceful shutdown."
         )
     return (
         "OPERATOR-REQUESTED PRODUCTION-HOUR CERTIFICATION, NOT THE OLDEST-LAB "
@@ -86,7 +89,7 @@ def _reconcile_shutdown(path: Path, expected_run_id: str) -> dict:
             raise LifecycleError("SAVE_AS_NOT_VERIFIED_KEEP_GAME_AND_PROTECT_DATA")
         if summary["exit_requested_claim_recorded"]:
             raise LifecycleError("EXIT_WAS_REQUESTED_BUT_GAME_REMAINS_NO_BLIND_RETRY")
-        return close_after_verified_save(path)
+        return close_after_verified_save(path, catalog_path=path.with_suffix(".catalog.json"))
     except (LifecycleError, FirstRunError, OSError, ValueError) as error:
         return {"state": "SAFE_HOLD_SAVE_OR_EXIT_UNVERIFIED",
                 "reason": str(error), "game_process_exited": False}
