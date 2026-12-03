@@ -177,7 +177,7 @@ class StormWatchdogTests(unittest.TestCase):
         child.assert_not_called()
 
     def test_native_sensor_failure_falls_back_once_to_bounded_tasklist(self):
-        simulated = SimpleNamespace(stdout='"TS4_x64.exe","113","Console","1","5 K"\\n')
+        simulated = SimpleNamespace(stdout='"TS4_x64.exe","113","Console","1","5 K"\n')
         with patch.object(watch, "_native_sims_inventory", side_effect=OSError("snapshot error")):
             with patch.object(watch.subprocess, "run", return_value=simulated) as child:
                 self.assertEqual(watch.fast_sims_inventory(), {113: "TS4_x64.exe"})
