@@ -108,6 +108,30 @@ class SmartStartTests(unittest.TestCase):
                 {9001: "TS4_x64_fpb.exe"},
             )
 
+    def test_two_or_three_sims_after_one_launch_are_not_safe_adoption(self):
+        chosen = Path("C:/EA Games/The Sims 4/Game/Bin/TS4_x64.exe")
+        for count in (2, 3):
+            with self.subTest(count=count):
+                self.stop.reset_mock()
+                launched = Mock(return_value={
+                    "state": "GAME_LAUNCH_DISPATCHED_NOT_LIVE_MODE",
+                    "process_id": 77,
+                })
+                active = {n: "TS4_x64_fpb.exe" for n in range(100, 100 + count)}
+                with (
+                    patch.object(smart_start.sys, "platform", "win32"),
+                    patch.object(smart_start, "select_game", return_value=chosen),
+                ):
+                    result = smart_start.auto_start(
+                        process_reader=Mock(side_effect=[{}, {}, active]),
+                        discoverer=lambda: [chosen], launcher=launched,
+                    )
+                self.assertEqual(result["state"], "BLOCKED_MULTIPLE_GAME_PROCESSES_AFTER_DISPATCH")
+                self.assertIsNone(result["observed_game_process_id"])
+                self.assertEqual(result["observed_process_count"], count)
+                self.stop.assert_called_once()
+                launched.assert_called_once()
+
     def test_post_dispatch_spawn_storm_is_not_adopted(self):
         launch = Mock(return_value={
             "state": "GAME_LAUNCH_DISPATCHED_NOT_LIVE_MODE", "process_id": 72,
