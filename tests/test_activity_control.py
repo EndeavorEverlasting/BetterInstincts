@@ -120,6 +120,18 @@ class ActivityControlTests(unittest.TestCase):
         self.assertEqual(code, 0)
         reset.assert_called_once_with(self.root, operator_confirmed=True)
 
+    def test_invalid_marker_does_not_count_as_successful_stop_cli(self):
+        path = control.marker_path(self.root)
+        path.parent.mkdir(parents=True)
+        path.write_text("{corrupt", encoding="utf-8")
+        self.assertEqual(control.main(["stop", "--checkout", str(self.root)]), 2)
+        self.assertEqual(path.read_text(encoding="utf-8"), "{corrupt")
+
+    def test_cmd_propagates_unverified_quiesce_failure(self):
+        cmd = (Path(__file__).resolve().parents[1] / "Stop-BetterInstincts-Automation.cmd").read_text(encoding="utf-8")
+        self.assertEqual(cmd.count("if errorlevel 1 goto :quiesce_failed"), 2)
+        self.assertIn("STORM_QUIESCE_FAILED_OR_UNVERIFIED", cmd)
+
 
 if __name__ == "__main__":
     unittest.main()
