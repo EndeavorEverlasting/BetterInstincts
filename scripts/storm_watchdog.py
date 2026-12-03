@@ -92,6 +92,7 @@ class StormWatchdog:
             self._latch("SPAWN_STORM", count=len(baseline))
             self.state = "PREEXISTING_MULTIPLE_SIMS_HOLD"
             self.terminal = True
+            raise StormWatchdogError("PREEXISTING_MULTIPLE_SIMS_STOP_LATCHED")
         elif baseline:
             self._last_pid = next(iter(baseline))
             self._ever_seen_game = True
