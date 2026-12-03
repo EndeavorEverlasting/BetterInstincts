@@ -119,5 +119,20 @@
     "native_mod_quiescence": "UNIMPLEMENTED_REQUIRES_EXACT_BUILD_HOST_ADAPTER_PROOF",
     "game_exit_status": "SEPARATE_EVIDENCE",
     "operator_manual_shutdown": "MUST_NOT_BE_MISCLASSIFIED_AS_GRACEFUL_AGENT_QUIT"
+  },
+  "runtime_evidence": {
+    "portability_principle": "FEATURE_SCOPED_COMPATIBLE_RUNTIME_NOT_ALL_OPERATING_SYSTEMS",
+    "linux_prerequisite_for_windows_game_proof": false,
+    "windows_host_game_test": "REQUIRED_FOR_WINDOWS_GAME_LAUNCH_EFFECT_CLAIM",
+    "portable_source_tests": "CAN_RUN_ON_ANY_COMPATIBLE_RUNTIME",
+    "supported_scope_examples": {
+      "PORTABLE_OFFLINE": "Python policy/ontology/static behavior; tests may execute on any compatible host",
+      "WINDOWS_GAME_HOST": "Native Windows process supervisor/TS4 executable; actual matching Windows game host",
+      "GAME_NATIVE_MOD": "Exact game build and installed mod; native observed effect/control",
+      "OTHER_COMPATIBLE_HOST": "Only where implementation declares and tests a supported execution adapter"
+    },
+    "merge_decision": "PER_CHANGED_BEHAVIOR_RELEVANT_HOST_PROOF_NOT_GLOBAL_OS_UNANIMITY",
+    "unproved_host_candidate": "NOT_RUNTIME_CERTIFIED_DO_NOT_INFER_FROM_CI",
+    "live_cert_dispatch": "ONE_BOUNDED_NATIVE_START_OR_STABLE_ADOPTION_NOT_PERMANENT_QUARANTINE"
   }
 }
