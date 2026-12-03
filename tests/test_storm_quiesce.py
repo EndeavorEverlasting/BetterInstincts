@@ -96,5 +96,49 @@ class StormQuiesceTests(unittest.TestCase):
         self.assertTrue(Path(second["receipt"]).is_file())
 
 
+    def test_337_storm_images_are_batched_with_no_descendant_tree_or_other_images(self):
+        control.request_stop(self.root, "SPAWN_STORM")
+        inventory = {n: "TS4_x64_fpb.exe" for n in range(100, 437)}
+        calls = []
+
+        def fake_run(command, **kwargs):
+            calls.append(command)
+            from types import SimpleNamespace
+            return SimpleNamespace(returncode=0, stdout="done", stderr="")
+
+        with patch.object(quiesce, "_inventory", side_effect=[inventory, {}]):
+            with patch.object(quiesce.subprocess, "run", side_effect=fake_run):
+                result = quiesce.quiesce(self.root, execute=True)
+        self.assertEqual(result["state"], "STORM_PROCESSES_QUIESCED")
+        self.assertEqual(result["before_count"], 337)
+        self.assertEqual(result["after_count"], 0)
+        self.assertEqual(len(calls), 11)
+        self.assertTrue(all(command[0] == "taskkill.exe" and command[-1] == "/F"
+                            and "/T" not in command for command in calls))
+        self.assertTrue(all(1 <= command.count("/PID") <= 32 for command in calls))
+        self.assertEqual(sum(c.count("/PID") for c in calls), 337)
+        self.assertEqual(control.status(self.root)["reason"], "SPAWN_STORM")
+
+    def test_batch_partial_command_failure_not_claimed_as_zero(self):
+        control.request_stop(self.root, "SPAWN_STORM")
+        inventory = {n: "TS4_x64.exe" for n in range(100, 133)}
+        from types import SimpleNamespace
+        with patch.object(quiesce, "_inventory", side_effect=[
+            inventory, inventory, inventory, inventory, inventory, inventory, inventory
+        ]), patch.object(quiesce.subprocess, "run", return_value=SimpleNamespace(
+            returncode=1, stdout="", stderr="access denied"
+        )), patch.object(quiesce.time, "sleep"):
+            result = quiesce.quiesce(self.root, execute=True)
+        self.assertEqual(result["state"], "STORM_QUIESCE_PARTIAL_REMAINING")
+        self.assertEqual(result["after_count"], 33)
+        self.assertEqual(control.status(self.root)["reason"], "SPAWN_STORM")
+
+    def test_batch_rejects_invalid_pid_or_unbounded_argv(self):
+        for targets in ([], [0], [1, "2"], list(range(1, 34))):
+            with self.subTest(targets=targets):
+                with self.assertRaisesRegex(quiesce.StormQuiesceError, "INVALID_STORM"):
+                    quiesce._terminate_batch(targets)
+
+
 if __name__ == "__main__":
     unittest.main()
