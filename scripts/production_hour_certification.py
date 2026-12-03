@@ -23,7 +23,8 @@ from scripts.production_lifecycle import (
     LifecycleError, assess, read_receipt, MAX_AGENT_MS,
 )
 from scripts.smart_start import read_game_processes
-from scripts.activity_control import require_permit, request_stop
+from scripts.activity_control import ActivityStopped, require_permit, request_stop, status as activity_status
+from scripts.storm_watchdog import StormWatchdog, StormWatchdogError
 from scripts.windows_agent_job import AgentJobError, run_agent_job
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -209,21 +210,30 @@ def dispatch(root: Path = ROOT) -> int:
     run_id = uuid4().hex
     receipt_path = root / RECEIPT_DIR / (run_id + ".json")
     with checkout_dispatch(root):
-        _prepare_game_outside_agent_job(root)
-        timed_out = False
-        supervised = False
-        try:
-            result = run_agent_job(
-                executable, root, build_handoff(root, run_id=run_id).encode("utf-8"),
-                AGENT_SECONDS,
-            )
-            agent_exit = result.returncode
-            timed_out = result.timed_out
-            supervised = result.process_tree_supervised
-        except AgentJobError as error:
-            agent_exit = 2
-            print("Agent supervision: " + str(error), file=sys.stderr)
-        shutdown = _reconcile_shutdown(receipt_path, run_id)
+        with StormWatchdog(root) as watchdog:
+            _prepare_game_outside_agent_job(root)
+            timed_out = False
+            supervised = False
+            try:
+                result = run_agent_job(
+                    executable, root, build_handoff(root, run_id=run_id).encode("utf-8"),
+                    AGENT_SECONDS,
+                )
+                agent_exit = result.returncode
+                timed_out = result.timed_out
+                supervised = result.process_tree_supervised
+            except AgentJobError as error:
+                agent_exit = 2
+                print("Agent supervision: " + str(error), file=sys.stderr)
+            if activity_status(root)["state"] != "RUN_PERMITTED":
+                shutdown = {
+                    "state": "SAFE_HOLD_STORM_OR_STOP_LATCHED",
+                    "reason": activity_status(root)["reason"],
+                    "game_process_exited": False,
+                    "independent_new_save_proven": False,
+                }
+            else:
+                shutdown = _reconcile_shutdown(receipt_path, run_id)
     try:
         attention = assess(read_receipt(receipt_path))
         floor_recorded = attention["attention_floor_met_by_recorded_intervals"]
@@ -234,6 +244,8 @@ def dispatch(root: Path = ROOT) -> int:
         "agent_exit_code": agent_exit,
         "agent_budget_exceeded": timed_out,
         "agent_process_tree_supervised": supervised,
+        "storm_watchdog_state": watchdog.state,
+        "storm_watchdog_events": len(watchdog.events),
         "attention_floor_claim_recorded": floor_recorded,
         "shutdown": shutdown,
         "gameplay_certified": False,
@@ -258,7 +270,7 @@ def main() -> int:
             print(build_handoff(root))
             return 0
         return dispatch(root)
-    except (HandoffError, OSError) as error:
+    except (HandoffError, StormWatchdogError, ActivityStopped, OSError) as error:
         print(f"Production-hour certification: {error}", file=sys.stderr)
         return 2
 
