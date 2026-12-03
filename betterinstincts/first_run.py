@@ -217,8 +217,37 @@ def _steam_libraries(steam: Path) -> list[Path]:
     return roots
 
 
+def _startup_profile_install(environment: Mapping[str, str]) -> Path | None:
+    """Honor an already-selected LocalAppData startup profile executable only.
+
+    This is not a drive scan and never reads Documents/saves. Invalid, missing,
+    oversized, symlinked, or non-Game/Bin paths are ignored.
+    """
+    import json
+
+    base = environment.get("LOCALAPPDATA") or environment.get("localappdata")
+    if not base:
+        return None
+    profile = Path(base) / "BetterInstincts" / "startup-profile.v1.json"
+    try:
+        if profile.is_symlink() or not profile.is_file() or profile.stat().st_size > 4096:
+            return None
+        record = json.loads(profile.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, ValueError):
+        return None
+    if not isinstance(record, dict) or record.get("schema") != "betterinstincts.startup-profile/v1":
+        return None
+    raw = record.get("game_executable")
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    try:
+        return validate_game_exe(raw)
+    except FirstRunError:
+        return None
+
+
 def discover_game_installs(environment: Mapping[str, str] | None = None) -> list[Path]:
-    """Bounded, read-only EA/Steam/Epic defaults; no scans of saves or profiles."""
+    """Bounded, read-only EA/Steam/Epic defaults plus optional startup profile."""
     env = os.environ if environment is None else environment
     pf = env.get("ProgramFiles") or env.get("PROGRAMFILES")
     pfx = env.get("ProgramFiles(x86)") or env.get("PROGRAMFILES(X86)")
@@ -241,6 +270,9 @@ def discover_game_installs(environment: Mapping[str, str] | None = None) -> list
             if _candidate(candidate):
                 resolved = candidate.resolve(strict=True)
                 found.setdefault(str(resolved).casefold(), resolved)
+    preferred = _startup_profile_install(env)
+    if preferred is not None:
+        found.setdefault(str(preferred).casefold(), preferred)
     return list(found.values())
 
 

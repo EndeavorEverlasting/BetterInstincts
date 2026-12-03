@@ -1,0 +1,59 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-P94-STARTUP-PROFILE-GAME-EXE-20261203",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "parent_objective": "Complete already-authorized Windows production certification by locating the operator-selected Sims executable without recreating a process storm or inventing a new human approval gate.",
+  "proposed_capability": "Include a validated LocalAppData BetterInstincts startup-profile.v1.json game_executable in read-only discover_game_installs so non-Program-Files installs (for example E:\\Games\\...) are found by native-start production launch.",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "GAME_PROCESS_INSTANCE",
+    "OBSERVATION",
+    "PROOF_RECEIPT"
+  ],
+  "relevant_canonical_owners": [
+    "betterinstincts/first_run.py",
+    "scripts/smart_start.py",
+    "tests/test_first_run.py"
+  ],
+  "game_build_scope": "EXACT_GAME_BUILD:1.121.361.1020",
+  "player_save_control_impact": "Read-only discovery of an already-selected installed executable path; no save access, no force-kill, no OS settings mutation, at most one subsequent native launch under existing stop/inventory gates.",
+  "expected_outcome": "When startup-profile.v1.json names a real Game\\Bin\\TS4_x64.exe, discover_game_installs returns it; invalid/missing/symlink profiles are ignored; Program Files discovery remains; production-hour native-start can proceed without Docker and without recursive retries after a prior NO_GAME_LAUNCHED configuration miss.",
+  "negative_tests": [
+    "Missing or unsafe startup-profile does not raise and does not invent an install",
+    "Symlinked or non-Game-Bin paths are rejected by validate_game_exe",
+    "Multiple distinct roots still require explicit selection",
+    "No TerminateProcess or save mutation is introduced"
+  ],
+  "rollback_path": "Revert only the startup-profile discovery addition in betterinstincts/first_run.py and matching tests.",
+  "unresolved_unknowns": [
+    "Post-discovery single-process stability, native-mod ACK, Save As and graceful exit remain independent host gates"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-P94-STARTUP-PROFILE-GAME-EXE-20261203.v1.json",
+    "betterinstincts/first_run.py",
+    "tests/test_first_run.py"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-004",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-007",
+    "BI-ONT-008",
+    "BI-ONT-009",
+    "BI-ONT-010",
+    "BI-ONT-011",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-014",
+    "BI-ONT-015",
+    "BI-ONT-016",
+    "BI-ONT-017",
+    "BI-ONT-018"
+  ],
+  "evidence_ceiling": "SOURCE_AND_HOST_DISCOVERY_NOT_FULL_GAMEPLAY_CERT"
+}
