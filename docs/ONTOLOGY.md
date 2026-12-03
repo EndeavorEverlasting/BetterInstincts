@@ -266,8 +266,9 @@ no desktop effect authority.
 
 The earlier containment path discovered storms *after* a synchronous Windows
 native launch could block. New canonical `scripts/storm_watchdog.py` is wired
-around launch **and** the supervised agent session. It takes read-only tasklist
-snapshots at a nominal 250 ms cadence with a two-second per-probe timeout;
+around launch **and** the supervised agent session. It prefers native read-only Win32 ToolHelp32
+snapshots at a nominal 250 ms cadence, with bounded tasklist fallback
+(two-second timeout) if native census fails;
 actual Windows detection latency must be measured, not inferred from cadence.
 A 2+ Sims-image count or game PID churn triggers the durable `SPAWN_STORM`
 stop latch. At 4+ images across two fresh snapshots, an owned run that began
