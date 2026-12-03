@@ -64,13 +64,14 @@ def _decision(allowed: bool, reason: str) -> dict[str, str]:
 # Bounded, standing operator authorization. These are project-owned entrypoints,
 # not arbitrary shell, OS repair, or authority to overwrite a personal save.
 PY_MODULE = r"(?:py(?:\.exe)?\s+-3|python(?:\.exe)?)\s+-m\s+"
+PATH_ARG = r'(?:[\w./:\\-]+|"[\w./:\\ -]+")'
 ENTRYPOINTS = (
     re.compile(r"(?:cmd(?:\.exe)?\s+/c\s+)?(?:\.[\\/])?Start-BetterInstincts-Production-Hour\.cmd(?:\s+--print-handoff)?", re.I),
     re.compile(PY_MODULE + r"scripts\.production_hour_certification(?:\s+--print-handoff)?", re.I),
     re.compile(PY_MODULE + r"scripts\.play\s+--profile-launch\s+--json", re.I),
-    re.compile(PY_MODULE + r"scripts\.production_lifecycle\s+--receipt\s+[\w./:\\\" -]+", re.I),
-    re.compile(PY_MODULE + r"scripts\.production_native_catalog\s+--run-id\s+[\w-]+\s+--context\s+[\w./:\\\" -]+", re.I),
-    re.compile(PY_MODULE + r"scripts\.production_graceful_exit\s+--receipt\s+[\w./:\\\" -]+\s+--catalog\s+[\w./:\\\" -]+\s+--execute", re.I),
+    re.compile(PY_MODULE + r"scripts\.production_lifecycle\s+--receipt\s+" + PATH_ARG, re.I),
+    re.compile(PY_MODULE + r"scripts\.production_native_catalog\s+--run-id\s+[\w-]+\s+--context\s+" + PATH_ARG, re.I),
+    re.compile(PY_MODULE + r"scripts\.production_graceful_exit\s+--receipt\s+" + PATH_ARG + r"\s+--catalog\s+" + PATH_ARG + r"\s+--execute", re.I),
     re.compile(PY_MODULE + r"scripts\.semantic_preflight\s+--consultation\s+contracts/consultations/[\w.-]+\.json\s+--operation\s+repo_mutation(?:\s+--file\s+[\w./-]+)+", re.I),
     re.compile(PY_MODULE + r"(?:scripts\.check_ontology|scripts\.validate_doctrine|scripts\.check_human_sovereignty)(?:\s+--base-ref\s+[0-9a-f]{40})?", re.I),
     re.compile(PY_MODULE + r"unittest\s+discover\s+-s\s+tests\s+-v", re.I),
