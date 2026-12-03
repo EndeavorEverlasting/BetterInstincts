@@ -120,5 +120,25 @@ class ActivityControlTests(unittest.TestCase):
         reset.assert_called_once_with(self.root, operator_confirmed=True)
 
 
+    def test_cli_standing_rearm_observes_real_two_sample_inventory_without_tty(self):
+        from scripts import smart_start
+        control.request_stop(self.root, "SPAWN_STORM")
+        game = (123, "creation-ticks", "ts4_x64.exe")
+        with patch.object(control.sys, "platform", "win32"):
+            with patch("builtins.input", side_effect=AssertionError("no typed prompt")):
+                with patch.object(control.sys.stdin, "isatty", side_effect=AssertionError("no TTY probe")):
+                    with patch.object(smart_start, "read_game_processes", side_effect=[(game,), (game,)]) as inventory:
+                        result = control.main(["reset", "--operator-confirmed", "--checkout", str(self.root)])
+        self.assertEqual(result, 0)
+        self.assertEqual(inventory.call_count, 2)
+        self.assertEqual(control.status(self.root)["state"], "RUN_PERMITTED")
+        # A fresh storm is NOT a license for recursively replaying the launch.
+        control.request_stop(self.root, "SPAWN_STORM")
+        with patch.object(control.sys, "platform", "win32"):
+            with patch.object(smart_start, "read_game_processes", side_effect=[(game, (124, "other", "ts4_x64_fpb.exe"))]):
+                self.assertEqual(control.main(["reset", "--operator-confirmed", "--checkout", str(self.root)]), 2)
+        self.assertEqual(control.status(self.root)["state"], "STOPPED")
+
+
 if __name__ == "__main__":
     unittest.main()
