@@ -179,3 +179,7 @@ permanently burning Codex or foreground Sims process.
 `EVALUATION_REVIEWED`, `NATIVE_FIX_RETESTED` and
 `HOST_PROVEN_MERGE`. Never report success just because
 Codex returned 0 or a GitHub PR became mergeable.
+
+## Already-authorized Cursor dispatch (no PR submission form)
+
+Once the updated project hook is active, Cursor can run `Start-BetterInstincts-Production-Hour.cmd` or `py -3 -m scripts.production_hour_certification` directly, without an additional approval prompt. The wrapper no longer pauses for input. `--print-handoff` remains read-only. If an external harness still blocks execution, classify that actual provider gate; do not misrepresent it as a missing operator decision. Read the unique run and native Save As/exit receipts independently before certifying production gameplay. All player-first and original-save protections remain intact.
