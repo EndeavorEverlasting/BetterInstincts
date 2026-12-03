@@ -115,48 +115,25 @@ class ProductionHourCertificationTests(unittest.TestCase):
             with self.assertRaisesRegex(hour.HandoffError, "AMBIGUOUS_SIMS_PROCESSES"):
                 hour._prepare_game_outside_agent_job(self.root)
 
-    def test_prepare_uses_native_start_and_detects_spawn_storm(self):
+    def test_production_launch_quarantine_does_not_spawn_again(self):
+        with (
+            patch.object(hour, "read_game_processes", return_value=()),
+            patch.object(hour.subprocess, "run") as launcher,
+        ):
+            with self.assertRaisesRegex(
+                hour.HandoffError, "PRODUCTION_AUTO_LAUNCH_QUARANTINED"
+            ):
+                hour._prepare_game_outside_agent_job(self.root)
+        launcher.assert_not_called()
+
+    def test_ambiguous_existing_sims_latches_stop_no_agent(self):
         process = GameProcess(321, "638987600000000000",
                               "c:\\sims\\game\\bin\\ts4_x64.exe")
-        storm = json.dumps({
-            "status": "blocked",
-            "game": {"state": "BLOCKED_GAME_SPAWN_STORM"},
-        })
-
-        def fake_run(command, **kwargs):
-            self.assertIn("--native-start", command)
-            self.assertIn("--profile-launch", command)
-            return subprocess.CompletedProcess(command, 2, stdout=storm, stderr="")
-
-        with (
-            patch.object(hour, "read_game_processes", side_effect=[(), ]),
-            patch.object(hour.subprocess, "run", side_effect=fake_run),
-        ):
-            with self.assertRaisesRegex(hour.HandoffError, "GAME_SPAWN_STORM_AFTER_DISPATCH"):
+        with patch.object(hour, "read_game_processes", return_value=(process, process)):
+            with self.assertRaisesRegex(hour.HandoffError, "STOP_LATCHED"):
                 hour._prepare_game_outside_agent_job(self.root)
-
-        # A storm is a persistent circuit break: a subsequent launch cannot
-        # silently recover by retrying the same source or a different binary.
-        with (
-            patch.object(hour, "read_game_processes", side_effect=[(), (process,)]),
-            patch.object(hour.subprocess, "run") as starter,
-        ):
-            with self.assertRaisesRegex(ValueError, "AUTOMATION_STOP_LATCH_ACTIVE"):
-                hour._prepare_game_outside_agent_job(self.root)
-        starter.assert_not_called()
-
-    def test_clean_production_host_still_starts_once(self):
-        process = GameProcess(321, "638987600000000000",
-                              "c:\\sims\\game\\bin\\ts4_x64.exe")
-        with (
-            patch.object(hour, "read_game_processes", side_effect=[(), (process,)]),
-            patch.object(hour.subprocess, "run",
-                         return_value=subprocess.CompletedProcess(
-                             ["play"], 0, stdout='{"status":"ok"}', stderr="")) as starter,
-        ):
-            identity = hour._prepare_game_outside_agent_job(self.root)
-        self.assertEqual(identity["pid"], 321)
-        starter.assert_called_once()
+        from scripts.activity_control import status
+        self.assertEqual(status(self.root)["reason"], "SPAWN_STORM")
 
     def test_game_exit_without_independent_new_save_does_not_pass(self):
         with (
