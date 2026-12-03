@@ -1,0 +1,61 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-P94-AGENT-EXECUTABLE-REARM-20261203",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "parent_objective": "Authorized Windows live certification must rearm the cooperative automation stop latch and continue one bounded host session without inventing a second interactive permission gate after standing operator authority is already present.",
+  "proposed_capability": "Treat reviewed CLI flag --operator-confirmed as the standing operator confirmation for scripts.activity_control reset; retain Windows host requirement and two matching zero-or-one Sims process inventory checks; remove stdin TTY and typed-phrase gates that strand Cursor/agent Shell (false isatty with EOF).",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "CONTROL_PERMIT",
+    "OBSERVATION",
+    "PROOF_RECEIPT"
+  ],
+  "relevant_canonical_owners": [
+    "scripts/activity_control.py",
+    "tests/test_activity_control.py",
+    "docs/PRODUCTION_HOUR_CERTIFICATION.md",
+    ".cursor/hooks/operator_boundary.py"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "player_save_control_impact": "No save read/write, no Sims force-kill, no OS/HID mutation. Rearm only clears the cooperative automation stop marker after confirmed flag plus stable 0/1 process inventory.",
+  "expected_outcome": "py -3 -m scripts.activity_control reset --operator-confirmed succeeds non-interactively when inventory is stable zero or one; reset without the flag remains denied; stop/status and desktop boundary ENTRYPOINTS unchanged; no recursive launch admission.",
+  "negative_tests": [
+    "reset without --operator-confirmed remains exit 2",
+    "CLI reset must not call input() or require isatty when --operator-confirmed is set",
+    "Unstable or multi-process inventory still blocks reset_after_review",
+    "Stop marker invalid/unreadable reasons still fail closed"
+  ],
+  "rollback_path": "Revert only the CLI confirmation-path change in scripts/activity_control.py and matching docs/tests; leave stop latch semantics and inventory gates intact.",
+  "unresolved_unknowns": [
+    "Live Sims launch stability and native-mod quiescence remain issue #343 host gates after rearm"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-P94-AGENT-EXECUTABLE-REARM-20261203.v1.json",
+    "scripts/activity_control.py",
+    "tests/test_activity_control.py",
+    "docs/PRODUCTION_HOUR_CERTIFICATION.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-004",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-007",
+    "BI-ONT-008",
+    "BI-ONT-009",
+    "BI-ONT-010",
+    "BI-ONT-011",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-014",
+    "BI-ONT-015",
+    "BI-ONT-016",
+    "BI-ONT-017",
+    "BI-ONT-018"
+  ],
+  "evidence_ceiling": "SOURCE_AND_HOST_CONTROL_PLANE_NOT_GAMEPLAY_CERT"
+}

@@ -104,6 +104,21 @@ class ActivityControlTests(unittest.TestCase):
         self.assertEqual(control.main(["status", "--checkout", str(self.root)]), 2)
         self.assertEqual(json.loads(control.marker_path(self.root).read_text())["requested_scope"], "ALL_COOPERATING_AUTOMATION")
 
+    def test_cli_rearm_uses_operator_confirmed_flag_not_tty_phrase(self):
+        control.request_stop(self.root)
+        self.assertEqual(control.main(["reset", "--checkout", str(self.root)]), 2)
+        with patch("builtins.input", side_effect=AssertionError("tty phrase must not be required")):
+            with patch.object(
+                control, "reset_after_review",
+                return_value={"state": "RUN_PERMITTED", "reason": None},
+            ) as reset:
+                with patch.object(control.sys, "platform", "win32"):
+                    code = control.main(
+                        ["reset", "--operator-confirmed", "--checkout", str(self.root)],
+                    )
+        self.assertEqual(code, 0)
+        reset.assert_called_once_with(self.root, operator_confirmed=True)
+
 
 if __name__ == "__main__":
     unittest.main()
