@@ -23,6 +23,7 @@ from scripts.production_lifecycle import (
     LifecycleError, assess, read_receipt, MAX_AGENT_MS,
 )
 from scripts.smart_start import read_game_processes
+from scripts.activity_control import require_permit, request_stop, ActivityStopped
 from scripts.windows_agent_job import AgentJobError, run_agent_job
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -118,6 +119,7 @@ def _prepare_game_outside_agent_job(root: Path) -> dict:
         raise HandoffError("GAME_PROCESS_INVENTORY_UNAVAILABLE:" + str(error)) from error
     if len(instances) > 1:
         raise HandoffError("AMBIGUOUS_SIMS_PROCESSES")
+    require_permit(root)
     if not instances:
         # Windows production hosts use the documented --native-start path so a
         # missing Docker CLI cannot mask the real game-process admission gate.
@@ -139,16 +141,19 @@ def _prepare_game_outside_agent_job(root: Path) -> dict:
             report = {}
         if isinstance(report, dict) and report.get("game", {}).get("state") == (
                 "BLOCKED_GAME_SPAWN_STORM"):
+            request_stop(root, "SPAWN_STORM")
             raise HandoffError("GAME_SPAWN_STORM_AFTER_DISPATCH")
         deadline = time.monotonic() + 120
         while time.monotonic() < deadline:
             try:
                 instances = read_game_processes()
             except FirstRunError as error:
+                request_stop(root, "PROCESS_INVENTORY_UNTRUSTWORTHY")
                 raise HandoffError(
                     "GAME_SPAWN_STORM_OR_INVENTORY_UNAVAILABLE:" + str(error)
                 ) from error
             if len(instances) > 1:
+                request_stop(root, "SPAWN_STORM")
                 raise HandoffError("AMBIGUOUS_SIMS_PROCESSES")
             if instances:
                 break
