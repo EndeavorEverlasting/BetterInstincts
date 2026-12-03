@@ -188,6 +188,8 @@ def quiesce(root: Path = ROOT, *, execute: bool = False) -> dict:
             receipt["after_inventory_state"] = "UNAVAILABLE_AFTER_QUIESCE"
             receipt["after_inventory_error"] = str(exc)
             break
+        if budget_exhausted:
+            break
     after = remaining
     receipt["quiesce_budget_seconds"] = QUIESCE_BUDGET_SECONDS
     receipt["quiesce_budget_exceeded"] = budget_exhausted
