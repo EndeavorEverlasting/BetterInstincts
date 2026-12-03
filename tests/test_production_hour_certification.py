@@ -37,7 +37,7 @@ class ProductionHourCertificationTests(unittest.TestCase):
         # Dedicated storm watchdog tests exercise its actual admission logic.
         watchdog = patch.object(
             hour, "StormWatchdog",
-            return_value=nullcontext(SimpleNamespace(state="TEST_WATCHDOG", events=[])),
+            return_value=nullcontext(SimpleNamespace(state="TEST_WATCHDOG", events=[], note_owned_launch=lambda: None)),
         )
         watchdog.start()
         self.addCleanup(watchdog.stop)
@@ -332,6 +332,8 @@ class ProductionHourCertificationTests(unittest.TestCase):
         class Watch:
             state = "WATCHING_OWNED_LAUNCH"
             events = []
+            def note_owned_launch(self):
+                calls.append("OWNED_LAUNCH_ADMITTED")
             def __enter__(self):
                 calls.append("WATCH_START")
                 return self
