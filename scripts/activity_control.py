@@ -11,7 +11,7 @@ import json
 import os
 from pathlib import Path
 import sys
-from time import time
+from time import time, sleep
 
 SCHEMA = "betterinstincts.activity-stop/v1"
 RELATIVE_MARKER = Path("dist/game-host/activity-stop.v1.json")
@@ -77,8 +77,8 @@ def request_stop(root: Path, reason: str = "OPERATOR_REQUEST") -> dict:
     return status(root)
 
 
-def reset_after_review(root: Path, *, operator_confirmed: bool, inventory=None) -> dict:
-    """Recovery requires a real current process inventory, not caller-asserted truth."""
+def reset_after_review(root: Path, *, operator_confirmed: bool, inventory=None, pause=sleep) -> dict:
+    """Reset for a stable zero/one process state without forcing game shutdown."""
     if not operator_confirmed:
         raise ActivityStopped("STOP_RESET_REQUIRES_OPERATOR_CONFIRMATION")
     if inventory is None:
@@ -87,11 +87,16 @@ def reset_after_review(root: Path, *, operator_confirmed: bool, inventory=None) 
         from scripts.smart_start import read_game_processes
         inventory = read_game_processes
     try:
-        observed = inventory()
+        first = inventory()
+        pause(0.25)
+        second = inventory()
     except (OSError, ValueError) as exc:
         raise ActivityStopped("STOP_RESET_GAME_INVENTORY_UNAVAILABLE") from exc
-    if observed:
-        raise ActivityStopped("STOP_RESET_REQUIRES_GAME_PROCESS_ABSENCE")
+    if (not isinstance(first, (tuple, list))
+            or not isinstance(second, (tuple, list))
+            or len(first) > 1 or len(second) > 1
+            or tuple(first) != tuple(second)):
+        raise ActivityStopped("STOP_RESET_REQUIRES_STABLE_ZERO_OR_ONE_GAME_PROCESS")
     target = marker_path(root)
     if target.is_symlink() or (target.exists() and not target.is_file()):
         raise ActivityStopped("STOP_MARKER_UNTRUSTWORTHY")
