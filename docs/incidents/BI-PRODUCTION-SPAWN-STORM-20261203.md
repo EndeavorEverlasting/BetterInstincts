@@ -138,3 +138,14 @@ never a fabricated zero. This corrects independent PR #346 P1/P2 review
 findings. CI tests for an expired watcher and partial cleanup are
 source-level proof only; actual Windows response/cleanup timing is a
 separate #343 host receipt.
+
+## 2026-12-03 — Automatic cleanup additionally requires owned launch dispatch
+
+A zero-Sims baseline does not alone prove that a later Sims process is
+agent-owned. An unrelated player may start Sims concurrently. The rapid
+watchdog's auto-quiesce gate therefore additionally needs the one native
+production dispatch seam to call `note_owned_launch()` after the zero-process
+preflight and before its one supervised start. Without this token, watchdog
+alerts and latches STOPPED but never kills the player's game. A preexisting
+player game never obtains this token. Synthetic regression coverage now
+includes the player-launch-after-empty-baseline race.
