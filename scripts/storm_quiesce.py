@@ -93,10 +93,11 @@ def _terminate_batch(image: str, pids: list[int]) -> dict:
     The documented taskkill CLI supports /FI with repeated /PID arguments.
     Never invoke a shell, a wildcard image or a descendant-tree kill.
     """
-    if (image not in SIMGAME_NAMES or not pids or len(pids) > BATCH_LIMIT
+    if (not isinstance(image, str) or image.casefold() not in SIMGAME_NAMES
+            or not pids or len(pids) > BATCH_LIMIT
             or any(type(p) is not int or p <= 0 for p in pids)):
         raise StormQuiesceError("INVALID_STORM_TERMINATION_BATCH")
-    argv = ["taskkill.exe", "/FI", "IMAGENAME eq " + image]
+    argv = ["taskkill.exe", "/FI", "IMAGENAME eq " + image.casefold()]
     for pid in pids:
         argv.extend(["/PID", str(pid)])
     argv.append("/F")
