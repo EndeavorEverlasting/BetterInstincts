@@ -228,14 +228,16 @@ The operator already authorizes a production certification, latest eligible in-g
 Run Stop-BetterInstincts-Automation.cmd or py -3 -m scripts.activity_control stop
 to durably block cooperating BetterInstincts launchers and agent dispatchers
 without closing the game. A process spawn storm latches STOPPED, must not
-auto-retry and must not silently rearm. The production-hour launcher is
-temporarily adopt-only following the observed recursive TS4/fpb incident.
+auto-retry and must not silently rearm. The Windows production-hour launcher
+remains executable: adopt a stable process, or launch ONCE, observe exact
+identity and stop on observed failure without attempting an alternate binary.
 
 A stop request is NOT evidence that an already-loaded Sims mod quiesced,
 that the main game exited, or that the operator manually closing the game
 was an agent graceful exit. An interactive operator-confirmed reset plus
 actual empty Windows game-process readback is required to release the latch;
-this still does not permit automatic production relaunch while the host
-launch root cause remains unproved. See
+the host may then run a new bounded, directly observed Windows test rather
+than recursively replaying the failed attempt. Linux is not a prerequisite
+for functionality that only executes on Windows. See
 docs/incidents/BI-PRODUCTION-SPAWN-STORM-20261203.md and
 contracts/production-certification-lifecycle.v1.json#automation_stop.
