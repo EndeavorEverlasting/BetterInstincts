@@ -85,6 +85,7 @@ def _terminate(pid: int) -> dict:
 
 
 BATCH_LIMIT = 32  # bounded taskkill argv; reduces 337 one-PID subprocesses to 11
+QUIESCE_BUDGET_SECONDS = 120  # global containment ceiling, including repeated rounds
 
 
 def _terminate_batch(image: str, pids: list[int]) -> dict:
@@ -143,8 +144,13 @@ def quiesce(root: Path = ROOT, *, execute: bool = False) -> dict:
         receipt["after_count"] = 0
         return _write_receipt(root, receipt)
     remaining = dict(before)
+    deadline = time.monotonic() + QUIESCE_BUDGET_SECONDS
+    budget_exhausted = False
     for round_index in range(6):
         if not remaining:
+            break
+        if time.monotonic() >= deadline:
+            budget_exhausted = True
             break
         round_exec = {"round": round_index, "targets": sorted(remaining), "results": []}
         targets = sorted(remaining)
@@ -154,17 +160,26 @@ def quiesce(root: Path = ROOT, *, execute: bool = False) -> dict:
             for image in sorted(set(remaining.values())):
                 image_pids = [pid for pid in targets if remaining[pid] == image]
                 for offset in range(0, len(image_pids), BATCH_LIMIT):
+                    if time.monotonic() >= deadline:
+                        budget_exhausted = True
+                        break
                     _require_spawn_storm_latch(root)
                     round_exec["results"].append(
                         _terminate_batch(image, image_pids[offset:offset + BATCH_LIMIT])
                     )
+                if budget_exhausted:
+                    break
         else:
             for pid in targets:
+                if time.monotonic() >= deadline:
+                    budget_exhausted = True
+                    break
                 _require_spawn_storm_latch(root)
                 round_exec["results"].append(_terminate(pid))
                 time.sleep(0.02)
         receipt["executions"].append(round_exec)
-        time.sleep(0.35)
+        if not budget_exhausted:
+            time.sleep(0.35)
         try:
             remaining = _inventory()
         except StormQuiesceError as exc:
@@ -174,6 +189,8 @@ def quiesce(root: Path = ROOT, *, execute: bool = False) -> dict:
             receipt["after_inventory_error"] = str(exc)
             break
     after = remaining
+    receipt["quiesce_budget_seconds"] = QUIESCE_BUDGET_SECONDS
+    receipt["quiesce_budget_exceeded"] = budget_exhausted
     receipt["after"] = (
         None if after is None
         else [{"pid": pid, "image": name} for pid, name in sorted(after.items())]
@@ -181,7 +198,8 @@ def quiesce(root: Path = ROOT, *, execute: bool = False) -> dict:
     receipt["after_count"] = None if after is None else len(after)
     receipt["state"] = (
         "STORM_QUIESCE_INVENTORY_UNVERIFIED" if after is None
-        else ("STORM_PROCESSES_QUIESCED" if not after else "STORM_QUIESCE_PARTIAL_REMAINING")
+        else ("STORM_QUIESCE_BUDGET_EXCEEDED" if budget_exhausted and after
+              else "STORM_PROCESSES_QUIESCED" if not after else "STORM_QUIESCE_PARTIAL_REMAINING")
     )
     final_latch = latch_status(root)
     receipt["latch_after"] = final_latch
@@ -227,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
         print(str(error), file=sys.stderr)
         return 2
     print(json.dumps(result, sort_keys=True))
-    if result.get("state") in ("STORM_QUIESCE_PARTIAL_REMAINING", "STORM_QUIESCE_INVENTORY_UNVERIFIED"):
+    if result.get("state") in ("STORM_QUIESCE_PARTIAL_REMAINING", "STORM_QUIESCE_INVENTORY_UNVERIFIED", "STORM_QUIESCE_BUDGET_EXCEEDED"):
         return 2
     return 0
 
