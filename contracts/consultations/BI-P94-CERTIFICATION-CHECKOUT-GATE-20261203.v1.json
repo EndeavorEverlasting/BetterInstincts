@@ -1,0 +1,61 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-P94-CERTIFICATION-CHECKOUT-GATE-20261203",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "parent_objective": "Remove the main-checkout project-hook deadlock that prevents the authorized Windows agent from mounting the existing P94 certification candidate, without weakening operator desktop and protected-save guarantees.",
+  "proposed_capability": "Permit only a bounded fetched remote feature-branch switch from a clean tracked workspace; preserve unknown-shell, OS, device, save, workflow, guard, and destructive Git denials.",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "CONTROL_PERMIT",
+    "OBSERVATION",
+    "PROOF_RECEIPT"
+  ],
+  "relevant_canonical_owners": [
+    ".cursor/hooks/operator_boundary.py",
+    "contracts/operator-desktop-boundary.v1.json",
+    "tests/test_operator_boundary.py"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "player_save_control_impact": "No Sims launch, game termination, save write, OS mutation, or interactive desktop effect; only reviewed Git branch navigation with independent Git safety checks.",
+  "expected_outcome": "An agent on clean main with a fetched origin/feat branch may git switch to that existing remote branch autonomously; dirty tracked state, unknown/missing refs, main/master targets, command chaining, arbitrary Git flags and dangerous shell remain denied.",
+  "negative_tests": [
+    "Dirty tracked or staged work does not permit switch",
+    "Missing remote refs do not permit switch",
+    "Unknown or main/master targets remain denied",
+    "Shell composition and destructive Git remain denied",
+    "Same-hook policy cannot be deleted or edited by ordinary project tools"
+  ],
+  "rollback_path": "Revert only the new reviewed Git switch admission after preserving existing hook and test behavior; never reset user checkout or touch Sims.",
+  "unresolved_unknowns": [
+    "Windows Cursor hook active installation and clean host workspace require host observation",
+    "Live game stability/native mod quiescence remain issue #343"
+  ],
+  "files_expected": [
+    ".cursor/hooks/operator_boundary.py",
+    "contracts/operator-desktop-boundary.v1.json",
+    "tests/test_operator_boundary.py"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-004",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-007",
+    "BI-ONT-008",
+    "BI-ONT-009",
+    "BI-ONT-010",
+    "BI-ONT-011",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-014",
+    "BI-ONT-015",
+    "BI-ONT-016",
+    "BI-ONT-017",
+    "BI-ONT-018"
+  ],
+  "evidence_ceiling": "OFFLINE_HOOK_TEST_AND_CI_ONLY_WINDOWS_HOOK_AND_GAME_HOST_UNOBSERVED"
+}
