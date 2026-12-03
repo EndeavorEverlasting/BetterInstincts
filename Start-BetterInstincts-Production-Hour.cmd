@@ -10,5 +10,5 @@ if errorlevel 1 (
 )
 set "CERT_EXIT=%ERRORLEVEL%"
 popd
-pause
+
 exit /b %CERT_EXIT%
