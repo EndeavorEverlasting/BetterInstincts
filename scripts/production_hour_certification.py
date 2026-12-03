@@ -84,9 +84,11 @@ def _reconcile_shutdown(path: Path, expected_run_id: str) -> dict:
             raise LifecycleError("CERTIFICATION_RUN_ID_MISMATCH")
         summary = assess(receipt)
         running = read_game_processes()
-        if not running and summary["save_as_distinct_claim_recorded"]:
-            return {"state": "GAME_PROCESS_ABSENT_AFTER_NEW_SAVE",
-                    "game_process_exited": True, "receipt_proof": summary}
+        if not running:
+            return {"state": "GAME_PROCESS_ABSENT_INDEPENDENT_SAVE_PROOF_PENDING",
+                    "game_process_exited": True,
+                    "independent_new_save_proven": False,
+                    "receipt_proof": summary}
         if not summary["save_as_distinct_claim_recorded"]:
             raise LifecycleError("SAVE_AS_NOT_VERIFIED_KEEP_GAME_AND_PROTECT_DATA")
         if summary["exit_requested_claim_recorded"]:
@@ -173,7 +175,9 @@ def dispatch(root: Path = ROOT) -> int:
         "gameplay_certified": False,
         "source_integrated": False,
     }, sort_keys=True))
-    if not shutdown.get("game_process_exited", False) or not floor_recorded or not supervised:
+    if (not shutdown.get("game_process_exited", False)
+            or not shutdown.get("independent_new_save_proven", False)
+            or not floor_recorded or not supervised):
         return 2 if agent_exit == 0 else agent_exit
     return agent_exit
 
