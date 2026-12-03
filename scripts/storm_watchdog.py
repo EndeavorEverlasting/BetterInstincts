@@ -1,0 +1,241 @@
+"""Bounded low-latency Sims process-storm monitor for an owned production run.
+
+No desktop inputs or save edits. An existing game may be watched but never
+automatically killed. Only a run starting with *zero* Sims may automatically
+invoke the already-reviewed SPAWN_STORM-only quiesce after two severe samples.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+import threading
+import time
+from typing import Callable
+
+from betterinstincts.first_run import FirstRunError
+from scripts.activity_control import (
+    require_permit, request_stop, status as stop_status,
+)
+from scripts.smart_start import _checked_process_inventory, read_sims_processes
+from scripts.storm_quiesce import quiesce as storm_quiesce
+
+SCHEMA = "betterinstincts.storm-watchdog/v1"
+RECEIPT_DIR = Path("dist/game-host/storm-watchdog")
+POLL_SECONDS = 0.25
+FAST_INVENTORY_TIMEOUT_SECONDS = 2.0
+MAX_WATCH_SECONDS = 3600
+SUSPECT_COUNT = 2
+SEVERE_COUNT = 4
+
+
+class StormWatchdogError(RuntimeError):
+    pass
+
+
+def fast_sims_inventory() -> dict[int, str]:
+    """Tasklist is read-only; tighter timeout bounds a stuck inventory probe."""
+    def runner(command, **kwargs):
+        kwargs["timeout"] = min(kwargs.get("timeout", 8), FAST_INVENTORY_TIMEOUT_SECONDS)
+        return subprocess.run(command, **kwargs)
+    return read_sims_processes(runner)
+
+
+class StormWatchdog:
+    def __init__(
+        self, root: Path, *, inventory: Callable[[], dict[int, str]] = fast_sims_inventory,
+        stop: Callable[..., dict] = request_stop,
+        quiesce: Callable[..., dict] = storm_quiesce,
+        interval: float = POLL_SECONDS, max_seconds: int = MAX_WATCH_SECONDS,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        if not 0.1 <= interval <= 2.0 or not 1 <= max_seconds <= MAX_WATCH_SECONDS:
+            raise StormWatchdogError("WATCHDOG_BOUNDS_INVALID")
+        self.root = Path(root).resolve()
+        self.inventory = inventory
+        self.stop = stop
+        self.quiesce = quiesce
+        self.interval = interval
+        self.max_seconds = max_seconds
+        self.clock = clock
+        self.started: float | None = None
+        self.armed = False
+        self.auto_quiesce = False
+        self.terminal = False
+        self.quiesce_attempted = False
+        self.state = "NOT_STARTED"
+        self.events: list[dict] = []
+        self._last_pid: int | None = None
+        self._ever_seen_game = False
+        self._stop_event = threading.Event()
+        self._worker: threading.Thread | None = None
+
+    def _inventory(self) -> dict[int, str]:
+        return _checked_process_inventory(self.inventory())
+
+    def arm(self) -> "StormWatchdog":
+        if sys.platform != "win32":
+            raise StormWatchdogError("WINDOWS_GAME_HOST_REQUIRED")
+        require_permit(self.root)
+        if self.started is not None:
+            raise StormWatchdogError("WATCHDOG_ALREADY_STARTED")
+        try:
+            baseline = self._inventory()
+        except (FirstRunError, ValueError, OSError):
+            self._latch("PROCESS_INVENTORY_UNTRUSTWORTHY")
+            raise StormWatchdogError("WATCHDOG_INITIAL_INVENTORY_UNAVAILABLE")
+        self.started = self.clock()
+        self.armed = True
+        self.auto_quiesce = len(baseline) == 0
+        if len(baseline) > 1:
+            self._latch("SPAWN_STORM", count=len(baseline))
+            self.state = "PREEXISTING_MULTIPLE_SIMS_HOLD"
+            self.terminal = True
+        elif baseline:
+            self._last_pid = next(iter(baseline))
+            self._ever_seen_game = True
+            self.state = "WATCHING_EXISTING_GAME_NO_AUTO_KILL"
+        else:
+            self.state = "WATCHING_OWNED_LAUNCH"
+        return self
+
+    def _emit(self, state: str, count: int | None = None, detail: str | None = None) -> None:
+        event = {
+            "schema": SCHEMA, "state": state, "count": count, "detail": detail,
+            "elapsed_ms": (None if self.started is None else
+                           int((self.clock() - self.started) * 1000)),
+            "auto_quiesce_authorized": self.auto_quiesce,
+            "stop": stop_status(self.root),
+            "created_at_unix": int(time.time()),
+        }
+        self.events.append(event)
+        directory = self.root / RECEIPT_DIR
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+            target = directory / f"watch-{time.time_ns()}.json"
+            with target.open("x", encoding="utf-8") as handle:
+                json.dump(event, handle, sort_keys=True, indent=2)
+                handle.write("\n")
+        except OSError:
+            # Failure of logging does not authorize launch or a second quiesce.
+            self.state = "WATCHDOG_RECEIPT_WRITE_FAILED"
+
+    def _latch(self, reason: str, *, count: int | None = None) -> bool:
+        try:
+            result = self.stop(self.root, reason)
+        except (ValueError, OSError):
+            self.state = "WATCHDOG_STOP_NOT_PERSISTED"
+            self.terminal = True
+            return False
+        if result.get("state") != "STOPPED" or result.get("reason") != reason:
+            self.state = "WATCHDOG_DIFFERENT_STOP_ALREADY_ACTIVE"
+            self.terminal = True
+            return False
+        if reason == "PROCESS_INVENTORY_UNTRUSTWORTHY":
+            self.state = "WATCHDOG_INVENTORY_UNTRUSTWORTHY_STOPPED"
+        elif self.state not in ("WATCHDOG_SUSPECT_STOPPED", "WATCHDOG_SEVERE_CONFIRMED"):
+            self.state = "WATCHDOG_SUSPECT_STOPPED"
+        if not any(e["state"] == self.state for e in self.events):
+            self._emit(self.state, count=count)
+        return True
+
+    def sample_once(self) -> str:
+        """One deterministic observation; no repeated storm cleanup or relaunch."""
+        if not self.armed or self.terminal:
+            return self.state
+        active_stop = stop_status(self.root)
+        if active_stop["state"] == "STOPPED" and active_stop["reason"] != "SPAWN_STORM":
+            self.state = "WATCHDOG_EXTERNAL_STOP"
+            self.terminal = True
+            return self.state
+        try:
+            current = self._inventory()
+        except (FirstRunError, ValueError, OSError):
+            self._latch("PROCESS_INVENTORY_UNTRUSTWORTHY")
+            self.terminal = True
+            return self.state
+        count = len(current)
+        if count <= 1:
+            if count:
+                pid = next(iter(current))
+                if self._ever_seen_game and self._last_pid != pid:
+                    self._latch("SPAWN_STORM", count=count)
+                    self.terminal = True
+                    self.state = "WATCHDOG_GAME_PID_CHANGED_STOPPED"
+                    self._emit(self.state, count=count)
+                self._last_pid = pid
+                self._ever_seen_game = True
+            return self.state
+        if not self._latch("SPAWN_STORM", count=count):
+            return self.state
+        if count < SEVERE_COUNT:
+            return self.state
+        # Two fresh severe snapshots, not one transient tasklist anomaly.
+        try:
+            confirmed = self._inventory()
+        except (FirstRunError, ValueError, OSError):
+            self.state = "WATCHDOG_SEVERE_UNCONFIRMED_INVENTORY_UNKNOWN"
+            self.terminal = True
+            self._emit(self.state, count=None)
+            return self.state
+        if len(confirmed) < SEVERE_COUNT:
+            self.state = "WATCHDOG_SEVERE_NOT_CONFIRMED_STOPPED"
+            return self.state
+        if not self.auto_quiesce:
+            self.state = "WATCHDOG_EXISTING_GAME_PROTECTED_NO_AUTO_KILL"
+            self.terminal = True
+            self._emit(self.state, count=len(confirmed))
+            return self.state
+        if self.quiesce_attempted:
+            return self.state
+        if stop_status(self.root) != {"state": "STOPPED", "reason": "SPAWN_STORM"}:
+            self.state = "WATCHDOG_STOP_CHANGED_NO_AUTO_KILL"
+            self.terminal = True
+            return self.state
+        self.quiesce_attempted = True
+        self.state = "WATCHDOG_SEVERE_CONFIRMED"
+        self._emit(self.state, count=len(confirmed))
+        try:
+            result = self.quiesce(self.root, execute=True)
+            self.state = ("WATCHDOG_STORM_QUIESCED" if result.get("state") in
+                          {"STORM_PROCESSES_QUIESCED", "STORM_ALREADY_ABSENT"}
+                          else "WATCHDOG_STORM_QUIESCE_INCOMPLETE")
+            self._emit(self.state, count=result.get("after_count"), detail=result.get("state"))
+        except Exception as exc:  # noqa: BLE001 - no re-quiesce on unknown effects
+            self.state = "WATCHDOG_STORM_QUIESCE_UNVERIFIED"
+            self._emit(self.state, count=None, detail=type(exc).__name__)
+        self.terminal = True
+        return self.state
+
+    def _run(self) -> None:
+        deadline = self.clock() + self.max_seconds
+        while not self.terminal and self.clock() < deadline:
+            if self._stop_event.wait(self.interval):
+                break
+            try:
+                self.sample_once()
+            except Exception as exc:  # noqa: BLE001 - fail closed on unexpected observer fault
+                self._latch("PROCESS_INVENTORY_UNTRUSTWORTHY")
+                self.state = "WATCHDOG_UNEXPECTED_FAILURE"
+                self._emit(self.state, detail=type(exc).__name__)
+                self.terminal = True
+
+    def __enter__(self) -> "StormWatchdog":
+        self.arm()
+        if not self.terminal:
+            self._worker = threading.Thread(
+                target=self._run, name="BetterInstinctsStormWatchdog", daemon=True,
+            )
+            self._worker.start()
+        return self
+
+    def __exit__(self, *_exc) -> None:
+        self._stop_event.set()
+        if self._worker is not None:
+            self._worker.join(timeout=FAST_INVENTORY_TIMEOUT_SECONDS + 0.5)
+            if self._worker.is_alive():
+                self._latch("SPAWN_STORM" if self.quiesce_attempted
+                            else "PROCESS_INVENTORY_UNTRUSTWORTHY")
+                self.state = "WATCHDOG_EXIT_INCOMPLETE_STOP_LATCHED"
+                self._emit(self.state)
