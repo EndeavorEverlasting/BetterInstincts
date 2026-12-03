@@ -10,6 +10,7 @@ from unittest.mock import patch
 from betterinstincts.player_presence import PresenceProbe
 from scripts import production_graceful_exit as shutdown
 from scripts.smart_start import GameProcess
+from scripts.save_catalog import Save
 from tests.test_production_lifecycle import sample
 
 
@@ -33,11 +34,20 @@ class GracefulExitTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.receipt = Path(tmp.name) / "prod.json"
         self.receipt.write_text(json.dumps(sample()), encoding="utf-8")
+        self.catalog = self.receipt.with_suffix(".catalog.json")
+        self.catalog.write_text(json.dumps({"capture_ref": "capture:independent-menu"}), encoding="utf-8")
 
-    def invoke(self, *, inventory, probe=lambda process_id: idle(), send=lambda hwnd: True):
+    def invoke(self, *, inventory, probe=lambda process_id: idle(), send=lambda hwnd: True,
+               catalog_readback=None):
+        if catalog_readback is None:
+            catalog_readback = lambda process, packet: {
+                "source-slot": Save("source-slot", "Slot_00000006", "Before", None, ()),
+                "new-slot": Save("new-slot", "Slot_00000008", "After", None, ()),
+            }
         with patch.object(shutdown.sys, "platform", "win32"):
             return shutdown.close_after_verified_save(
-                self.receipt,
+                self.receipt, catalog_path=self.catalog,
+                catalog_readback=catalog_readback,
                 inventory=inventory, probe=probe,
                 foreground=lambda pid: 9001,
                 send=send, sleep=lambda seconds: None,
@@ -84,11 +94,30 @@ class GracefulExitTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "EXIT_ALREADY_REQUESTED_NO_BLIND_RETRY"):
             self.invoke(inventory=lambda: (sims(),))
 
+    def test_missing_native_catalog_blocks_shutdown(self):
+        self.catalog.unlink()
+        with self.assertRaisesRegex(ValueError, "FRESH_NATIVE_SAVE_CATALOG_REQUIRED"):
+            self.invoke(inventory=lambda: (sims(),))
+
+    def test_catalog_must_contain_new_distinct_slot(self):
+        with self.assertRaisesRegex(ValueError, "NEW_SAVE_NOT_IN_NATIVE_CATALOG"):
+            self.invoke(inventory=lambda: (sims(),),
+                        catalog_readback=lambda process, packet: {
+                            "source-slot": Save("source-slot", "Slot_00000006",
+                                                "Before", None, ()),
+                        })
+
+    def test_catalog_capture_must_be_independent(self):
+        self.catalog.write_text(json.dumps({"capture_ref": "capture:source-before"}),
+                                encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "NONINDEPENDENT_SAVE_CATALOG_CAPTURE"):
+            self.invoke(inventory=lambda: (sims(),))
+
     def test_linux_cannot_dispatch_exit(self):
         with patch.object(shutdown.sys, "platform", "linux"):
             with self.assertRaisesRegex(ValueError, "WINDOWS_GAME_HOST_REQUIRED"):
                 shutdown.close_after_verified_save(self.receipt,
-                    inventory=lambda: (sims(),))
+                    catalog_path=self.catalog, inventory=lambda: (sims(),))
 
     def test_foreign_process_or_multiple_games_fail_closed(self):
         with self.assertRaisesRegex(ValueError, "EXACT_ONE_GAME_PROCESS_REQUIRED"):
