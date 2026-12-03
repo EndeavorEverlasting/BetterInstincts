@@ -85,6 +85,44 @@ class OperatorBoundaryTests(unittest.TestCase):
             self.assert_denies({"command": "git push origin HEAD"})
             self.assert_denies({"command": "git commit -m \"no main writes\""})
 
+    def test_clean_fetched_branch_switch_is_admitted_from_main_without_bypass(self):
+        from unittest.mock import patch
+        command = "git switch feat/p94-spawn-storm-safety-verified-20261203"
+        with patch.object(boundary, "_reviewed_switch", return_value=True) as gate:
+            self.assertEqual(boundary.evaluate({"command": command})["permission"], "allow")
+            gate.assert_called_once_with("feat/p94-spawn-storm-safety-verified-20261203")
+        with patch.object(boundary, "_reviewed_switch", return_value=False):
+            self.assert_denies({"command": command})
+        for command in (
+            "git switch main", "git switch master",
+            "git switch --force feat/p94-spawn-storm-safety-verified-20261203",
+            "git switch -c feat/new",
+            "git worktree add ../unsafe feat/new",
+            "git switch feat/p94 && git reset --hard",
+            "git switch feat/../../outside",
+        ):
+            with self.subTest(command=command):
+                self.assert_denies({"command": command})
+
+    def test_switch_preflight_requires_clean_tracked_checkout_and_fetched_origin(self):
+        from unittest.mock import patch
+        candidate = "feat/p94-spawn-storm-safety-verified-20261203"
+        with patch.object(boundary, "_git_query", side_effect=[(0, ""), (0, "")]) as probe:
+            self.assertTrue(boundary._reviewed_switch(candidate))
+            self.assertEqual(probe.call_args_list[0].args,
+                             ("status", "--porcelain", "--untracked-files=no"))
+            self.assertEqual(probe.call_args_list[1].args,
+                             ("show-ref", "--verify", "--quiet",
+                              "refs/remotes/origin/" + candidate))
+        for answers in ([(0, " M scripts/play.py")], [(1, "")],
+                        [(0, ""), (1, "")]):
+            with self.subTest(answers=answers):
+                with patch.object(boundary, "_git_query", side_effect=answers):
+                    self.assertFalse(boundary._reviewed_switch(candidate))
+        for invalid in ("feat/../main", "feat//hidden", "feat/.hidden",
+                        "feat/bad.lock", "main", "feat/x;del", "feat/x\\oops"):
+            self.assertFalse(boundary._reviewed_switch(invalid))
+
     def test_reviewed_dispatch_is_not_an_arbitrary_interpreter_escape(self):
         for command in ("python -c print(1)",
                         "python -m scripts.production_hour_certification --checkout ../../Private",

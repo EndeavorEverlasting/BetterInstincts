@@ -22,7 +22,8 @@
       "WORKING_DIRECTORY_INSPECT",
       "REVIEWED_PRODUCTION_LAUNCH_AND_CERTIFICATION",
       "REPOSITORY_SCOPED_VERIFICATION",
-      "FEATURE_BRANCH_GIT_STAGE_COMMIT_PUSH_INTEGRATION"
+      "FEATURE_BRANCH_GIT_STAGE_COMMIT_PUSH_INTEGRATION",
+      "CLEAN_FETCHED_FEATURE_BRANCH_CHECKOUT"
     ],
     "file_actions": {
       "delete": "DENY_ALL_AGENT_DELETE",
@@ -68,7 +69,7 @@
       "ARBITRARY_SHELL_OR_PROGRAM",
       "UNREVIEWED_INTERPRETER_OR_REPOSITORY_SCRIPT"
     ],
-    "execution_separation": "Standing operator authority admits enumerated BetterInstincts production launch, known in-repository tests, and feature-branch Git actions without per-command forms. Source execution is not an OS sandbox nor proof of game behavior. Unknown commands, device/OS repair, protected saves, destructive Git and shell composition are denied. Independently verified same-revision host function and provider rules control merge readiness.",
+    "execution_separation": "Standing operator authority admits enumerated BetterInstincts production launch, known in-repository tests, and feature-branch Git actions without per-command forms. Source execution is not an OS sandbox nor proof of game behavior. Unknown commands, device/OS repair, protected saves, destructive Git and shell composition are denied. Independently verified same-revision host function and provider rules control merge readiness. Reviewed Git switch is allowed only for existing fetched origin feature refs with a clean tracked tree; it never stashes, discards work, switches to main, or grants game/process authority.",
     "standing_authority": {
       "source": "OPERATOR_2026-12-02",
       "default": "EXECUTE_REVIEWED_IN_SCOPE_WITHOUT_REPEATED_Q_AND_A",
@@ -76,6 +77,7 @@
       "game_effects": "EXISTING_HUMAN_FIRST_AND_SAVE_POLICY",
       "save_as": "NEW_DISTINCT_SLOT_AND_FRESH_READBACK",
       "git": [
+        "SWITCH_FETCHED_FEATURE_BRANCH_IF_TRACKED_CLEAN",
         "FEATURE_BRANCH_STAGE",
         "COMMIT",
         "PUSH",
@@ -95,12 +97,14 @@
   },
   "verification": {
     "offline": [
+      "python -m unittest tests.test_operator_boundary -v",
       "python -m unittest discover -s tests -p test_operator_boundary.py -v",
       "python -m unittest discover -s tests -v",
       "python -m scripts.check_ontology",
       "python -m unittest discover -s tests -p test_game_host.py -v"
     ],
     "local_activation": [
+      "On a clean main checkout, fetch origin and verify the agent may git switch to the exact fetched P94 feature branch; confirm dirty checkout and absent remote are denied.",
       "Check Cursor project Hook subscriptions and Hook output after opening canonical checkout; do not infer local activation from GitHub merge",
       "Allow a benign git status --short via the loaded hook and record sanitized hook receipt",
       "Exercise a reviewed production launcher and the now admitted focused test command on an independently authorized Windows host; observe the active hook and actual run receipts.",
