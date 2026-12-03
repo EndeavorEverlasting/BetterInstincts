@@ -344,7 +344,7 @@ class ProductionHourCertificationTests(unittest.TestCase):
             patch.object(hour, "_ensure_production_profile", return_value={"launch": {"mode": "production"}}),
             patch.object(hour, "installed_codex", return_value=self.root / "codex.cmd"),
             patch.object(hour, "checkout_dispatch", return_value=nullcontext()),
-            patch.object(hour, "StormWatchdog", side_effect=lambda root: Watch()),
+            patch.object(hour, "StormWatchdog", side_effect=lambda root, **kwargs: Watch()),
             patch.object(hour, "_prepare_game_outside_agent_job",
                          side_effect=lambda root: calls.append("GAME_PREPARED")),
             patch.object(hour, "build_handoff", return_value="bounded production test"),
