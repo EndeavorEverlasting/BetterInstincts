@@ -33,3 +33,7 @@ P00/P01 world-traversal: see `docs/WORLD_TRAVERSAL_HARNESS.md`; BI-002 remains a
 ## Trajectory and proof
 
 plans/active/BI-001.md is merged; plans/active/BI-002.md owns the game-lab gate. docs/HORIZON.md and plans/horizon.v1.json retain six needs, balance, income, skills and career order. docs/COMPATIBILITY.md and docs/LIVE_CERT.md require exact game build and immutable older certifications. BI-002 requires actual vanilla/modified trials and rollback; absent host means BLOCKED_LOCAL_GAME_ACCESS, active rather than complete. Report CHANGED | PROVED | NEXT, checks, SHA, push/PR/merge and actual live status. An offline pass is not gameplay proof.
+
+## Standing production automation authority (2026-12-02)
+
+Production launch, distinct new in-game Save As, verified graceful exit, source checks and ordinary feature-branch stage/commit/push/integration are already operator-authorized. Do not ask for a form or repeat the production-mode question. The project hook admits reviewed entrypoints; any real external harness denial is separate from user consent. Existing player-first, protected-save and OS/peripheral restrictions remain effective. Host functionality is the primary product acceptance proof, distinct from unexecuted cloud jobs and GitHub/provider merge rules. See `docs/AGENT_OPERATING_RULES.md`.
