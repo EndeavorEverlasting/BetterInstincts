@@ -170,6 +170,23 @@ class ProductionHourCertificationTests(unittest.TestCase):
         self.assertIn("--profile-launch", args)
         self.assertEqual(sleeper.call_count, 2)
 
+    def test_clean_prelaunch_failure_does_not_poison_subsequent_host_attempt(self):
+        # No Sims was spawned. A missing/invalid executable or setup defect
+        # is not evidence of a process storm.
+        with (
+            patch.object(hour, "read_game_processes", return_value=()),
+            patch.object(hour.time, "sleep") as wait,
+            patch.object(hour.subprocess, "run",
+                         return_value=subprocess.CompletedProcess(
+                             ["play"], 2, stdout='{"status":"blocked"}', stderr="")) as launch,
+        ):
+            with self.assertRaisesRegex(hour.HandoffError, "NO_RUNNING_GAME"):
+                hour._prepare_game_outside_agent_job(self.root)
+        launch.assert_called_once()
+        wait.assert_called_once()
+        from scripts.activity_control import status
+        self.assertEqual(status(self.root)["state"], "RUN_PERMITTED")
+
     def test_launch_error_latches_stop_with_no_blind_retry(self):
         with (
             patch.object(hour, "read_game_processes", return_value=()),
