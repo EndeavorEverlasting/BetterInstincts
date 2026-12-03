@@ -152,7 +152,7 @@
     "baseline": "FRESH_READ_ONLY_SIMS_PROCESS_INVENTORY_REQUIRED_BEFORE_DISPATCH",
     "poll_interval_seconds": 0.25,
     "per_probe_timeout_seconds": 2,
-    "max_runtime_seconds": 3600,
+    "max_runtime_seconds": 4200,
     "suspicious_process_threshold": 2,
     "confirmed_severe_process_threshold": 4,
     "severe_confirmation_snapshots": 2,
@@ -177,6 +177,11 @@
       "CLAIM_SAVE_EXIT_OR_NATIVE_MOD_ACK_FROM_STOP_MARKER"
     ],
     "primary_sensor": "READ_ONLY_WIN32_TOOLHELP32_SNAPSHOT_NO_CHILD_PROCESS",
-    "fallback_sensor": "ONE_BOUNDED_TASKLIST_CSV_PROBE_TIMEOUT_2_SECONDS"
+    "fallback_sensor": "ONE_BOUNDED_TASKLIST_CSV_PROBE_TIMEOUT_2_SECONDS",
+    "production_budget_admission": "AGENT_SECONDS_PLUS_480_SECONDS_FOR_LAUNCH_HANDOFF_AND_RECONCILIATION",
+    "monitor_expiry_action": "LATCH_AUTOMATION_FAILURE_AND_RECORD_WATCHDOG_RUNTIME_DEADLINE_STOPPED",
+    "cleanup_global_budget_seconds": 120,
+    "cleanup_worker": "NON_DAEMON_CANNOT_ABANDON_STORM_TERMINATION_ON_PROCESS_EXIT",
+    "cleanup_finalization": "JOIN_FOR_150_SECONDS_AND_PERSIST_PARTIAL_OR_UNVERIFIED_RESULT"
   }
 }
