@@ -126,7 +126,7 @@ class ActivityControlTests(unittest.TestCase):
         game = (123, "creation-ticks", "ts4_x64.exe")
         with patch.object(control.sys, "platform", "win32"):
             with patch("builtins.input", side_effect=AssertionError("no typed prompt")):
-                with patch.object(control.sys.stdin, "isatty", side_effect=AssertionError("no TTY probe")):
+                with patch.object(control.sys, "stdin", object()):
                     with patch.object(smart_start, "read_game_processes", side_effect=[(game,), (game,)]) as inventory:
                         result = control.main(["reset", "--operator-confirmed", "--checkout", str(self.root)])
         self.assertEqual(result, 0)
