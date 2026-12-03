@@ -1,0 +1,67 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-PRODUCTION-HOUR-LIVE-CERT-20261202",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Distinct operator-invoked Windows Codex dispatch for a verified 60-minute ACTIVE production-play certification on the latest in-game save with protected originals and a new Save As; existing startup, native responder, game-authority and private evidence owners remain binding.",
+  "parent_objective": "Launch The Sims 4 today in production, play latest save autonomously for one real hour, Save As a new slot, evaluate observed decisions/gaps and build/fix missing functionality with MoonWake Sixth Gear.",
+  "affected_concepts": [
+    "PLAYER_INTENT",
+    "GAME_SCENE",
+    "HOST_SESSION",
+    "OBSERVATION",
+    "ACTION_PROPOSAL",
+    "CONTROL_PERMIT",
+    "PROOF_RECEIPT",
+    "PLAYER_PRESENCE",
+    "SAVE_SLOT",
+    "GAME_PROCESS_INSTANCE"
+  ],
+  "relevant_canonical_owners": [
+    "scripts/play.py",
+    "scripts/continue_certification.py",
+    "scripts/launch_save_route.py",
+    "scripts/save_catalog.py",
+    "betterinstincts/save_policy.py",
+    "docs/LIVE_CERTIFICATION_HANDOFF.md",
+    "contracts/save-policy.v1.json",
+    "docs/LIVE_CERT.md"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "SOURCE_AND_OFFLINE_DISPATCH_TEST_NOT_WINDOWS_GAMEPLAY_OR_NEW_SAVE_PROOF",
+  "player_save_control_impact": "New source files only dispatch an approved local Codex task through the existing checkout/lock/installed-CLI gate. They do not create game effects or read/write Sims saves. Production newest save remains protected and requires current player/game authorization; Save As a different new slot requires verified in-game outcome.",
+  "expected_outcome": "Provide one clear production-hour launcher and distinct task contract reusing game and native host ownership; require 3600 seconds of observed unpaused active play, event/outcome evidence, verified new Save As, then evidence-based source repair, without claiming local game control from GitHub.",
+  "negative_tests": [
+    "Production hour task never reuses oldest disposable lab save or dev Video Gaming handoff as its target",
+    "Unknown/protected newest save cannot be auto-selected or silently overwritten",
+    "Missing installed Codex refuses dispatch",
+    "Non-Windows host cannot dispatch",
+    "Competing certification dispatcher is refused by existing checkout lock",
+    "Uncertain effects and human takeover cannot be counted as successful autonomous gameplay",
+    "Print handoff does not start game or agent",
+    "Exit status from Codex is preserved; successful subprocess exit does not prove 60 minutes or new Save As"
+  ],
+  "rollback_path": "Revert only the new entrypoint, Windows wrapper, documentation, consultation and tests; preserve default Play and existing Continue certification path and all Sims saves.",
+  "unresolved_unknowns": [
+    "Current Windows host and process identity are not available through this GitHub connector",
+    "Actual native game build, save roster, Codex permissions and exact-build responder require host evidence",
+    "Native 60-minute gameplay and Save As remain live verification gates"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-PRODUCTION-HOUR-LIVE-CERT-20261202.v1.json",
+    "scripts/production_hour_certification.py",
+    "tests/test_production_hour_certification.py",
+    "docs/PRODUCTION_HOUR_CERTIFICATION.md",
+    "Start-BetterInstincts-Production-Hour.cmd"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE"
+}
