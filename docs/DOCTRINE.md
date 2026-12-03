@@ -238,3 +238,16 @@ launcher/job stop is a separate, weaker proof from native mod quiescence and
 a separate proof from successful game-process exit. Preserve operator control
 and original saves. Current machine semantics:
 contracts/production-certification-lifecycle.v1.json#automation_stop.
+
+## 2026-12-03 — environment-qualified merges, not all-platform unanimity
+
+For a changed capability, identify the actual execution host(s), supported
+platform(s), and real-world effect. Portable logic may use compatible-host
+tests; Windows game-launch/process behavior needs Windows host proof; native
+Sims mods additionally need exact supported game-build observations. Do not
+require a Linux gaming host to qualify a Windows-only feature or claim
+a Linux source test proves Windows effects. Host certification can execute
+from a feature branch, with at most one launch per admitted run and a tested
+stop/recovery mechanism. Honest incomplete host evidence does not justify
+permanently disabling the product's Windows certification launcher. Preserve
+distinct statuses for tested source, merged code, and host-observed behavior.
