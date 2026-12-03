@@ -31,7 +31,8 @@ on this observation.
 | Corrupt/symlink marker | Fail closed without evidence erasure | Regression target |
 | Operator game close | Record operator takeover, not graceful agent exit | Host receipt open |
 | Saves | Never overwrite originals or kill game in stop operation | Protected invariant |
-| Rearm | Human acknowledgement + stable zero/one process snapshots; game exit not required | Explicit step |
+| Rearm | Standing `--operator-confirmed` + stable zero/one process snapshots; game exit not required | Explicit step |
+| SPAWN_STORM quiesce | Reviewed `scripts.storm_quiesce` may terminate only Sims images while latch reason is SPAWN_STORM; leave STOPPED; write receipt | Host-proven 2026-12-03 |
 | Loaded EA mod | Do not claim native quiescence without independent responder ACK | OPEN |
 
 ## Practical call stacks and proof
@@ -66,4 +67,25 @@ gameplay certification remains NOT CERTIFIED.
 5. Explicit OPERATOR_MANUAL_TERMINATION event separate from native graceful
    exit, save verification and mod-quiesced status.
 
-This incident note does not authorize game process effects or file changes.
+## 2026-12-03 host quiesce measurement (agent-executed)
+
+After native-start latched `SPAWN_STORM` on receipt
+`39e0054b650040fc8fe7b1630a215269` (12 observed images), the storm continued
+growing while cooperating automation remained STOPPED. Operator-authorized
+quiesce via `Stop-BetterInstincts-Automation.cmd` → `scripts.storm_quiesce`
+then observed **337** `ts4_x64.exe` PIDs and terminated them to **0**.
+Durable latch remained `SPAWN_STORM`/`STOPPED`. Receipt:
+`dist/game-host/storm-quiesce/quiesce-1796316035.json`.
+
+Deterministic mechanisms retained:
+1. Emergency stop still never kills; SPAWN_STORM quiesce is a separate path.
+2. Prefer `taskkill /PID /F` (single PID). `/T` tree kills can hang on broken
+   EA/feature-preview process graphs.
+3. Exact-identity CIM inventory must tolerate large storm counts; otherwise
+   the host reports `PROCESS_INVENTORY_UNAVAILABLE` while hundreds of images
+   keep spawning.
+4. "Already running" EA dialogs are symptoms of multi-instance storm, not
+   proof of a healthy single session.
+
+This incident note does not authorize game process effects outside an active
+`SPAWN_STORM` latch and reviewed quiesce entrypoint.
