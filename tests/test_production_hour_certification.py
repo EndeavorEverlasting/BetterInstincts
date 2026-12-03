@@ -72,6 +72,7 @@ class ProductionHourCertificationTests(unittest.TestCase):
         fake_id = type("FakeUUID", (), {"hex": "f" * 32})()
         with (
             patch.object(hour.sys, "platform", "win32"),
+            patch.object(hour, "_ensure_production_profile", return_value={"launch": {"mode": "production"}}),
             patch.object(hour, "installed_codex", return_value=installed),
             patch.object(hour, "checkout_dispatch", return_value=nullcontext()) as lock,
             patch.object(hour, "uuid4", return_value=fake_id),
@@ -96,6 +97,7 @@ class ProductionHourCertificationTests(unittest.TestCase):
         fake_id = type("FakeUUID", (), {"hex": "f" * 32})()
         with (
             patch.object(hour.sys, "platform", "win32"),
+            patch.object(hour, "_ensure_production_profile", return_value={"launch": {"mode": "production"}}),
             patch.object(hour, "installed_codex", return_value=self.root.parent / "codex.cmd"),
             patch.object(hour, "checkout_dispatch", return_value=nullcontext()),
             patch.object(hour, "uuid4", return_value=fake_id),
@@ -112,6 +114,7 @@ class ProductionHourCertificationTests(unittest.TestCase):
         record = sample(focus_ms=1000)
         with (
             patch.object(hour.sys, "platform", "win32"),
+            patch.object(hour, "_ensure_production_profile", return_value={"launch": {"mode": "production"}}),
             patch.object(hour, "installed_codex", return_value=self.root.parent / "codex.cmd"),
             patch.object(hour, "checkout_dispatch", return_value=nullcontext()),
             patch.object(hour, "build_handoff", return_value="production one-hour"),
@@ -127,6 +130,18 @@ class ProductionHourCertificationTests(unittest.TestCase):
         with (patch.object(hour.sys, "platform", "linux"),
               patch.object(hour, "installed_codex") as lookup):
             with self.assertRaisesRegex(hour.HandoffError, "Windows Sims host"):
+                hour.dispatch(self.root)
+        lookup.assert_not_called()
+
+    def test_dev_profile_refuses_agent_dispatch_without_mutating_settings(self):
+        with (
+            patch.object(hour.sys, "platform", "win32"),
+            patch.object(hour, "view",
+                         return_value={"launch": {"mode": "dev"}}),
+            patch.object(hour, "installed_codex") as lookup,
+        ):
+            with self.assertRaisesRegex(hour.HandoffError,
+                                        "ACTIVE_PROFILE_IS_NOT_PRODUCTION"):
                 hour.dispatch(self.root)
         lookup.assert_not_called()
 
