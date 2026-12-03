@@ -49,7 +49,7 @@ class OperatorBoundaryTests(unittest.TestCase):
 
     def test_standing_authority_admits_reviewed_lifecycle_and_tests(self):
         for command in (
-            r".\\Start-BetterInstincts-Production-Hour.cmd",
+            r".\Start-BetterInstincts-Production-Hour.cmd",
             "cmd /c Start-BetterInstincts-Production-Hour.cmd",
             "py -3 -m scripts.production_hour_certification",
             "python -m scripts.production_hour_certification --print-handoff",
