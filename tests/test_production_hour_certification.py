@@ -135,14 +135,28 @@ class ProductionHourCertificationTests(unittest.TestCase):
             with self.assertRaisesRegex(hour.HandoffError, "GAME_SPAWN_STORM_AFTER_DISPATCH"):
                 hour._prepare_game_outside_agent_job(self.root)
 
+        # A storm is a persistent circuit break: a subsequent launch cannot
+        # silently recover by retrying the same source or a different binary.
+        with (
+            patch.object(hour, "read_game_processes", side_effect=[(), (process,)]),
+            patch.object(hour.subprocess, "run") as starter,
+        ):
+            with self.assertRaisesRegex(ValueError, "AUTOMATION_STOP_LATCH_ACTIVE"):
+                hour._prepare_game_outside_agent_job(self.root)
+        starter.assert_not_called()
+
+    def test_clean_production_host_still_starts_once(self):
+        process = GameProcess(321, "638987600000000000",
+                              "c:\\sims\\game\\bin\\ts4_x64.exe")
         with (
             patch.object(hour, "read_game_processes", side_effect=[(), (process,)]),
             patch.object(hour.subprocess, "run",
                          return_value=subprocess.CompletedProcess(
-                             ["play"], 0, stdout='{"status":"ok"}', stderr="")),
+                             ["play"], 0, stdout='{"status":"ok"}', stderr="")) as starter,
         ):
             identity = hour._prepare_game_outside_agent_job(self.root)
         self.assertEqual(identity["pid"], 321)
+        starter.assert_called_once()
 
     def test_game_exit_without_independent_new_save_does_not_pass(self):
         with (
