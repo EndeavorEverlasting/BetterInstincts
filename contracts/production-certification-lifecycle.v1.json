@@ -144,5 +144,37 @@
     "merge_decision": "PER_CHANGED_BEHAVIOR_RELEVANT_HOST_PROOF_NOT_GLOBAL_OS_UNANIMITY",
     "unproved_host_candidate": "NOT_RUNTIME_CERTIFIED_DO_NOT_INFER_FROM_CI",
     "live_cert_dispatch": "ONE_BOUNDED_NATIVE_START_OR_STABLE_ADOPTION_NOT_PERMANENT_QUARANTINE"
+  },
+  "spawn_watchdog": {
+    "schema": "betterinstincts.storm-watchdog/v1",
+    "owner": "scripts/storm_watchdog.py",
+    "run_scope": "CONCURRENT_WITH_ONE_AUTHORIZED_WINDOWS_PRODUCTION_CERTIFICATION",
+    "baseline": "FRESH_READ_ONLY_SIMS_PROCESS_INVENTORY_REQUIRED_BEFORE_DISPATCH",
+    "poll_interval_seconds": 0.25,
+    "per_probe_timeout_seconds": 2,
+    "max_runtime_seconds": 3600,
+    "suspicious_process_threshold": 2,
+    "confirmed_severe_process_threshold": 4,
+    "severe_confirmation_snapshots": 2,
+    "first_response": "DURABLE_SPAWN_STORM_STOP_AT_TWO_OR_MORE_IMAGES",
+    "severe_response": "AUTO_QUIESCE_ONLY_IF_ZERO_SIMS_BASELINE_AND_SPAWN_STORM_LATCH",
+    "existing_game": "WATCH_AND_LATCH_ONLY_DO_NOT_AUTOMATICALLY_TERMINATE_EXISTING_PLAYER_GAME",
+    "quiesce_owner": "scripts/storm_quiesce.py",
+    "quiesce_taskkill_batch_pid_ceiling": 32,
+    "quiesce_retry_policy": "BOUNDED_EXISTING_SIX_ROUNDS_NO_BLIND_RELAUNCH",
+    "no_unbounded_daemon": true,
+    "containment_tail_seconds": 5,
+    "receipt": "dist/game-host/storm-watchdog/watch-*.json",
+    "native_mod_ack": "INDEPENDENT_UNPROVED",
+    "host_latency": "UNMEASURED_CI_IS_NOT_WINDOWS_RUNTIME_EVIDENCE",
+    "operator_status": "NO_RENEWED_APPROVAL_FOR_PREAUTHORISED_BOUNDED_CONTAINMENT",
+    "forbidden": [
+      "SHELL_COMPOSITION",
+      "TREE_KILL",
+      "GAME_RELAUNCH_AFTER_STORM",
+      "ORIGINAL_SAVE_MUTATION",
+      "HID_OR_OS_SETTINGS_MUTATION",
+      "CLAIM_SAVE_EXIT_OR_NATIVE_MOD_ACK_FROM_STOP_MARKER"
+    ]
   }
 }
