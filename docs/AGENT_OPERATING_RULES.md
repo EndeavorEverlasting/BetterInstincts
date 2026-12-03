@@ -222,3 +222,20 @@ current choice is unresolved. A saved choice never grants a save or input permit
 ## Standing authority and host-evidence-first integration (2026-12-02)
 
 The operator already authorizes a production certification, latest eligible in-game save, distinct new Save As, graceful exit, routine repo tests, feature-branch commits, pushes and integration. Do not require another PR submission form, per-command question or redundant mode confirmation. Use the exact reviewed production launcher and project hook's positive command matrix. An external harness policy denial is **not** a missing operator approval or game-host failure. Source changes and feature-branch pushes require source acceptance; claims of working Sims behavior and live readiness require fresh same-revision native host, save and effect evidence. Zero-step cloud CI does not refute host functionality. GitHub/provider rules still apply; do not bypass protected-save, human-input or device boundaries. Test a formerly blocked productive command plus negative shell-injection cases to prevent recurrence.
+
+## 2026-12-03 — Spawn-storm emergency automation stop (mandatory)
+
+Run Stop-BetterInstincts-Automation.cmd or py -3 -m scripts.activity_control stop
+to durably block cooperating BetterInstincts launchers and agent dispatchers
+without closing the game. A process spawn storm latches STOPPED, must not
+auto-retry and must not silently rearm. The production-hour launcher is
+temporarily adopt-only following the observed recursive TS4/fpb incident.
+
+A stop request is NOT evidence that an already-loaded Sims mod quiesced,
+that the main game exited, or that the operator manually closing the game
+was an agent graceful exit. An interactive operator-confirmed reset plus
+actual empty Windows game-process readback is required to release the latch;
+this still does not permit automatic production relaunch while the host
+launch root cause remains unproved. See
+docs/incidents/BI-PRODUCTION-SPAWN-STORM-20261203.md and
+contracts/production-certification-lifecycle.v1.json#automation_stop.
