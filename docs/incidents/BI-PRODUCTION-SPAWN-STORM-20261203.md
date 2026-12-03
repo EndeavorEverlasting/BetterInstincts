@@ -1,0 +1,67 @@
+# 2026-12-03 production certification spawn-storm incident (open)
+
+## Operator outcome / source priority
+
+The objective was production live certification: one Sims session, autonomous
+play, distinct Save As, verified graceful exit and eligible host-proven merges.
+Run 85cef02f5fef4d01a5d3c082dd20ee98 did NOT meet that objective.
+
+The uploaded EVALUATION.md describes hundreds of recursive
+TS4_x64.exe / TS4_x64_fpb.exe processes after launch attempts,
+force-cleared for host safety. PR #340 at merge SHA
+9bece544db0c961db4a636597ef894caf73dc65e detected storms AFTER
+dispatch, but was not retested on a stable host process.
+
+**Operator firsthand correction:** automated process cleanup was insufficient.
+The operator manually closed the remaining main game. This was absent from
+the agent's report; it was NOT a proven graceful automation exit.
+
+The incident mentions Game/Bin/winmm.dll with ProductName "EA Emulator".
+Causation is UNKNOWN. Do not remove or alter install-local binaries based
+on this observation.
+
+## P94 protected behavior ledger
+
+| Control | Expected result | Boundary |
+| --- | --- | --- |
+| No latch, clean host | Existing single-process Play remains eligible | Host-unverified |
+| Postdispatch storm | Durable stop, no retry/adoption | Regression target |
+| Repeated launch | Refusal before new game process | Persistent latch |
+| Running Codex | Poll stop; terminate agent job only | Win32 host-unverified |
+| Corrupt/symlink marker | Fail closed without evidence erasure | Regression target |
+| Operator game close | Record operator takeover, not graceful agent exit | Host receipt open |
+| Saves | Never overwrite originals or kill game in stop operation | Protected invariant |
+| Rearm | Human acknowledgement + independent current process absence | Explicit step |
+| Loaded EA mod | Do not claim native quiescence without independent responder ACK | OPEN |
+
+## Practical call stacks and proof
+
+BEFORE: production-hour -> Play native start -> executable dispatch -> post
+launch storm detection -> blocked -> operator cleanup. A Windows Job
+protects Codex descendants only; Sims is launched outside the Job.
+
+P94 source candidate: emergency CMD -> scripts.activity_control durable marker
+-> smart_start launch preflight -> production-hour preflight ->
+windows_agent_job polling cooperative stop.
+
+This controls cooperating automation only. It neither shuts down Sims nor
+guarantees an already-loaded, uncoupled EA mod has stopped. Other independent
+harnesses must explicitly honor the stop interface.
+
+No further Sims launch or native certification should be attempted from this
+incident until the stop paths and root cause have been inspected and tested.
+Full gameplay certification remains NOT CERTIFIED.
+
+## Follow-on independently provable gates
+
+1. Native exact-build mod quiescence/no-op safe-mode with fresh responder ACK;
+   no speculative in-game unload mechanism.
+2. Other harness stop adapters, per-agent lease revocation and ack readback.
+3. Bounded process-family tracking, one-attempt launch budget and sustained
+   stability before adoption.
+4. Fault injection at process counts 2, 3, 4, 33 and 100+, inventory errors,
+   PID reuse, operator closure, orphan children and repeated stop/reset.
+5. Explicit OPERATOR_MANUAL_TERMINATION event separate from native graceful
+   exit, save verification and mod-quiesced status.
+
+This incident note does not authorize game process effects or file changes.
