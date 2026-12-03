@@ -33,6 +33,24 @@ class ProductionHourCertificationTests(unittest.TestCase):
             "PRODUCTION most-recently-played save; Save As NEW then shutdown. "
             "No newest-to-oldest fallthrough.\n", encoding="utf-8")
 
+    def test_runtime_proof_scope_is_capability_specific_not_linux_veto(self):
+        contract = json.loads((
+            Path(__file__).resolve().parents[1]
+            / "contracts/production-certification-lifecycle.v1.json"
+        ).read_text(encoding="utf-8"))
+        runtime = contract["runtime_evidence"]
+        self.assertFalse(runtime["linux_prerequisite_for_windows_game_proof"])
+        self.assertEqual(
+            runtime["windows_host_game_test"],
+            "REQUIRED_FOR_WINDOWS_GAME_LAUNCH_EFFECT_CLAIM",
+        )
+        self.assertIn("ONE_BOUNDED_NATIVE_START", runtime["live_cert_dispatch"])
+        self.assertIn("NOT_ALL_OPERATING_SYSTEMS", runtime["portability_principle"])
+        self.assertEqual(
+            contract["merge_eligibility"]["host_proof"],
+            "FRESH_SAME_REVISION_EFFECT_AND_CONTROL",
+        )
+
     def test_process_snapshot_and_production_objective_without_side_effects(self):
         process = GameProcess(6124, "638987600000000000",
                               "c:\\sims\\game\\bin\\ts4_x64.exe")
