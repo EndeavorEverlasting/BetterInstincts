@@ -1,0 +1,78 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-P94-SPAWN-STORM-AUTOMATION-STOP-20261203",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "parent_objective": "Recover the failed production certification without redispatching into a recursive Sims process storm. Provide a persistent game-independent stop for cooperating automation, with independent native-mod quiescence remaining a host gate.",
+  "proposed_capability": "P94 regression-first persistent fail-closed automation stop latch, explicit manual rearm and stop readback; do not launch, kill or change Sims saves.",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "GAME_PROCESS_INSTANCE",
+    "CONTROL_PERMIT",
+    "OBSERVATION",
+    "PROOF_RECEIPT"
+  ],
+  "relevant_canonical_owners": [
+    "scripts/smart_start.py",
+    "scripts/production_hour_certification.py",
+    "scripts/windows_agent_job.py",
+    "scripts/activity_control.py",
+    "docs/PRODUCTION_HOUR_CERTIFICATION.md"
+  ],
+  "game_build_scope": "EXACT_GAME_BUILD:1.121.361.1020",
+  "player_save_control_impact": "Stop future cooperating automation independently of Sims. Do not force-close game, modify original saves, or claim native EA mod suspension without an observed host bridge.",
+  "expected_outcome": "An operator or detected storm durably latches STOPPED; later BetterInstincts launch/agent work refuses; invalid marker fails closed; human-authorized host-observed rearm only.",
+  "negative_tests": [
+    "Repeated spawn storms do not automatically rearm or rerun",
+    "Stop works with game process absent or present without touching Sims",
+    "Corrupt/oversized/symlink marker denies automation",
+    "Protected save/game process never force-killed",
+    "Manual game shutdown is separate incident evidence",
+    "Previously working clean launch path remains permitted when no latch"
+  ],
+  "rollback_path": "Revert gate integration and stop control only; preserve latched stop receipts and game saves.",
+  "unresolved_unknowns": [
+    "Full root cause of install-local recursive launcher remains unverified",
+    "A native EA mod pause/quiescence adapter requires exact-build host proof",
+    "No Windows live process/control adapter available in this chat"
+  ],
+  "files_expected": [
+    "Stop-BetterInstincts-Automation.cmd",
+    "contracts/production-certification-lifecycle.v1.json",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/DOCTRINE.md",
+    "docs/ONTOLOGY.md",
+    "docs/PRODUCTION_HOUR_CERTIFICATION.md",
+    "docs/incidents/BI-PRODUCTION-SPAWN-STORM-20261203.md",
+    "scripts/activity_control.py",
+    "scripts/production_hour_certification.py",
+    "scripts/smart_start.py",
+    "scripts/windows_agent_job.py",
+    "tests/test_activity_control.py",
+    "tests/test_production_hour_certification.py",
+    "tests/test_smart_start.py",
+    "tests/test_windows_agent_job.py"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-004",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-007",
+    "BI-ONT-008",
+    "BI-ONT-009",
+    "BI-ONT-010",
+    "BI-ONT-011",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-014",
+    "BI-ONT-015",
+    "BI-ONT-016",
+    "BI-ONT-017",
+    "BI-ONT-018"
+  ],
+  "evidence_ceiling": "OFFLINE_P94_SOURCE_AND_REGRESSION_ONLY_NATIVE_MOD_QUIESCENCE_AND_WINDOWS_HOST_UNPROVEN"
+}
