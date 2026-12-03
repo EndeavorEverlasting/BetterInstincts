@@ -34,6 +34,10 @@ py -3 -m scripts.production_hour_certification
 py -3 -m scripts.production_hour_certification --print-handoff
 ```
 
+Before dispatch, the active BetterInstincts Play profile must have
+`launch.mode = production`. The entrypoint verifies this read-only and
+refuses a developer-mode profile without changing local preferences.
+
 The entrypoint checks that the checkout and installed Codex binary are
 valid, acquires the existing certification dispatch lock, and gives one
 Codex child the executable task and a **unique per-run private receipt**
