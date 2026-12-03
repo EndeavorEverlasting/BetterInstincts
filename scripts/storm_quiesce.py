@@ -56,10 +56,8 @@ def _terminate(pid: int) -> dict:
     # Bounded argv only: one Sims PID previously observed in inventory.
     # Prefer a single-PID force kill first; tree kills can hang on broken
     # EA/feature-preview process graphs during a spawn storm.
-    attempts = (
-        ["taskkill.exe", "/PID", str(pid), "/F"],
-        ["taskkill.exe", "/PID", str(pid), "/T", "/F"],
-    )
+    # Never escalate to /T: Sims' broken process tree has hung on that path.
+    attempts = (["taskkill.exe", "/PID", str(pid), "/F"],)
     results = []
     for command in attempts:
         try:
@@ -122,15 +120,21 @@ def quiesce(root: Path = ROOT, *, execute: bool = False) -> dict:
         time.sleep(0.35)
         try:
             remaining = _inventory()
-        except StormQuiesceError:
-            remaining = {}
+        except StormQuiesceError as exc:
+            # A lost post-effect inventory is UNKNOWN, never a fabricated zero.
+            remaining = None
             receipt["after_inventory_state"] = "UNAVAILABLE_AFTER_QUIESCE"
+            receipt["after_inventory_error"] = str(exc)
             break
     after = remaining
-    receipt["after"] = [{"pid": pid, "image": name} for pid, name in sorted(after.items())]
-    receipt["after_count"] = len(after)
+    receipt["after"] = (
+        None if after is None
+        else [{"pid": pid, "image": name} for pid, name in sorted(after.items())]
+    )
+    receipt["after_count"] = None if after is None else len(after)
     receipt["state"] = (
-        "STORM_PROCESSES_QUIESCED" if not after else "STORM_QUIESCE_PARTIAL_REMAINING"
+        "STORM_QUIESCE_INVENTORY_UNVERIFIED" if after is None
+        else ("STORM_PROCESSES_QUIESCED" if not after else "STORM_QUIESCE_PARTIAL_REMAINING")
     )
     final_latch = latch_status(root)
     receipt["latch_after"] = final_latch
@@ -142,7 +146,8 @@ def quiesce(root: Path = ROOT, *, execute: bool = False) -> dict:
 def _write_receipt(root: Path, receipt: dict) -> dict:
     target_dir = root / RECEIPT_DIR
     target_dir.mkdir(parents=True, exist_ok=True)
-    path = target_dir / f"quiesce-{receipt['created_at_unix']}.json"
+    # Repeated Stop commands in the same second must not collide or erase evidence.
+    path = target_dir / f"quiesce-{receipt['created_at_unix']}-{time.time_ns()}.json"
     with path.open("x", encoding="utf-8") as handle:
         json.dump(receipt, handle, sort_keys=True, indent=2)
         handle.write("\n")
@@ -175,7 +180,7 @@ def main(argv: list[str] | None = None) -> int:
         print(str(error), file=sys.stderr)
         return 2
     print(json.dumps(result, sort_keys=True))
-    if result.get("state") == "STORM_QUIESCE_PARTIAL_REMAINING":
+    if result.get("state") in ("STORM_QUIESCE_PARTIAL_REMAINING", "STORM_QUIESCE_INVENTORY_UNVERIFIED"):
         return 2
     return 0
 
