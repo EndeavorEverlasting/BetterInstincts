@@ -22,7 +22,10 @@
       "WORKING_DIRECTORY_INSPECT",
       "REVIEWED_PRODUCTION_LAUNCH_AND_CERTIFICATION",
       "REPOSITORY_SCOPED_VERIFICATION",
-      "FEATURE_BRANCH_GIT_STAGE_COMMIT_PUSH_INTEGRATION"
+      "FEATURE_BRANCH_GIT_STAGE_COMMIT_PUSH_INTEGRATION",
+      "CLEAN_FETCHED_FEATURE_BRANCH_CHECKOUT",
+      "P94_INDEPENDENT_STOP_CMD_POWERSHELL_PYTHON_STATUS",
+      "P94_OPERATOR_INTERACTIVE_REARM_ONLY"
     ],
     "file_actions": {
       "delete": "DENY_ALL_AGENT_DELETE",
@@ -68,7 +71,7 @@
       "ARBITRARY_SHELL_OR_PROGRAM",
       "UNREVIEWED_INTERPRETER_OR_REPOSITORY_SCRIPT"
     ],
-    "execution_separation": "Standing operator authority admits enumerated BetterInstincts production launch, known in-repository tests, and feature-branch Git actions without per-command forms. Source execution is not an OS sandbox nor proof of game behavior. Unknown commands, device/OS repair, protected saves, destructive Git and shell composition are denied. Independently verified same-revision host function and provider rules control merge readiness.",
+    "execution_separation": "Standing operator authority admits enumerated BetterInstincts production launch, known in-repository tests, and feature-branch Git actions without per-command forms. Source execution is not an OS sandbox nor proof of game behavior. Unknown commands, device/OS repair, protected saves, destructive Git and shell composition are denied. Independently verified same-revision host function and provider rules control merge readiness. Reviewed Git switch is allowed only for existing fetched origin feature refs with a clean tracked tree; it never stashes, discards work, switches to main, or grants game/process authority.",
     "standing_authority": {
       "source": "OPERATOR_2026-12-02",
       "default": "EXECUTE_REVIEWED_IN_SCOPE_WITHOUT_REPEATED_Q_AND_A",
@@ -76,6 +79,7 @@
       "game_effects": "EXISTING_HUMAN_FIRST_AND_SAVE_POLICY",
       "save_as": "NEW_DISTINCT_SLOT_AND_FRESH_READBACK",
       "git": [
+        "SWITCH_FETCHED_FEATURE_BRANCH_IF_TRACKED_CLEAN",
         "FEATURE_BRANCH_STAGE",
         "COMMIT",
         "PUSH",
@@ -83,7 +87,10 @@
       ],
       "merge_readiness": "FRESH_EXACT_HEAD_HOST_FUNCTIONAL_PROOF_AND_PROVIDER_POLICY",
       "forms": "NONE_FOR_ALREADY_AUTHORIZED_IN_SCOPE_WORK",
-      "proof": "INDEPENDENT_NATIVE_GAME_SESSION_SAVE_AND_EXIT_RECEIPTS"
+      "proof": "INDEPENDENT_NATIVE_GAME_SESSION_SAVE_AND_EXIT_RECEIPTS",
+      "stop_control": "Stop-BetterInstincts-Automation.cmd or py -3 -m scripts.activity_control stop; neither shuts down The Sims nor proves native mod quiescence",
+      "stop_status": "py -3 -m scripts.activity_control status; STOPPED exit 2 is expected evidence of an active latch",
+      "rearm": "py -3 -m scripts.activity_control reset --operator-confirmed; CLI requires a real interactive Windows terminal, an operator-typed phrase and two stable process inventories"
     }
   },
   "coexistence": {
@@ -95,16 +102,19 @@
   },
   "verification": {
     "offline": [
+      "python -m unittest tests.test_operator_boundary -v",
       "python -m unittest discover -s tests -p test_operator_boundary.py -v",
       "python -m unittest discover -s tests -v",
       "python -m scripts.check_ontology",
       "python -m unittest discover -s tests -p test_game_host.py -v"
     ],
     "local_activation": [
+      "On a clean main checkout, fetch origin and verify the agent may git switch to the exact fetched P94 feature branch; confirm dirty checkout and absent remote are denied.",
       "Check Cursor project Hook subscriptions and Hook output after opening canonical checkout; do not infer local activation from GitHub merge",
       "Allow a benign git status --short via the loaded hook and record sanitized hook receipt",
       "Exercise a reviewed production launcher and the now admitted focused test command on an independently authorized Windows host; observe the active hook and actual run receipts.",
-      "Source tests and exact Windows game runtime evidence are separate acceptance proofs."
+      "Source tests and exact Windows game runtime evidence are separate acceptance proofs.",
+      "On the checked-out P94 branch and with game not required, exercise CMD, Python and PowerShell stop, read back STOPPED, observe cooperating Job ACK before any game launch, then obtain independent interactive rearm before one bounded native certification."
     ],
     "limits": [
       "Project hooks must be loaded by Cursor; a GitHub branch is not a local installation",
