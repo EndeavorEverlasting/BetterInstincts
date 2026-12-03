@@ -63,7 +63,7 @@ def _decision(allowed: bool, reason: str) -> dict[str, str]:
 
 # Bounded, standing operator authorization. These are project-owned entrypoints,
 # not arbitrary shell, OS repair, or authority to overwrite a personal save.
-PY_MODULE = String.raw`(?:py(?:\.exe)?\s+-3|python(?:\.exe)?)\s+-m\s+`
+PY_MODULE = r"(?:py(?:\.exe)?\s+-3|python(?:\.exe)?)\s+-m\s+"
 ENTRYPOINTS = (
     re.compile(r"(?:cmd(?:\.exe)?\s+/c\s+)?(?:\.[\\/])?Start-BetterInstincts-Production-Hour\.cmd(?:\s+--print-handoff)?", re.I),
     re.compile(PY_MODULE + r"scripts\.production_hour_certification(?:\s+--print-handoff)?", re.I),
