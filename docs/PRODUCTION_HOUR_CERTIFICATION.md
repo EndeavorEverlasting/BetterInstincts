@@ -86,23 +86,28 @@ actual Windows process and active save, not this document.
    loaded source. Do not use normal Save, overwrite, file copy, direct
    save-file editing, or a protected slot such as `Slot_00000007`.
    Record separate pre/post evidence refs; a click acknowledgment
-   does not verify a save.
+   does not verify a save. Refresh the exact-process in-game save catalog
+   (MAIN_MENU native inventory) after Save As; confirm both the original
+   and a different new slot/title are present, with an independent
+   fresh capture reference. An agent-authored success receipt alone is
+   insufficient authority to close the game.
 6. **After verified new Save As, shut the game down.** First prefer the
    current installed **native Sims Quit/Exit** operation if it has
    a verified exact-build, player-first path and can independently
    observe process exit. Otherwise, the reviewed Windows
    `scripts.production_graceful_exit` can issue **one** scoped
-   `WM_CLOSE` to the exact foreground Sims process after two fresh
+   `WM_CLOSE` to the exact foreground Sims process only after
+   the independent game catalog check and two fresh
    15-second idle probes and the canonical exclusive game/desktop lock:
 
    ```powershell
    py -3 -m scripts.production_lifecycle --receipt "<run private JSON>"
-   py -3 -m scripts.production_graceful_exit --receipt "<run private JSON>" --execute
+   py -3 -m scripts.production_graceful_exit --receipt "<run private JSON>" --catalog "<fresh native catalog JSON>" --execute
    ```
 
    The alternate exit sends no keyboard/mouse input, never force-kills
    a process, and waits for **OS-observed game-process absence**.
-   A pending Quit confirmation, failed Win32 request, game-replacement
+   Missing fresh native catalog, a pending Quit confirmation, failed Win32 request, game-replacement
    PID, recent player input, unverified save or ambiguous foreground
    produces a **safe hold**, not a blind repeat or forced shutdown.
    Game remains open rather than discarding progress if the save
