@@ -27,7 +27,7 @@ class ActivityControlTests(unittest.TestCase):
         path.write_text("INVALID", encoding="utf-8")
         self.assertEqual(control.status(self.root)["reason"], "STOP_MARKER_UNREADABLE")
         with self.assertRaises(control.ActivityStopped):
-            control.reset_after_review(self.root, operator_confirmed=True, game_processes_absent=True)
+            control.reset_after_review(self.root, operator_confirmed=True, inventory=lambda: ())
         path.unlink()
         try:
             path.symlink_to(self.root / "other")
@@ -39,9 +39,14 @@ class ActivityControlTests(unittest.TestCase):
         control.request_stop(self.root)
         for op, absence in ((False, True), (True, False), (False, False)):
             with self.assertRaises(control.ActivityStopped):
-                control.reset_after_review(self.root, operator_confirmed=op, game_processes_absent=absence)
+                control.reset_after_review(self.root, operator_confirmed=op, inventory=(lambda absence=absence: () if absence else (123,)))
+        with self.assertRaisesRegex(control.ActivityStopped, "INVENTORY_UNAVAILABLE"):
+            control.reset_after_review(
+                self.root, operator_confirmed=True,
+                inventory=lambda: (_ for _ in ()).throw(ValueError("broken")),
+            )
         self.assertEqual(control.status(self.root)["state"], "STOPPED")
-        self.assertEqual(control.reset_after_review(self.root, operator_confirmed=True, game_processes_absent=True)["state"], "RUN_PERMITTED")
+        self.assertEqual(control.reset_after_review(self.root, operator_confirmed=True, inventory=lambda: ())["state"], "RUN_PERMITTED")
 
     def test_environment_stop_blocks_without_game_process_effect(self):
         with patch.dict("os.environ", {"BETTERINSTINCTS_STOP": "1"}):
