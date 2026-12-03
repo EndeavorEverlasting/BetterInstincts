@@ -14,6 +14,7 @@ import sys
 from uuid import uuid4
 
 from betterinstincts.first_run import FirstRunError
+from betterinstincts.installation_profiles import InstallationProfileError, view
 from scripts.continue_certification import (
     HandoffError, checkout_dispatch, evidence_checkout, installed_codex,
 )
@@ -91,10 +92,22 @@ def _reconcile_shutdown(path: Path, expected_run_id: str) -> dict:
                 "reason": str(error), "game_process_exited": False}
 
 
+def _ensure_production_profile() -> dict:
+    """No automatic setting changes; stop before dispatch on a dev profile."""
+    try:
+        profile = view()
+    except (InstallationProfileError, OSError, ValueError) as error:
+        raise HandoffError("PRODUCTION_PROFILE_UNAVAILABLE: " + str(error)) from error
+    if (profile.get("launch") or {}).get("mode") != "production":
+        raise HandoffError("ACTIVE_PROFILE_IS_NOT_PRODUCTION_CHANGE_IT_EXPLICITLY")
+    return profile
+
+
 def dispatch(root: Path = ROOT) -> int:
     if sys.platform != "win32":
         raise HandoffError("Production-hour certification requires the Windows Sims host.")
     root = evidence_checkout(root)
+    _ensure_production_profile()
     executable = installed_codex(root)
     run_id = uuid4().hex
     receipt_path = root / RECEIPT_DIR / (run_id + ".json")
