@@ -1,6 +1,6 @@
 """Windows Job Object supervision for one bounded Codex agent process tree.
 
-Assign a SUSPENDED launcher to a private kill-on-close job, then resume the
+Assign a SUSPENDED launcher to a private Job Object, then resume the
 main thread and feed the prompt. Game startup must occur outside this job.
 Never terminate this job while a Sims process belongs to it; preserve saves.
 """
@@ -15,8 +15,6 @@ from typing import Callable
 from scripts.smart_start import read_game_processes
 
 CREATE_SUSPENDED = 0x00000004
-JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
-JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
 PROCESS_SET_QUOTA = 0x0100
 PROCESS_TERMINATE = 0x0001
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
@@ -47,45 +45,8 @@ class WindowsJob:
         self.k = ctypes.WinDLL("kernel32", use_last_error=True)
         k = self.k
 
-        class Basic(ctypes.Structure):
-            _fields_ = [
-                ("PerProcessUserTimeLimit", ctypes.c_int64),
-                ("PerJobUserTimeLimit", ctypes.c_int64),
-                ("LimitFlags", wintypes.DWORD),
-                ("MinimumWorkingSetSize", ctypes.c_size_t),
-                ("MaximumWorkingSetSize", ctypes.c_size_t),
-                ("ActiveProcessLimit", wintypes.DWORD),
-                ("Affinity", ctypes.c_size_t),
-                ("PriorityClass", wintypes.DWORD),
-                ("SchedulingClass", wintypes.DWORD),
-            ]
-
-        class IO(ctypes.Structure):
-            _fields_ = [
-                ("ReadOperationCount", ctypes.c_uint64),
-                ("WriteOperationCount", ctypes.c_uint64),
-                ("OtherOperationCount", ctypes.c_uint64),
-                ("ReadTransferCount", ctypes.c_uint64),
-                ("WriteTransferCount", ctypes.c_uint64),
-                ("OtherTransferCount", ctypes.c_uint64),
-            ]
-
-        class Extended(ctypes.Structure):
-            _fields_ = [
-                ("BasicLimitInformation", Basic),
-                ("IoInfo", IO),
-                ("ProcessMemoryLimit", ctypes.c_size_t),
-                ("JobMemoryLimit", ctypes.c_size_t),
-                ("PeakProcessMemoryUsed", ctypes.c_size_t),
-                ("PeakJobMemoryUsed", ctypes.c_size_t),
-            ]
-
-        self.extended_type = Extended
         k.CreateJobObjectW.argtypes = [wintypes.LPVOID, wintypes.LPCWSTR]
         k.CreateJobObjectW.restype = wintypes.HANDLE
-        k.SetInformationJobObject.argtypes = [
-            wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]
-        k.SetInformationJobObject.restype = wintypes.BOOL
         k.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
         k.AssignProcessToJobObject.restype = wintypes.BOOL
         k.IsProcessInJob.argtypes = [
@@ -102,21 +63,6 @@ class WindowsJob:
             raise AgentJobError("JOB_CREATE_FAILED")
         self.closed = False
         self.protected_game = False
-        try:
-            self._set_kill_flag(True)
-        except Exception:
-            self.close()
-            raise
-
-    def _set_kill_flag(self, enabled: bool) -> None:
-        cfg = self.extended_type()
-        cfg.BasicLimitInformation.LimitFlags = (
-            JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE if enabled else 0)
-        if not self.k.SetInformationJobObject(
-            self.handle, JOB_OBJECT_EXTENDED_LIMIT_INFORMATION,
-            self.ctypes.byref(cfg), self.ctypes.sizeof(cfg),
-        ):
-            raise AgentJobError("JOB_LIFETIME_POLICY_UNAVAILABLE")
 
     def _open_process(self, pid: int, access: int):
         handle = self.k.OpenProcess(access, False, pid)
@@ -149,8 +95,7 @@ class WindowsJob:
         for game in game_inventory():
             if self.contains(game.pid):
                 self.protected_game = True
-                # Do not close a kill-on-close job while game belongs to it.
-                self._set_kill_flag(False)
+                # The job never has kill-on-close; preserve the game process.
                 raise AgentJobError("GAME_IN_AGENT_JOB_SAVE_PROTECTION_HOLD")
 
     def terminate(self) -> None:
@@ -241,7 +186,10 @@ def run_agent_job(
         try:
             proc.communicate(input=prompt, timeout=timeout)
             job.assert_no_game_member(game_inventory)
-            return AgentRun(proc.returncode, False, True)
+            code = proc.returncode
+            # Explicitly stop surviving agent descendants, but NEVER Sims.
+            job.terminate()
+            return AgentRun(code, False, True)
         except subprocess.TimeoutExpired:
             # Game is separately launched by the host, outside the agent job.
             # Never kill that game, even when budget expires.
