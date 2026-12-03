@@ -54,6 +54,18 @@ class ActivityControlTests(unittest.TestCase):
                 control.require_permit(self.root)
         self.assertFalse(control.marker_path(self.root).exists())
 
+    def test_emergency_stop_has_python_and_windows_fallback_without_game_kill(self):
+        repository = Path(__file__).resolve().parents[1]
+        cmd = (repository / "Stop-BetterInstincts-Automation.cmd").read_text(encoding="utf-8")
+        ps = (repository / "Stop-BetterInstincts-Automation.ps1").read_text(encoding="utf-8")
+        self.assertIn("scripts.activity_control stop", cmd)
+        self.assertIn("Stop-BetterInstincts-Automation.ps1", cmd)
+        self.assertIn("activity-stop.v1.json", ps)
+        self.assertIn("FileMode]::CreateNew", ps)
+        for code in (cmd, ps):
+            for dangerous in ("taskkill", "Stop-Process", "TerminateProcess", "WM_CLOSE", "Remove-Item"):
+                self.assertNotIn(dangerous.casefold(), code.casefold())
+
     def test_cli_stop_latches_and_no_implicit_rearm(self):
         self.assertEqual(control.main(["stop", "--checkout", str(self.root)]), 0)
         self.assertEqual(control.main(["status", "--checkout", str(self.root)]), 2)
