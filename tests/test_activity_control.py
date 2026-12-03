@@ -135,7 +135,7 @@ class ActivityControlTests(unittest.TestCase):
         # A fresh storm is NOT a license for recursively replaying the launch.
         control.request_stop(self.root, "SPAWN_STORM")
         with patch.object(control.sys, "platform", "win32"):
-            with patch.object(smart_start, "read_game_processes", side_effect=[(game, (124, "other", "ts4_x64_fpb.exe"))]):
+            with patch.object(smart_start, "read_game_processes", side_effect=[(game, (124, "other", "ts4_x64_fpb.exe")), (game, (124, "other", "ts4_x64_fpb.exe"))]):
                 self.assertEqual(control.main(["reset", "--operator-confirmed", "--checkout", str(self.root)]), 2)
         self.assertEqual(control.status(self.root)["state"], "STOPPED")
 
