@@ -1,0 +1,64 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-P94-HOST-STOP-EXECUTION-ADMISSION-20261203",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "parent_objective": "Enable the Windows host agent to exercise the already reviewed P94 independent emergency automation stop/status and safely mount the feature branch without bypassing desktop sovereignty or forcing the game to close.",
+  "proposed_capability": "Add fixed, noncomposable CMD/PowerShell and module stop/status entrypoints to the project guard, plus clean fetched-feature switch inheritance and protected regression tests. Rearm remains an interactive operator-confirmed Windows process-inventory gate.",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "CONTROL_PERMIT",
+    "OBSERVATION",
+    "PROOF_RECEIPT",
+    "GAME_PROCESS_INSTANCE"
+  ],
+  "relevant_canonical_owners": [
+    ".cursor/hooks/operator_boundary.py",
+    "scripts/activity_control.py",
+    "contracts/operator-desktop-boundary.v1.json",
+    "tests/test_operator_boundary.py"
+  ],
+  "game_build_scope": "EXACT_GAME_BUILD:1.121.361.1020",
+  "player_save_control_impact": "Stop/status do not launch, close, force-kill Sims, overwrite saves or alter OS input; rearm remains human-interactive and requires two matching fresh zero-or-one process snapshots.",
+  "expected_outcome": "On an activated feature checkout, the agent can request and read back durable stop with CMD or Python/PowerShell, test a cooperating worker, perform reviewed tests, and after independent rearm pursue one bounded Windows host launch. On main, the independently merged reviewed Git-switch gate admits entry to this branch.",
+  "negative_tests": [
+    "No arbitrary Python module/PowerShell runner is admitted",
+    "Unknown reset flags and unreviewed shell chains remain denied",
+    "Standalone stop is possible without Python installed via CMD fallback",
+    "Status exit 2 with STOPPED remains an observed stop state not failure of the safety mechanism",
+    "Game processes and protected saves remain untouched by stop",
+    "Dirty branch checkout and missing remote refs are denied"
+  ],
+  "rollback_path": "Revert only newly reviewed project-hook command patterns while retaining durable STOP marker and original game/save files; do not re-enable recursive launch.",
+  "unresolved_unknowns": [
+    "Windows Cursor hook loaded and supervised stop ACK require native host observation",
+    "Current host process inventory and mod quiescence remain issue #343"
+  ],
+  "files_expected": [
+    ".cursor/hooks/operator_boundary.py",
+    "contracts/operator-desktop-boundary.v1.json",
+    "tests/test_operator_boundary.py"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-004",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-007",
+    "BI-ONT-008",
+    "BI-ONT-009",
+    "BI-ONT-010",
+    "BI-ONT-011",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-014",
+    "BI-ONT-015",
+    "BI-ONT-016",
+    "BI-ONT-017",
+    "BI-ONT-018"
+  ],
+  "evidence_ceiling": "OFFLINE_GUARD_CODE_AND_WORKFLOW_ONLY_WINDOWS_AGENT_STOP_AND_GAMEPLAY_UNOBSERVED"
+}

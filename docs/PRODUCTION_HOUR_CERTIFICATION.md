@@ -22,6 +22,49 @@ the final portion of the run for preservation/reconciliation.
 This is distinct from the older Video Gaming preference / oldest
 lab-disposable BI-002 developer certification. Preserve its own gates.
 
+## Emergency stop — independent of game Save As and Quit
+
+WINDOWS PRODUCTION LIVE CERTIFICATION IS SUPPORTED: the existing documented
+native launcher remains available on the Windows game host. The dispatcher
+may adopt one stable existing process or launch ONCE through the Windows
+native-start path, then observe stable exact process identity. A detected
+storm, unsafe inventory, or failed launch latches emergency stop and forbids
+recursive retry. There is NO general adopt-only rule and Linux hardware is
+NOT required to certify a Windows game feature. Runtime-specific tests must
+run where their functionality actually exists.
+
+The emergency CMD tries the Python stop control and falls back to the standalone
+PowerShell Stop-BetterInstincts-Automation.ps1 if Python cannot run. Both
+write the same bounded durable stop marker; neither closes Sims or proves
+quiescence of an already-loaded game mod.
+
+Run Stop-BetterInstincts-Automation.cmd from the existing Windows checkout
+to persist a stop request for cooperating automation, even while Sims or the
+Codex worker is still active. The underlying portable CLI is:
+py -3 -m scripts.activity_control stop
+py -3 -m scripts.activity_control status
+
+Production launch admission and the supervised Codex job poll this latch.
+A detected launch storm persists STOPPED, preventing another dispatch. The
+stop never kills Sims, writes saves, changes Windows settings, or proves native
+EA mod quiescence. The independent native mod no-op/quiescence handshake is
+an OPEN game-host gate. Human operator closure must be reported as such.
+
+Rearm is not automatic. An authorized operator or standing-authority Windows
+agent may use:
+py -3 -m scripts.activity_control reset --operator-confirmed
+The reviewed `--operator-confirmed` flag is the confirmation; no second
+TTY/typed-phrase prompt is required. Reset still requires two matching fresh
+Windows Sims process inventories with zero OR one stable exact game process.
+The game need not be closed just to reset cooperating automation. Repeated
+retries, alternate TS4 binaries, untrusted process inventory, or an invalid
+stop marker must not silently release the hold.
+After explicitly resetting an observed incident stop, the Windows host can
+execute a fresh bounded production certification. Prove source regressions
+and validate the actual host launch and process controls; no automatic retry
+or replay of a failed dispatch is permitted.
+Incident reference: docs/incidents/BI-PRODUCTION-SPAWN-STORM-20261203.md.
+
 ## Operator-facing entrypoint and modes
 
 From the existing verified Windows checkout:
@@ -61,7 +104,7 @@ actual Windows process and active save, not this document.
    `docs/FIRST_RUN.md`, `docs/LIVE_CERT.md`, and
    `contracts/production-certification-lifecycle.v1.json`. Recover the
    exact MoonWake prompt registry and validated host capability.
-2. Adopt an already running Sims process if present. Otherwise launch
+2. Adopt one stable Sims process, or launch once on the Windows game host and verify stable process identity
    **production** through `py -3 -m scripts.play --profile-launch --json`.
    Bind exact executable, PID plus creation ticks, full game patch,
    household/portrait roster, scene and installed native responder.

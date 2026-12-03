@@ -1,0 +1,96 @@
+# 2026-12-03 production certification spawn-storm incident (open)
+
+## Operator outcome / source priority
+
+The objective was production live certification: one Sims session, autonomous
+play, distinct Save As, verified graceful exit and eligible host-proven merges.
+Run 85cef02f5fef4d01a5d3c082dd20ee98 did NOT meet that objective.
+
+The uploaded EVALUATION.md describes hundreds of recursive
+TS4_x64.exe / TS4_x64_fpb.exe processes after launch attempts,
+force-cleared for host safety. PR #340 at merge SHA
+9bece544db0c961db4a636597ef894caf73dc65e detected storms AFTER
+dispatch, but was not retested on a stable host process.
+
+**Operator firsthand correction:** automated process cleanup was insufficient.
+The operator manually closed the remaining main game. This was absent from
+the agent's report; it was NOT a proven graceful automation exit.
+
+The incident mentions Game/Bin/winmm.dll with ProductName "EA Emulator".
+Causation is UNKNOWN. Do not remove or alter install-local binaries based
+on this observation.
+
+## P94 protected behavior ledger
+
+| Control | Expected result | Boundary |
+| --- | --- | --- |
+| No latch, clean host | Existing single-process Play remains eligible | Host-unverified |
+| Postdispatch storm | Durable stop, no retry/adoption | Regression target |
+| Repeated launch | Refusal before new game process | Persistent latch |
+| Running Codex | Poll stop; terminate agent job only | Win32 host-unverified |
+| Corrupt/symlink marker | Fail closed without evidence erasure | Regression target |
+| Operator game close | Record operator takeover, not graceful agent exit | Host receipt open |
+| Saves | Never overwrite originals or kill game in stop operation | Protected invariant |
+| Rearm | Standing `--operator-confirmed` + stable zero/one process snapshots; game exit not required | Explicit step |
+| SPAWN_STORM quiesce | Reviewed `scripts.storm_quiesce` may terminate only Sims images while latch reason is SPAWN_STORM; leave STOPPED; write receipt | Host-proven 2026-12-03 |
+| Loaded EA mod | Do not claim native quiescence without independent responder ACK | OPEN |
+
+## Practical call stacks and proof
+
+BEFORE: production-hour -> Play native start -> executable dispatch -> post
+launch storm detection -> blocked -> operator cleanup. A Windows Job
+protects Codex descendants only; Sims is launched outside the Job.
+
+P94 source candidate: emergency CMD -> scripts.activity_control durable marker
+-> smart_start launch preflight -> production-hour preflight ->
+windows_agent_job polling cooperative stop.
+
+This controls cooperating automation only. It neither shuts down Sims nor
+guarantees an already-loaded, uncoupled EA mod has stopped. Other independent
+harnesses must explicitly honor the stop interface.
+
+The Windows game host remains eligible for a fresh, bounded live certification:
+perform offline fault injection first, launch at most once per invocation,
+observe stable exact process identity, and stop without retry on anomaly.
+Do not require Linux or permanently prohibit Windows host launch. Full
+gameplay certification remains NOT CERTIFIED.
+
+## Follow-on independently provable gates
+
+1. Native exact-build mod quiescence/no-op safe-mode with fresh responder ACK;
+   no speculative in-game unload mechanism.
+2. Other harness stop adapters, per-agent lease revocation and ack readback.
+3. Bounded process-family tracking, one-attempt launch budget and sustained
+   stability before adoption.
+4. Fault injection at process counts 2, 3, 4, 33 and 100+, inventory errors,
+   PID reuse, operator closure, orphan children and repeated stop/reset.
+5. Explicit OPERATOR_MANUAL_TERMINATION event separate from native graceful
+   exit, save verification and mod-quiesced status.
+
+## 2026-12-03 host quiesce measurement (agent-executed)
+
+After native-start latched `SPAWN_STORM` on receipt
+`39e0054b650040fc8fe7b1630a215269` (12 observed images), the storm continued
+growing while cooperating automation remained STOPPED. Operator-authorized
+quiesce via `Stop-BetterInstincts-Automation.cmd` → `scripts.storm_quiesce`
+then observed **337** `ts4_x64.exe` PIDs and terminated them to **0**.
+Durable latch remained `SPAWN_STORM`/`STOPPED`. Receipt:
+`dist/game-host/storm-quiesce/quiesce-1796316035.json`.
+Reaffirmation receipt `quiesce-1796316374.json` reported
+`STORM_ALREADY_ABSENT` with after_count=0 while latch remained
+`SPAWN_STORM`/`STOPPED`.
+
+Deterministic mechanisms retained:
+1. Emergency stop still never kills; SPAWN_STORM quiesce is a separate path.
+2. Prefer `taskkill /PID /F` (single PID). `/T` tree kills can hang on broken
+   EA/feature-preview process graphs.
+3. Exact-identity CIM inventory must tolerate large storm counts; otherwise
+   the host reports `PROCESS_INVENTORY_UNAVAILABLE` while hundreds of images
+   keep spawning.
+4. "Already running" EA dialogs are symptoms of multi-instance storm, not
+   proof of a healthy single session.
+5. Ontology consultation must land in a parent commit before any behavior
+   mutation; same-commit consultation+code fails CI chronology.
+
+This incident note does not authorize game process effects outside an active
+`SPAWN_STORM` latch and reviewed quiesce entrypoint.

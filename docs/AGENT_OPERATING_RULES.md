@@ -222,3 +222,49 @@ current choice is unresolved. A saved choice never grants a save or input permit
 ## Standing authority and host-evidence-first integration (2026-12-02)
 
 The operator already authorizes a production certification, latest eligible in-game save, distinct new Save As, graceful exit, routine repo tests, feature-branch commits, pushes and integration. Do not require another PR submission form, per-command question or redundant mode confirmation. Use the exact reviewed production launcher and project hook's positive command matrix. An external harness policy denial is **not** a missing operator approval or game-host failure. Source changes and feature-branch pushes require source acceptance; claims of working Sims behavior and live readiness require fresh same-revision native host, save and effect evidence. Zero-step cloud CI does not refute host functionality. GitHub/provider rules still apply; do not bypass protected-save, human-input or device boundaries. Test a formerly blocked productive command plus negative shell-injection cases to prevent recurrence.
+
+## 2026-12-03 — Spawn-storm emergency automation stop (mandatory)
+
+Run Stop-BetterInstincts-Automation.cmd or py -3 -m scripts.activity_control stop
+to durably block cooperating BetterInstincts launchers and agent dispatchers
+without closing the game. A process spawn storm latches STOPPED, must not
+auto-retry and must not silently rearm. The Windows production-hour launcher
+remains executable: adopt a stable process, or launch ONCE, observe exact
+identity and stop on observed failure without attempting an alternate binary.
+
+A stop request is NOT evidence that an already-loaded Sims mod quiesced,
+that the main game exited, or that the operator manually closing the game
+was an agent graceful exit. An interactive operator-confirmed reset plus
+two matching fresh Windows game-process inventories (zero or one stable
+process) are required to release the latch; closing Sims is NOT required;
+the host may then run a new bounded, directly observed Windows test rather
+than recursively replaying the failed attempt. Linux is not a prerequisite
+for functionality that only executes on Windows. See
+docs/incidents/BI-PRODUCTION-SPAWN-STORM-20261203.md and
+contracts/production-certification-lifecycle.v1.json#automation_stop.
+
+## 2026-12-03 — Standing-delegation recovery supersedes the redundant interactive reset gate
+
+The existing operator authorization covers execution of the reviewed Windows
+production certification, its emergency stop/readback, and a fresh safe rearm
+attempt. The prior section's phrase "interactive operator-confirmed reset"
+describes the original implementation but is **superseded** for this path:
+`py -3 -m scripts.activity_control reset --operator-confirmed` expresses
+the already-granted standing confirmation. **Do not ask for a second TTY,
+typed phrase, per-command reply, or PR-ready submission form.** A harness
+that returns EOF must not turn a safely admitted reset into an operator task.
+
+Standing consent is not proof of safety. The reset must independently obtain
+two fresh matching Windows Sims inventories showing zero or one stable game,
+preserve STOP on stale/multiple/invalid observations, and never retry an
+already-failed production launch. A new bounded certification may start once
+after the reset; save, input, process and native-mod control rules still apply.
+Use GitHub's ready-for-review provider action directly when a draft PR is
+source-ready, and merge only after its applicable substantive checks pass.
+Record the actual PR, host and gameplay states separately.
+
+The Cursor guard must allow the reviewed exact command, not arbitrary shell
+composition. For a Shell-wrapper mismatch, prefer fixed argv invocation or
+a scoped authenticated GitHub API commit; do not weaken the OS/save boundary
+or demand the operator submit a form. Preserve the prior instructions and
+this superseding correction in Git history.

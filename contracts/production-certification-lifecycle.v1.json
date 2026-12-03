@@ -75,7 +75,9 @@
     "policy": "OBEY_BRANCH_PROTECTION_AND_EXPLICIT_HOLD",
     "scope": "VERIFIED_BEHAVIOR_FIXES_ONLY",
     "no_blind_merge": true,
-    "protected_governance_and_account_changes": "SEPARATE_AUTHORIZATION_REQUIRED"
+    "protected_governance_and_account_changes": "SEPARATE_AUTHORIZATION_REQUIRED",
+    "pr_ready_action": "PROVIDER_READY_FOR_REVIEW_DIRECT_NO_OPERATOR_SUBMISSION_FORM",
+    "pr_ready_not_equal_merged": true
   },
   "native_runtime": {
     "auto_improve": "CONTINUOUS_REUSABLE_DETERMINISTIC_POLICY",
@@ -99,5 +101,48 @@
     "NATIVE_FIX_RETESTED",
     "HOST_VERIFIED_MERGE"
   ],
-  "rollback": "Revert source-only prototype without touching game files, save slots, user desktop settings or other worktrees"
+  "rollback": "Revert source-only prototype without touching game files, save slots, user desktop settings or other worktrees",
+  "automation_stop": {
+    "schema": "betterinstincts.activity-stop/v1",
+    "stop_command": "Stop-BetterInstincts-Automation.cmd",
+    "cli": "python -m scripts.activity_control stop",
+    "marker": "dist/game-host/activity-stop.v1.json",
+    "independent_from_game_quit": true,
+    "no_sims_process_kill": true,
+    "modes": [
+      "DURABLE_FILE_STOP",
+      "ENVIRONMENT_STOP",
+      "AGENT_JOB_COOPERATIVE_POLL"
+    ],
+    "stop_on_detected_spawn_storm": true,
+    "never_auto_rearm": true,
+    "reset_requires_operator_confirmation": true,
+    "native_mod_quiescence": "UNIMPLEMENTED_REQUIRES_EXACT_BUILD_HOST_ADAPTER_PROOF",
+    "game_exit_status": "SEPARATE_EVIDENCE",
+    "operator_manual_shutdown": "MUST_NOT_BE_MISCLASSIFIED_AS_GRACEFUL_AGENT_QUIT",
+    "reset_requires_current_windows_process_inventory_stable_zero_or_one": true,
+    "reset_does_not_require_game_exit": true,
+    "reset_authority": "REVIEWED_STANDING_OPERATOR_DELEGATION",
+    "reset_cli": "py -3 -m scripts.activity_control reset --operator-confirmed",
+    "reset_extra_tty_prompt_required": false,
+    "reset_extra_typed_phrase_required": false,
+    "reset_proof": "FRESH_TWO_MATCHING_ZERO_OR_ONE_WINDOWS_GAME_PROCESS_INVENTORIES",
+    "reset_authority_not_runtime_proof": true,
+    "reset_cannot_replay_failed_dispatch": true
+  },
+  "runtime_evidence": {
+    "portability_principle": "FEATURE_SCOPED_COMPATIBLE_RUNTIME_NOT_ALL_OPERATING_SYSTEMS",
+    "linux_prerequisite_for_windows_game_proof": false,
+    "windows_host_game_test": "REQUIRED_FOR_WINDOWS_GAME_LAUNCH_EFFECT_CLAIM",
+    "portable_source_tests": "CAN_RUN_ON_ANY_COMPATIBLE_RUNTIME",
+    "supported_scope_examples": {
+      "PORTABLE_OFFLINE": "Python policy/ontology/static behavior; tests may execute on any compatible host",
+      "WINDOWS_GAME_HOST": "Native Windows process supervisor/TS4 executable; actual matching Windows game host",
+      "GAME_NATIVE_MOD": "Exact game build and installed mod; native observed effect/control",
+      "OTHER_COMPATIBLE_HOST": "Only where implementation declares and tests a supported execution adapter"
+    },
+    "merge_decision": "PER_CHANGED_BEHAVIOR_RELEVANT_HOST_PROOF_NOT_GLOBAL_OS_UNANIMITY",
+    "unproved_host_candidate": "NOT_RUNTIME_CERTIFIED_DO_NOT_INFER_FROM_CI",
+    "live_cert_dispatch": "ONE_BOUNDED_NATIVE_START_OR_STABLE_ADOPTION_NOT_PERMANENT_QUARANTINE"
+  }
 }

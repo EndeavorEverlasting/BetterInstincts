@@ -123,6 +123,31 @@ class OperatorBoundaryTests(unittest.TestCase):
                         "feat/bad.lock", "main", "feat/x;del", "feat/x\\oops"):
             self.assertFalse(boundary._reviewed_switch(invalid))
 
+    def test_emergency_stop_status_and_human_rearm_are_reviewed_not_unsafe_shell(self):
+        for command in (
+            r".\Stop-BetterInstincts-Automation.cmd",
+            "cmd /c Stop-BetterInstincts-Automation.cmd",
+            "py -3 -m scripts.activity_control stop",
+            "python -m scripts.activity_control stop --reason SPAWN_STORM",
+            "python -m scripts.activity_control status",
+            "py -3 -m scripts.activity_control reset --operator-confirmed",
+            r"pwsh -NoProfile -NonInteractive -File .\Stop-BetterInstincts-Automation.ps1",
+            r"powershell.exe -NoProfile -NonInteractive -File .\Stop-BetterInstincts-Automation.ps1",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(boundary.evaluate({"command": command})["permission"], "allow")
+        for command in (
+            "python -m scripts.activity_control stop --reason UNKNOWN",
+            "python -m scripts.activity_control status --checkout ../../Private",
+            "py -3 -m scripts.activity_control reset",
+            "py -3 -m scripts.activity_control reset --operator-confirmed --checkout ../outside",
+            r"powershell -Command .\Stop-BetterInstincts-Automation.ps1",
+            r".\Stop-BetterInstincts-Automation.cmd && taskkill /f /im TS4_x64.exe",
+            "python -m scripts.activity_control stop; git reset --hard",
+        ):
+            with self.subTest(command=command):
+                self.assert_denies({"command": command})
+
     def test_reviewed_dispatch_is_not_an_arbitrary_interpreter_escape(self):
         for command in ("python -c print(1)",
                         "python -m scripts.production_hour_certification --checkout ../../Private",
@@ -196,7 +221,12 @@ class OperatorBoundaryTests(unittest.TestCase):
         self.assertFalse(boundary._scope("..\\The Sims 4\\saves\\Slot_00000007.save", base)[0])
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "escape").symlink_to(root.parent / "outside-hook-canary")
+            try:
+                (root / "escape").symlink_to(root.parent / "outside-hook-canary")
+            except (OSError, NotImplementedError):
+                # Windows may lack the symlink creation privilege. Other
+                # boundary checks still execute; no privilege request.
+                return
             self.assertFalse(boundary._scope("escape/bad.txt", root)[0])
 
     def test_malformed_hook_payloads_fail_closed(self):
@@ -206,6 +236,29 @@ class OperatorBoundaryTests(unittest.TestCase):
                                      capture_output=True, cwd=ROOT, check=False)
                 self.assertEqual(run.returncode, 0)
                 self.assertEqual(json.loads(run.stdout)["permission"], "deny")
+
+
+    def test_standing_delegation_and_pr_ready_contract_forbid_redundant_human_form(self):
+        root = Path(__file__).resolve().parents[1]
+        desktop = json.loads((root / "contracts/operator-desktop-boundary.v1.json").read_text(encoding="utf-8"))
+        lifecycle = json.loads((root / "contracts/production-certification-lifecycle.v1.json").read_text(encoding="utf-8"))
+        standing = desktop["project_hook"]["standing_authority"]
+        stop = lifecycle["automation_stop"]
+        merge = lifecycle["merge_eligibility"]
+        self.assertIn("--operator-confirmed", standing["rearm"])
+        self.assertIn("no TTY or typed phrase", standing["rearm"])
+        self.assertEqual(stop["reset_authority"], "REVIEWED_STANDING_OPERATOR_DELEGATION")
+        self.assertFalse(stop["reset_extra_tty_prompt_required"])
+        self.assertFalse(stop["reset_extra_typed_phrase_required"])
+        self.assertEqual(stop["reset_proof"], "FRESH_TWO_MATCHING_ZERO_OR_ONE_WINDOWS_GAME_PROCESS_INVENTORIES")
+        self.assertEqual(merge["pr_ready_action"], "PROVIDER_READY_FOR_REVIEW_DIRECT_NO_OPERATOR_SUBMISSION_FORM")
+        self.assertTrue(merge["pr_ready_not_equal_merged"])
+        for owner in ("docs/AGENT_OPERATING_RULES.md", "docs/DOCTRINE.md", "docs/ONTOLOGY.md"):
+            self.assertIn("2026-12-03", (root / owner).read_text(encoding="utf-8"))
+        for command in ("py -3 -m scripts.activity_control reset --operator-confirmed",
+                        "python -m scripts.activity_control status"):
+            self.assertEqual(boundary.evaluate({"command": command})["permission"], "allow")
+        self.assert_denies({"command": "python -m scripts.activity_control reset"})
 
 
 if __name__ == "__main__":

@@ -1,0 +1,19 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "id": "BI-P94-SPAWN-STORM-HOST-CONTROLS-20261203",
+  "purpose": "Classify startup-profile executable discovery and SPAWN_STORM host process quiesce as host-lab controls outside EA native autonomy; they protect certification recovery and do not implement Sims gameplay behavior.",
+  "files": [
+    {
+      "path": "betterinstincts/first_run.py",
+      "route": "HOST_LAB_ONLY",
+      "reason": "Read-only LocalAppData startup-profile discovery of an already-selected Game/Bin executable path; no desktop input, no EA tuning/script injection, and no autonomy runtime.",
+      "game_effect_claim": "NONE",
+      "autonomy_runtime": false
+    }
+  ],
+  "host_adapter": "scripts/storm_quiesce.py",
+  "runtime_admission": "SPAWN_STORM latch already STOPPED; quiesce terminates only inventoried Sims images and leaves the latch uncleared until standing rearm",
+  "autonomy_runtime": false,
+  "proof_ceiling": "HOST_STORM_QUIESCE_AND_DISCOVERY_NOT_GAMEPLAY_CERT",
+  "next_gate": "Stable 0/1 Sims inventory, standing rearm, single native launch observation, native-mod ACK, Save As and graceful exit under BI-002"
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-P94-STANDING-DELEGATION-NO-REDUNDANT-GATES-20261203",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "parent_objective": "Complete the already-authorized bounded Windows BetterInstincts live certification and eligible source integration without repeated operator rearm prompts or PR submission forms, while retaining process-storm containment, player sovereignty and protected saves.",
+  "proposed_capability": "Align machine lifecycle, desktop hook contract, governance/ontology/doctrine and tests with the existing agent-executable --operator-confirmed rearm; standing operator delegation is sufficient for the reviewed CLI, no extra TTY/typed phrase, no per-command PR-ready form. Actual two-snapshot 0/1 Sims process proof and once-only native launch still apply.",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "CONTROL_PERMIT",
+    "OBSERVATION",
+    "PROOF_RECEIPT",
+    "GAME_PROCESS_INSTANCE"
+  ],
+  "relevant_canonical_owners": [
+    "scripts/activity_control.py",
+    ".cursor/hooks/operator_boundary.py",
+    "contracts/operator-desktop-boundary.v1.json",
+    "contracts/production-certification-lifecycle.v1.json",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/DOCTRINE.md",
+    "docs/ONTOLOGY.md",
+    "docs/PRODUCTION_HOUR_CERTIFICATION.md"
+  ],
+  "game_build_scope": "EXACT_GAME_BUILD:1.121.361.1020",
+  "player_save_control_impact": "Reviewed rearm only clears the cooperative automation stop after verified stable 0/1 game inventory; preserves original save protection, physical input control, no Sims force-kill, no recursive retries and independent game-native mod ACK proof.",
+  "expected_outcome": "The Windows agent continues under standing authority after host stop readback; no second human typed confirmation or PR-ready form; provider PR-ready is performed directly by authorized API and qualified merge follows existing evidence gates; documentation and tests cannot resurrect obsolete prompts.",
+  "negative_tests": [
+    "No stdin/TTY/typed-phrase requirement when --operator-confirmed provided",
+    "Reset without standing flag denied",
+    "Two mismatched or multi-game inventories still deny reset",
+    "Emergency stop and protected save/device boundaries remain active",
+    "Desktop allowlist cannot approve arbitrary shell chains",
+    "Machine governance explicitly distinguishes standing delegation and safety observation",
+    "Source-ready draft PR uses provider ready-for-review operation without operator form"
+  ],
+  "rollback_path": "Revert the additive governance and contract alignment while retaining emergency-stop marker, native-launch protections and original saved files; use immutable Git commit history to recover prior policy.",
+  "unresolved_unknowns": [
+    "Windows host post-reset actual native launch, mod quiescence, Save As and graceful exit require independent host receipts under #343",
+    "New exact-head CI and reviewer qualification must be independently checked"
+  ],
+  "files_expected": [
+    "contracts/operator-desktop-boundary.v1.json",
+    "contracts/production-certification-lifecycle.v1.json",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/DOCTRINE.md",
+    "docs/ONTOLOGY.md",
+    "docs/LEDGER.md",
+    ".cursor/hooks/operator_boundary.py",
+    "tests/test_activity_control.py",
+    "tests/test_operator_boundary.py"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-004",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-007",
+    "BI-ONT-008",
+    "BI-ONT-009",
+    "BI-ONT-010",
+    "BI-ONT-011",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-014",
+    "BI-ONT-015",
+    "BI-ONT-016",
+    "BI-ONT-017",
+    "BI-ONT-018"
+  ],
+  "evidence_ceiling": "SOURCE_AND_PROVIDER_CI_ONLY_WINDOWS_POST_REARM_LIVE_GAMEPLAY_UNOBSERVED"
+}

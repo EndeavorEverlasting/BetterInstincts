@@ -23,7 +23,9 @@
       "REVIEWED_PRODUCTION_LAUNCH_AND_CERTIFICATION",
       "REPOSITORY_SCOPED_VERIFICATION",
       "FEATURE_BRANCH_GIT_STAGE_COMMIT_PUSH_INTEGRATION",
-      "CLEAN_FETCHED_FEATURE_BRANCH_CHECKOUT"
+      "CLEAN_FETCHED_FEATURE_BRANCH_CHECKOUT",
+      "P94_INDEPENDENT_STOP_CMD_POWERSHELL_PYTHON_STATUS",
+      "P94_REVIEWED_STANDING_DELEGATION_REARM"
     ],
     "file_actions": {
       "delete": "DENY_ALL_AGENT_DELETE",
@@ -85,7 +87,12 @@
       ],
       "merge_readiness": "FRESH_EXACT_HEAD_HOST_FUNCTIONAL_PROOF_AND_PROVIDER_POLICY",
       "forms": "NONE_FOR_ALREADY_AUTHORIZED_IN_SCOPE_WORK",
-      "proof": "INDEPENDENT_NATIVE_GAME_SESSION_SAVE_AND_EXIT_RECEIPTS"
+      "proof": "INDEPENDENT_NATIVE_GAME_SESSION_SAVE_AND_EXIT_RECEIPTS",
+      "stop_control": "Stop-BetterInstincts-Automation.cmd or py -3 -m scripts.activity_control stop; neither shuts down The Sims nor proves native mod quiescence",
+      "stop_status": "py -3 -m scripts.activity_control status; STOPPED exit 2 is expected evidence of an active latch",
+      "rearm": "py -3 -m scripts.activity_control reset --operator-confirmed; reviewed standing delegation is sufficient, with no TTY or typed phrase; two fresh matching 0/1 Windows Sims process inventories still required; no recursive retry",
+      "pr_ready": "AUTHORIZED_AGENT_OR_PROVIDER_READY_FOR_REVIEW_TRANSITION_NO_USER_SUBMISSION_FORM",
+      "rearm_is_not_game_proof": true
     }
   },
   "coexistence": {
@@ -108,7 +115,8 @@
       "Check Cursor project Hook subscriptions and Hook output after opening canonical checkout; do not infer local activation from GitHub merge",
       "Allow a benign git status --short via the loaded hook and record sanitized hook receipt",
       "Exercise a reviewed production launcher and the now admitted focused test command on an independently authorized Windows host; observe the active hook and actual run receipts.",
-      "Source tests and exact Windows game runtime evidence are separate acceptance proofs."
+      "Source tests and exact Windows game runtime evidence are separate acceptance proofs.",
+      "On the checked-out P94 branch and with game not required, exercise CMD, Python and PowerShell stop, read back STOPPED, observe cooperating Job ACK before any game launch, then obtain independent interactive rearm before one bounded native certification."
     ],
     "limits": [
       "Project hooks must be loaded by Cursor; a GitHub branch is not a local installation",

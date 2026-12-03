@@ -8,10 +8,10 @@ from __future__ import annotations
 import argparse
 from dataclasses import asdict
 import json
-from pathlib import Path
 import subprocess
-import sys
 import time
+from pathlib import Path
+import sys
 from uuid import uuid4
 
 from betterinstincts.first_run import FirstRunError
@@ -23,6 +23,7 @@ from scripts.production_lifecycle import (
     LifecycleError, assess, read_receipt, MAX_AGENT_MS,
 )
 from scripts.smart_start import read_game_processes
+from scripts.activity_control import require_permit, request_stop
 from scripts.windows_agent_job import AgentJobError, run_agent_job
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -111,52 +112,93 @@ def _ensure_production_profile() -> dict:
 
 
 def _prepare_game_outside_agent_job(root: Path) -> dict:
-    """Adopt one existing game or start production OUTSIDE the Codex job tree."""
+    """One bounded Windows production launch OR stable-session adoption.
+
+    A previous launch storm is not permission to forbid the Windows host from
+    testing a repaired candidate. Launch at most once per invocation. Observe
+    the exact process identity before any agent adoption; stop without retries
+    on an actual anomaly. No game kill or save mutation happens here.
+    """
+    require_permit(root)
     try:
         instances = read_game_processes()
     except FirstRunError as error:
         raise HandoffError("GAME_PROCESS_INVENTORY_UNAVAILABLE:" + str(error)) from error
     if len(instances) > 1:
-        raise HandoffError("AMBIGUOUS_SIMS_PROCESSES")
+        request_stop(root, "SPAWN_STORM")
+        raise HandoffError("AMBIGUOUS_SIMS_PROCESSES_STOP_LATCHED")
     if not instances:
-        # Windows production hosts use the documented --native-start path so a
-        # missing Docker CLI cannot mask the real game-process admission gate.
-        command = [
-            sys.executable, "-m", "scripts.play",
-            "--profile-launch", "--native-start", "--json",
-        ]
+        # Run the existing Windows-native launcher. A Linux-only CI test is
+        # never claimed as proof of this path; the Windows game host owns it.
+        command = [sys.executable, "-m", "scripts.play",
+                   "--profile-launch", "--native-start", "--json"]
         try:
             completed = subprocess.run(
                 command, cwd=root, check=False, timeout=180,
                 capture_output=True, encoding="utf-8", errors="replace",
             )
         except (OSError, subprocess.TimeoutExpired) as error:
-            raise HandoffError("PRODUCTION_PLAY_LAUNCH_UNVERIFIED") from error
+            # A process may have been spawned before the failed observation.
+            request_stop(root, "AUTOMATION_FAILURE")
+            raise HandoffError("PRODUCTION_PLAY_LAUNCH_UNVERIFIED_STOP_LATCHED") from error
         payload = (completed.stdout or "").strip().splitlines()
         try:
             report = json.loads(payload[-1]) if payload else {}
         except ValueError:
             report = {}
-        if isinstance(report, dict) and report.get("game", {}).get("state") == (
-                "BLOCKED_GAME_SPAWN_STORM"):
-            raise HandoffError("GAME_SPAWN_STORM_AFTER_DISPATCH")
+        if isinstance(report, dict) and report.get("game", {}).get("state") in {
+            "BLOCKED_GAME_SPAWN_STORM",
+            "BLOCKED_MULTIPLE_GAME_PROCESSES_AFTER_DISPATCH",
+            "BLOCKED_POST_DISPATCH_INVENTORY_UNTRUSTWORTHY",
+        }:
+            request_stop(root, "SPAWN_STORM")
+            raise HandoffError("GAME_LAUNCH_ANOMALY_STOP_LATCHED")
+        if completed.returncode != 0:
+            # An ordinary prelaunch/configuration failure is recoverable and
+            # must not become a permanent governance prohibition. Require two
+            # clean inventory samples before deciding that no effect happened.
+            try:
+                before_failure = read_game_processes()
+                time.sleep(0.25)
+                after_failure = read_game_processes()
+            except FirstRunError as error:
+                request_stop(root, "PROCESS_INVENTORY_UNTRUSTWORTHY")
+                raise HandoffError("PLAY_FAILED_INVENTORY_UNKNOWN_STOP_LATCHED") from error
+            if before_failure or after_failure:
+                request_stop(root, "AUTOMATION_FAILURE")
+                raise HandoffError("PLAY_FAILED_GAME_PROCESS_OBSERVED_STOP_LATCHED")
+            raise HandoffError("PRODUCTION_PLAY_FAILED_NO_RUNNING_GAME_OBSERVED")
+        # Observe without re-dispatching, even if the expected process is late.
         deadline = time.monotonic() + 120
         while time.monotonic() < deadline:
+            require_permit(root)
             try:
                 instances = read_game_processes()
             except FirstRunError as error:
-                raise HandoffError(
-                    "GAME_SPAWN_STORM_OR_INVENTORY_UNAVAILABLE:" + str(error)
-                ) from error
+                request_stop(root, "PROCESS_INVENTORY_UNTRUSTWORTHY")
+                raise HandoffError("GAME_PROCESS_INVENTORY_UNTRUSTWORTHY_STOP_LATCHED") from error
             if len(instances) > 1:
-                raise HandoffError("AMBIGUOUS_SIMS_PROCESSES")
+                request_stop(root, "SPAWN_STORM")
+                raise HandoffError("GAME_SPAWN_STORM_STOP_LATCHED")
             if instances:
                 break
             time.sleep(1)
     if len(instances) != 1:
         raise HandoffError("SINGLE_RUNNING_GAME_PROCESS_REQUIRED")
-    return {"pid": instances[0].pid, "creation_ticks": instances[0].creation_ticks}
-
+    first = instances[0]
+    # A brief single-PID lull in a storm does not prove a stable process.
+    for _ in range(2):
+        time.sleep(0.25)
+        require_permit(root)
+        try:
+            observed = read_game_processes()
+        except FirstRunError as error:
+            request_stop(root, "PROCESS_INVENTORY_UNTRUSTWORTHY")
+            raise HandoffError("GAME_PROCESS_STABILITY_INVENTORY_UNTRUSTWORTHY") from error
+        if observed != (first,):
+            request_stop(root, "SPAWN_STORM")
+            raise HandoffError("GAME_PROCESS_UNSTABLE_STOP_LATCHED")
+    return {"pid": first.pid, "creation_ticks": first.creation_ticks}
 
 def dispatch(root: Path = ROOT) -> int:
     if sys.platform != "win32":

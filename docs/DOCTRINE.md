@@ -226,3 +226,45 @@ observation and analysis may continue while effects yield. See
 ## Automation-first standing authority; host evidence primary (2026-12-02)
 
 The default is to execute approved in-scope production and repository work autonomously, without redundant consent forms. Production opens the newest eligible save through native controls, creates an independently verified new Save As, and exits gracefully. Functional host evidence is the primary game-behavior acceptance signal; distinguish source checks, hosted CI, host launch, gameplay, save, exit, commit, push and merge. A GitHub Action that never executed proves nothing about host functionality. Do not conflate harness authorization with save, player, OS or provider policy, which stay effective. Owners: `contracts/operator-desktop-boundary.v1.json`, `.cursor/hooks/operator_boundary.py`, and `tests/test_operator_boundary.py`.
+
+## 2026-12-03 — spawn-storm stop sovereignty
+
+The production-harness failure class includes runaway process spawn, ignored
+stop requests, parent game surviving child cleanup, and operator manual closure.
+An agent's finite token budget or successfully merged PR cannot substitute
+for a working emergency automation stop. Stop must be modular and independent
+of native game Quit/Save As; no auto retry after a latched storm. Cooperative
+launcher/job stop is a separate, weaker proof from native mod quiescence and
+a separate proof from successful game-process exit. Preserve operator control
+and original saves. Current machine semantics:
+contracts/production-certification-lifecycle.v1.json#automation_stop.
+
+## 2026-12-03 — environment-qualified merges, not all-platform unanimity
+
+For a changed capability, identify the actual execution host(s), supported
+platform(s), and real-world effect. Portable logic may use compatible-host
+tests; Windows game-launch/process behavior needs Windows host proof; native
+Sims mods additionally need exact supported game-build observations. Do not
+require a Linux gaming host to qualify a Windows-only feature or claim
+a Linux source test proves Windows effects. Host certification can execute
+from a feature branch, with at most one launch per admitted run and a tested
+stop/recovery mechanism. Honest incomplete host evidence does not justify
+permanently disabling the product's Windows certification launcher. Preserve
+distinct statuses for tested source, merged code, and host-observed behavior.
+
+## 2026-12-03 — Existing authorization is actionable, safety observation remains independent
+
+For BetterInstincts production recovery, standing operator delegation is the
+authorization source for approved stop/status, `reset --operator-confirmed`,
+bounded certification dispatch, feature-branch commits/push and provider
+PR-ready transitions. Requiring another typed phrase, TTY, chat reply or
+manual PR form after this delegation is a governance regression. The guard
+must recognize fixed reviewed entrypoints; provider APIs can carry Git
+operations when an IDE wrapper cannot express literal safe argv.
+
+A standing grant is not an observed healthy game. Reset requires two fresh
+matching zero-or-one Windows game-process snapshots; a previous storm or
+ambiguous inventory must still block recursive replay. Preserve user saves,
+human input, game process identity, native-mod quiescence and fresh
+protected-control proof. SOURCE_TESTED, PR_READY, PR_MERGED,
+HOST_VERIFIED and GAMEPLAY_CERTIFIED are independently recorded.

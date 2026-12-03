@@ -66,6 +66,14 @@ def _decision(allowed: bool, reason: str) -> dict[str, str]:
 PY_MODULE = r"(?:py(?:\.exe)?\s+-3|python(?:\.exe)?)\s+-m\s+"
 PATH_ARG = r'(?:[\w./:\\-]+|"[\w./:\\ -]+")'
 ENTRYPOINTS = (
+    # Game-independent emergency controls: reviewed literal entrypoints only.
+    # Reset uses standing operator delegation via the reviewed CLI flag,
+    # with no TTY/typed-phrase request, AND two fresh matching Windows inventories.
+    re.compile(r"(?:cmd(?:\.exe)?\s+/c\s+)?(?:\.[\\/])?Stop-BetterInstincts-Automation\.cmd", re.I),
+    re.compile(r"(?:pwsh(?:\.exe)?|powershell(?:\.exe)?)\s+-NoProfile\s+-NonInteractive\s+-File\s+(?:\.[\\/])?Stop-BetterInstincts-Automation\.ps1", re.I),
+    re.compile(PY_MODULE + r"scripts\.activity_control\s+status", re.I),
+    re.compile(PY_MODULE + r"scripts\.activity_control\s+stop(?:\s+--reason\s+(?:OPERATOR_REQUEST|SPAWN_STORM|PROCESS_INVENTORY_UNTRUSTWORTHY|AUTOMATION_FAILURE))?", re.I),
+    re.compile(PY_MODULE + r"scripts\.activity_control\s+reset\s+--operator-confirmed", re.I),
     re.compile(r"(?:cmd(?:\.exe)?\s+/c\s+)?(?:\.[\\/])?Start-BetterInstincts-Production-Hour\.cmd(?:\s+--print-handoff)?", re.I),
     re.compile(PY_MODULE + r"scripts\.production_hour_certification(?:\s+--print-handoff)?", re.I),
     re.compile(PY_MODULE + r"scripts\.play\s+--profile-launch\s+--json", re.I),

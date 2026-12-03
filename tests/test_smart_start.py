@@ -14,6 +14,23 @@ from scripts import smart_start
 
 
 class SmartStartTests(unittest.TestCase):
+    def setUp(self):
+        # Simulated storm tests must never latch the real checkout.
+        holder = patch.object(smart_start, "request_stop")
+        self.stop = holder.start()
+        self.addCleanup(holder.stop)
+
+    def test_operator_stop_denies_before_any_process_inventory_or_launch(self):
+        with patch.object(smart_start.sys, "platform", "win32"), patch.object(
+            smart_start, "require_permit", side_effect=ValueError("STOP_LATCH")
+        ):
+            inventory = Mock()
+            launch = Mock()
+            with self.assertRaisesRegex(ValueError, "STOP_LATCH"):
+                smart_start.auto_start(process_reader=inventory, launcher=launch)
+            inventory.assert_not_called()
+            launch.assert_not_called()
+
     def test_observed_process_inventory_is_bounded_read_only(self):
         runner = Mock(return_value=SimpleNamespace(
             stdout='"System","100","Console","1","5 K"\n"TS4_x64.exe","5412","Console","1","500 K"\n'
@@ -91,6 +108,30 @@ class SmartStartTests(unittest.TestCase):
                 {9001: "TS4_x64_fpb.exe"},
             )
 
+    def test_two_or_three_sims_after_one_launch_are_not_safe_adoption(self):
+        chosen = Path("C:/EA Games/The Sims 4/Game/Bin/TS4_x64.exe")
+        for count in (2, 3):
+            with self.subTest(count=count):
+                self.stop.reset_mock()
+                launched = Mock(return_value={
+                    "state": "GAME_LAUNCH_DISPATCHED_NOT_LIVE_MODE",
+                    "process_id": 77,
+                })
+                active = {n: "TS4_x64_fpb.exe" for n in range(100, 100 + count)}
+                with (
+                    patch.object(smart_start.sys, "platform", "win32"),
+                    patch.object(smart_start, "select_game", return_value=chosen),
+                ):
+                    result = smart_start.auto_start(
+                        process_reader=Mock(side_effect=[{}, {}, active]),
+                        discoverer=lambda: [chosen], launcher=launched,
+                    )
+                self.assertEqual(result["state"], "BLOCKED_MULTIPLE_GAME_PROCESSES_AFTER_DISPATCH")
+                self.assertIsNone(result["observed_game_process_id"])
+                self.assertEqual(result["observed_process_count"], count)
+                self.stop.assert_called_once()
+                launched.assert_called_once()
+
     def test_post_dispatch_spawn_storm_is_not_adopted(self):
         launch = Mock(return_value={
             "state": "GAME_LAUNCH_DISPATCHED_NOT_LIVE_MODE", "process_id": 72,
@@ -105,6 +146,7 @@ class SmartStartTests(unittest.TestCase):
                 discoverer=lambda: [chosen], launcher=launch,
             )
         self.assertEqual(result["state"], "BLOCKED_GAME_SPAWN_STORM")
+        self.stop.assert_called_once()
         self.assertEqual(result["observed_process_count"], 8)
         self.assertIsNone(result["observed_game_process_id"])
         self.assertIn("runaway", result["next_step"].lower())
@@ -267,9 +309,11 @@ class SmartStartTests(unittest.TestCase):
             )
         launch.assert_called_once()
         self.assertIsNone(result["observed_game_process_id"])
-        self.assertEqual(result["observed_process_count"], 0)
+        self.assertIsNone(result["observed_process_count"])
+        self.assertEqual(result["state"], "BLOCKED_POST_DISPATCH_INVENTORY_UNTRUSTWORTHY")
         self.assertEqual(result["process_observation_state"],
                          "PROCESS_INVENTORY_UNAVAILABLE_AFTER_DISPATCH")
+        self.stop.assert_called_once()
         self.assertEqual(result["menu_state"], "NOT_OBSERVED")
 
 

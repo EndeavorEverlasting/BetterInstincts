@@ -18,6 +18,7 @@ import sys
 import time
 from typing import Callable
 
+from scripts.activity_control import require_permit, request_stop
 from betterinstincts.first_run import (
     FirstRunError, discover_game_installs, launch_game, select_game,
 )
@@ -114,6 +115,7 @@ def auto_start(
     """
     if sys.platform != "win32":
         raise FirstRunError("LOCAL_WINDOWS_GAME_HOST_REQUIRED")
+    require_permit(Path(__file__).resolve().parents[1])
     before = _checked_process_inventory(process_reader())
     if len(before) > 1:
         return {
@@ -150,6 +152,7 @@ def auto_start(
     # Recheck after path selection: a concurrently started game wins.
     if _checked_process_inventory(process_reader()):
         raise FirstRunError("SIMS_STARTED_DURING_PREFLIGHT_NO_DUPLICATE_LAUNCH")
+    require_permit(Path(__file__).resolve().parents[1])
     dispatched = launcher(target, user_clicked_launch=True)
     if dispatched.get("state") != "GAME_LAUNCH_DISPATCHED_NOT_LIVE_MODE":
         raise FirstRunError("GAME_DISPATCH_RESULT_UNTRUSTWORTHY")
@@ -157,37 +160,29 @@ def auto_start(
     try:
         after = _checked_process_inventory(process_reader())
         observation_state = "PROCESS_NAME_SNAPSHOT_OBSERVED"
-    except FirstRunError as exc:
-        # Game dispatch already happened: never retry it because observation
-        # failed. Withhold the PID and preserve the unknown-outcome boundary.
-        # Oversized inventories are treated as spawn storms when the reader
-        # already saw too many Sims images during the same dispatch window.
-        after = {}
-        observation_state = "PROCESS_INVENTORY_UNAVAILABLE_AFTER_DISPATCH"
-        if str(exc) in {
-            "PROCESS_INVENTORY_UNAVAILABLE_OR_TOO_LARGE",
-            "GAME_PROCESS_IDENTITY_UNAVAILABLE",
-        }:
-            return {
-                "state": "BLOCKED_GAME_SPAWN_STORM",
-                "reason": "POST_DISPATCH_PROCESS_INVENTORY_UNBOUNDED",
-                "game_executable": str(target),
-                "dispatch_process_id": dispatched.get("process_id"),
-                "observed_game_process_id": None,
-                "observed_process_count": None,
-                "process_observation_state": observation_state,
-                "menu_state": "NOT_OBSERVED",
-                "automatic_input": False,
-                "save_selection": "PLAYER_ONLY_NO_AUTOMATIC_RESUME",
-                "next_step": (
-                    "Stop the runaway Sims process tree on the host, restore a "
-                    "single stable TS4 process, then rerun Play. Do not adopt "
-                    "an ambiguous multi-process session."
-                ),
-                "proof_ceiling": "PROCESS_DISPATCH_ONLY_SPAWN_STORM_NOT_ADOPTED",
-            }
+    except FirstRunError:
+        # A game launch has already been dispatched. Any post-dispatch
+        # inventory failure is unknown outcome, never an adoptable session or
+        # a permit for another attempt. Do not mislabel sensor failure as a
+        # verified spawn storm; they share the persistent stop requirement.
+        request_stop(Path(__file__).resolve().parents[1], "PROCESS_INVENTORY_UNTRUSTWORTHY")
+        return {
+            "state": "BLOCKED_POST_DISPATCH_INVENTORY_UNTRUSTWORTHY",
+            "reason": "POST_DISPATCH_PROCESS_IDENTITY_UNVERIFIED",
+            "game_executable": str(target),
+            "dispatch_process_id": dispatched.get("process_id"),
+            "observed_game_process_id": None,
+            "observed_process_count": None,
+            "process_observation_state": "PROCESS_INVENTORY_UNAVAILABLE_AFTER_DISPATCH",
+            "menu_state": "NOT_OBSERVED",
+            "automatic_input": False,
+            "save_selection": "PLAYER_ONLY_NO_AUTOMATIC_RESUME",
+            "next_step": "Keep automation stopped; inspect the host without another launch.",
+            "proof_ceiling": "GAME_DISPATCH_ONLY_PROCESS_INVENTORY_UNTRUSTWORTHY",
+        }
     observed = sorted(after)
     if len(observed) > MAX_ADOPTABLE_SIMS_PROCESSES:
+        request_stop(Path(__file__).resolve().parents[1], "SPAWN_STORM")
         return {
             "state": "BLOCKED_GAME_SPAWN_STORM",
             "reason": "POST_DISPATCH_SIMS_PROCESS_COUNT_EXCEEDED",
@@ -206,6 +201,21 @@ def auto_start(
                 "an ambiguous multi-process session."
             ),
             "proof_ceiling": "PROCESS_DISPATCH_ONLY_SPAWN_STORM_NOT_ADOPTED",
+        }
+    if len(observed) > 1:
+        # Even 2-3 Sims executable identities after one dispatch cannot be
+        # adopted as a single safe game. The >3 case above is a stronger
+        # positively observed storm signal; this smaller case is ambiguity.
+        request_stop(Path(__file__).resolve().parents[1], "AUTOMATION_FAILURE")
+        return {
+            "state": "BLOCKED_MULTIPLE_GAME_PROCESSES_AFTER_DISPATCH",
+            "reason": "AMBIGUOUS_SIMS_PROCESS_IDENTITIES",
+            "observed_process_count": len(observed),
+            "observed_process_ids": observed,
+            "observed_game_process_id": None,
+            "automatic_input": False,
+            "save_selection": "PLAYER_ONLY_NO_AUTOMATIC_RESUME",
+            "proof_ceiling": "MULTIPLE_GAME_PROCESSES_NOT_ADOPTED",
         }
     return {
         "state": "GAME_LAUNCH_DISPATCHED_SAVE_HANDOFF",
@@ -257,7 +267,9 @@ def read_game_processes(runner: Callable[..., object] = subprocess.run) -> tuple
         if len(result.stdout) > 32_768:
             raise ValueError("oversized output")
         rows = json.loads(result.stdout)
-        if not isinstance(rows, list) or len(rows) > 32:
+        # Spawn storms can exceed dozens of images; keep a hard upper bound
+        # large enough to observe them without treating the storm as sensor failure.
+        if not isinstance(rows, list) or len(rows) > 4096:
             raise ValueError("invalid rows")
         observations = []
         for row in rows:

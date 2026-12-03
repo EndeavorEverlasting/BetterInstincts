@@ -33,6 +33,24 @@ class ProductionHourCertificationTests(unittest.TestCase):
             "PRODUCTION most-recently-played save; Save As NEW then shutdown. "
             "No newest-to-oldest fallthrough.\n", encoding="utf-8")
 
+    def test_runtime_proof_scope_is_capability_specific_not_linux_veto(self):
+        contract = json.loads((
+            Path(__file__).resolve().parents[1]
+            / "contracts/production-certification-lifecycle.v1.json"
+        ).read_text(encoding="utf-8"))
+        runtime = contract["runtime_evidence"]
+        self.assertFalse(runtime["linux_prerequisite_for_windows_game_proof"])
+        self.assertEqual(
+            runtime["windows_host_game_test"],
+            "REQUIRED_FOR_WINDOWS_GAME_LAUNCH_EFFECT_CLAIM",
+        )
+        self.assertIn("ONE_BOUNDED_NATIVE_START", runtime["live_cert_dispatch"])
+        self.assertIn("NOT_ALL_OPERATING_SYSTEMS", runtime["portability_principle"])
+        self.assertEqual(
+            contract["merge_eligibility"]["host_proof"],
+            "FRESH_SAME_REVISION_EFFECT_AND_CONTROL",
+        )
+
     def test_process_snapshot_and_production_objective_without_side_effects(self):
         process = GameProcess(6124, "638987600000000000",
                               "c:\\sims\\game\\bin\\ts4_x64.exe")
@@ -115,34 +133,92 @@ class ProductionHourCertificationTests(unittest.TestCase):
             with self.assertRaisesRegex(hour.HandoffError, "AMBIGUOUS_SIMS_PROCESSES"):
                 hour._prepare_game_outside_agent_job(self.root)
 
-    def test_prepare_uses_native_start_and_detects_spawn_storm(self):
+    def test_transient_single_game_process_latches_instead_of_adopting(self):
+        first = GameProcess(321, "638987600000000000",
+                            "c:\\sims\\game\\bin\\ts4_x64.exe")
+        second = GameProcess(322, "638987600000000001",
+                             "c:\\sims\\game\\bin\\ts4_x64.exe")
+        with (
+            patch.object(hour, "read_game_processes",
+                         side_effect=[(first,), (second,)]),
+            patch.object(hour.time, "sleep") as wait,
+            patch.object(hour.subprocess, "run") as launcher,
+        ):
+            with self.assertRaisesRegex(hour.HandoffError, "UNSTABLE_STOP_LATCHED"):
+                hour._prepare_game_outside_agent_job(self.root)
+        wait.assert_called_once()
+        launcher.assert_not_called()
+        from scripts.activity_control import status
+        self.assertEqual(status(self.root)["reason"], "SPAWN_STORM")
+
+    def test_clean_windows_production_launch_once_and_observe_stability(self):
         process = GameProcess(321, "638987600000000000",
                               "c:\\sims\\game\\bin\\ts4_x64.exe")
-        storm = json.dumps({
-            "status": "blocked",
-            "game": {"state": "BLOCKED_GAME_SPAWN_STORM"},
-        })
-
-        def fake_run(command, **kwargs):
-            self.assertIn("--native-start", command)
-            self.assertIn("--profile-launch", command)
-            return subprocess.CompletedProcess(command, 2, stdout=storm, stderr="")
-
         with (
-            patch.object(hour, "read_game_processes", side_effect=[(), ]),
-            patch.object(hour.subprocess, "run", side_effect=fake_run),
-        ):
-            with self.assertRaisesRegex(hour.HandoffError, "GAME_SPAWN_STORM_AFTER_DISPATCH"):
-                hour._prepare_game_outside_agent_job(self.root)
-
-        with (
-            patch.object(hour, "read_game_processes", side_effect=[(), (process,)]),
+            patch.object(hour, "read_game_processes",
+                         side_effect=[(), (process,), (process,), (process,)]),
+            patch.object(hour.time, "sleep") as sleeper,
             patch.object(hour.subprocess, "run",
                          return_value=subprocess.CompletedProcess(
-                             ["play"], 0, stdout='{"status":"ok"}', stderr="")),
+                             ["play"], 0, stdout='{"status":"ok"}', stderr="")) as launch,
         ):
-            identity = hour._prepare_game_outside_agent_job(self.root)
-        self.assertEqual(identity["pid"], 321)
+            result = hour._prepare_game_outside_agent_job(self.root)
+        self.assertEqual(result["pid"], 321)
+        launch.assert_called_once()
+        args = launch.call_args.args[0]
+        self.assertIn("--native-start", args)
+        self.assertIn("--profile-launch", args)
+        self.assertEqual(sleeper.call_count, 2)
+
+    def test_clean_prelaunch_failure_does_not_poison_subsequent_host_attempt(self):
+        # No Sims was spawned. A missing/invalid executable or setup defect
+        # is not evidence of a process storm.
+        with (
+            patch.object(hour, "read_game_processes", return_value=()),
+            patch.object(hour.time, "sleep") as wait,
+            patch.object(hour.subprocess, "run",
+                         return_value=subprocess.CompletedProcess(
+                             ["play"], 2, stdout='{"status":"blocked"}', stderr="")) as launch,
+        ):
+            with self.assertRaisesRegex(hour.HandoffError, "NO_RUNNING_GAME"):
+                hour._prepare_game_outside_agent_job(self.root)
+        launch.assert_called_once()
+        wait.assert_called_once()
+        from scripts.activity_control import status
+        self.assertEqual(status(self.root)["state"], "RUN_PERMITTED")
+
+    def test_launch_error_latches_stop_with_no_blind_retry(self):
+        with (
+            patch.object(hour, "read_game_processes", return_value=()),
+            patch.object(hour.subprocess, "run",
+                         side_effect=subprocess.TimeoutExpired(["play"], 180)) as launch,
+        ):
+            with self.assertRaisesRegex(hour.HandoffError, "STOP_LATCHED"):
+                hour._prepare_game_outside_agent_job(self.root)
+            with self.assertRaisesRegex(ValueError, "AUTOMATION_STOP_LATCH_ACTIVE"):
+                hour._prepare_game_outside_agent_job(self.root)
+        launch.assert_called_once()
+
+    def test_live_host_inventory_failure_after_dispatch_latches_stop(self):
+        with (
+            patch.object(hour, "read_game_processes",
+                         side_effect=[(), FirstRunError("TASKLIST_UNAVAILABLE")]),
+            patch.object(hour.subprocess, "run",
+                         return_value=subprocess.CompletedProcess(
+                             ["play"], 0, stdout='{"status":"ok"}', stderr="")) as launch,
+        ):
+            with self.assertRaisesRegex(hour.HandoffError, "STOP_LATCHED"):
+                hour._prepare_game_outside_agent_job(self.root)
+        launch.assert_called_once()
+
+    def test_ambiguous_existing_sims_latches_stop_no_agent(self):
+        process = GameProcess(321, "638987600000000000",
+                              "c:\\sims\\game\\bin\\ts4_x64.exe")
+        with patch.object(hour, "read_game_processes", return_value=(process, process)):
+            with self.assertRaisesRegex(hour.HandoffError, "STOP_LATCHED"):
+                hour._prepare_game_outside_agent_job(self.root)
+        from scripts.activity_control import status
+        self.assertEqual(status(self.root)["reason"], "SPAWN_STORM")
 
     def test_game_exit_without_independent_new_save_does_not_pass(self):
         with (

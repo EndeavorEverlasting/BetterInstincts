@@ -210,3 +210,54 @@ reuse invalidates pending menu input even when the slot or household is the
 same. Keep prior reviewed mechanic evidence and observe the current game's
 scene and save again. Runtime ownership and receipt fields live in
 [launch-journey.v1.json](../contracts/launch-journey.v1.json).
+
+## 2026-12-03 — automation stop and game-process independence
+
+STOP_REQUEST is an operator or storm-originated intention, not game process exit.
+AUTOMATION_QUIESCED requires acknowledgment from every active cooperating
+agent/runner/bridge; LAUNCH_BLOCKED is only admission proof. MOD_QUIESCED
+requires actual exact-build native mod readback, not host Python policy.
+GAME_PROCESS_EXIT_OBSERVED requires OS process-absence readback with process
+identity. OPERATOR_MANUAL_TERMINATION is separate firsthand intervention,
+never auto-attributed to an agent or native graceful shutdown. This distinction
+is enforced incrementally by scripts/activity_control.py and
+contracts/production-certification-lifecycle.v1.json, while uncoupled
+native mod adapter and external harness stop coverage remain OPEN.
+
+## 2026-12-03 — capability-scoped runtime qualification (operator correction)
+
+HOST_COMPATIBILITY is a property of the *feature and its execution adapter*,
+not a referendum across every operating system. SOURCE_TESTED on any compatible
+environment can qualify portable policy code, but cannot prove a native Windows
+process launcher, Windows Job, or real Sims gameplay. A Windows-game-host
+candidate is eligible for exact-build Windows native/live certification, even
+when no Linux machine has Sims installed. Linux is independently relevant only
+to code that actually implements/supports Linux behavior.
+
+A source-only PR must not be promoted as HOST_VERIFIED merely because CI ran on
+Ubuntu. Conversely, a missing inapplicable OS test must not block a host that
+can run the feature. Runtime acceptance uses changed-behavior ownership,
+claimed supported environments, exact tested revision, before/after host effect,
+protected control and independent readback. If an effect is unproven, retain the
+accurate feature/branch evidence status rather than forbid testing itself.
+Machine owner: contracts/production-certification-lifecycle.v1.json
+runtime_evidence and merge_eligibility. P94 protects this distinction.
+
+## 2026-12-03 — P94 standing authorization versus host observation
+
+Existing `CONTROL_PERMIT` and `PROOF_RECEIPT` concepts distinguish
+**STANDING_OPERATOR_DELEGATION** from **HOST_REARM_OBSERVED**.
+`--operator-confirmed` is the reviewed authorization token for the
+delegated rearm operation, not a request for a new interactive person.
+No extra TTY/typed phrase or PR submission UI is required.
+
+`REARM_ELIGIBLE` still needs two matching fresh Windows 0/1 game
+inventories. `AUTOMATION_STOP_REQUESTED`, `AUTOMATION_QUIESCED`,
+`MOD_QUIESCED`, `GAME_PROCESS_EXIT_OBSERVED` and
+`OPERATOR_MANUAL_TERMINATION` remain distinct. A successful reset
+only demonstrates release of the cooperating automation latch.
+`PR_READY` is a provider-owned state transition, not a human consent gate
+or a merge/gameplay proof. Machine owners remain
+`contracts/production-certification-lifecycle.v1.json` and
+`contracts/operator-desktop-boundary.v1.json`; this interpretation adds
+no desktop effect authority.
