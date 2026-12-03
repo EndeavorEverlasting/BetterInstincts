@@ -193,7 +193,9 @@ def close_after_verified_save(
                 record = _append_host_event(
                     receipt, record, "GAME_PROCESS_EXIT_OBSERVED", "gone")
                 return {"state": "GAME_PROCESS_EXIT_OBSERVED",
-                        "game_process_exited": True, "control_permit": None}
+                        "game_process_exited": True,
+                        "independent_new_save_proven": True,
+                        "control_permit": None}
             exact_process(record, running)
         return {"state": "EXIT_PENDING_GAME_PROMPT_OR_NATIVE_HANDLER",
                 "game_process_exited": False, "control_permit": None}
