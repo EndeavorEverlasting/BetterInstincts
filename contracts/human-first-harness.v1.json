@@ -176,6 +176,17 @@
       "marker": "admitted_screen_lease"
     },
     {
+      "path": "scripts/production_graceful_exit.py",
+      "classification": "SCREEN_EFFECT",
+      "status": "ADOPTED_GATED",
+      "marker": "def close_after_verified_save(",
+      "admission_calls": [
+        "exclusive_screen_owner",
+        "assess_effect"
+      ],
+      "note": "Save-as-distinct + <5-second fresh in-game MAIN_MENU catalog + exact PID/creation ticks; two player-idle probes and single WM_CLOSE; source gates only, installed Windows effect unverified"
+    },
+    {
       "path": "scripts/school_attend_click.py",
       "classification": "SCREEN_EFFECT",
       "status": "UNADOPTED_LEGACY_NO_LIVE_AUTHORITY",
