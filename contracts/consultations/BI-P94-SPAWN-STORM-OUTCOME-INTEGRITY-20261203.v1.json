@@ -1,0 +1,69 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-P94-SPAWN-STORM-OUTCOME-INTEGRITY-20261203",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "parent_objective": "Keep the December 3 Sims spawn storm contained without false quiescence or hung tree kill fallback; protect STOPPED until independently verified host recovery and root-cause investigation.",
+  "proposed_capability": "Remove all /T tree-kill fallback in quiesce; report post-kill inventory loss as UNVERIFIED rather than zero; make emergency Stop CMD propagate quiesce failures; ensure stop CLI refuses untrustworthy markers and write collision-resistant receipts. Add offline regressions, preserve host latch and isolate native certification.",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "GAME_PROCESS_INSTANCE",
+    "CONTROL_PERMIT",
+    "OBSERVATION",
+    "PROOF_RECEIPT"
+  ],
+  "relevant_canonical_owners": [
+    "scripts/storm_quiesce.py",
+    "scripts/activity_control.py",
+    "scripts/smart_start.py",
+    "Stop-BetterInstincts-Automation.cmd",
+    "docs/incidents/BI-PRODUCTION-SPAWN-STORM-20261203.md"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "player_save_control_impact": "Only already-authorized SPAWN_STORM quiesce can request known Sims PID termination; no non-Sims PID, tree /T, game/save/OS mutation in ordinary STOP, no rearm and no game launch.",
+  "expected_outcome": "No /T fallback; any failed final inventory is visibly unverified, never counted as zero; duplicate rapid quiesces retain separate receipts; CMD cannot report success after quiesce failure; invalid stop markers fail closed.",
+  "negative_tests": [
+    "Timeout of taskkill /PID /F never invokes /T",
+    "Final inventory raises after attempted kills: after_count null and state STORM_QUIESCE_INVENTORY_UNVERIFIED; CLI exit failure",
+    "Normal OPERATOR_REQUEST latch never permits quiesce",
+    "Same-second receipts do not collide",
+    "Invalid marker does not yield successful activity_control stop exit",
+    "No game/save effects in ordinary emergency stop and no automatic rearm"
+  ],
+  "rollback_path": "Revert only source and tests from this follow-on PR; keep #342 merged baseline and actual host STOPPED latch unchanged; reapply independent proven safety fixes if one implementation fails.",
+  "unresolved_unknowns": [
+    "Windows native/EA mod quiescence ACK missing",
+    "Root cause for TS4_x64_fpb recursion and winmm.dll ProductName unknown",
+    "Actual host after-tip repair and Save As/graceful exit not observed by GitHub connector"
+  ],
+  "files_expected": [
+    "scripts/storm_quiesce.py",
+    "scripts/activity_control.py",
+    "tests/test_storm_quiesce.py",
+    "tests/test_activity_control.py",
+    "Stop-BetterInstincts-Automation.cmd",
+    "docs/incidents/BI-PRODUCTION-SPAWN-STORM-20261203.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-004",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-007",
+    "BI-ONT-008",
+    "BI-ONT-009",
+    "BI-ONT-010",
+    "BI-ONT-011",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-014",
+    "BI-ONT-015",
+    "BI-ONT-016",
+    "BI-ONT-017",
+    "BI-ONT-018"
+  ],
+  "evidence_ceiling": "REPOSITORY_TESTED_ONLY_HOST_RUNTIME_UNVERIFIED"
+}
