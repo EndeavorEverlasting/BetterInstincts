@@ -28,7 +28,8 @@
     "docs/LIVE_CERT.md",
     "contracts/human-first-harness.v1.json",
     "betterinstincts/control_handoff.py",
-    "betterinstincts/effect_authority.py"
+    "betterinstincts/effect_authority.py",
+    "scripts/startup_handoff.py"
   ],
   "invariants_checked": [
     "BI-ONT-001",
@@ -56,7 +57,8 @@
     "Print-handoff and receipt-assessment modes cause no game or agent effects",
     "Native host functioning code may auto-merge only when exact-head source tests/review and mainline rules also pass",
     "New WM_CLOSE caller must be registered in the canonical human-first effect inventory and require actual double idle/admission and exclusive screen ownership",
-    "A Windows .cmd wrapper cannot outlive its protected agent job on timeout; the job must not terminate any Sims game process and process-tree supervision must be proven independently before advertising a hard cap"
+    "A Windows .cmd wrapper cannot outlive its protected agent job on timeout; the job must not terminate any Sims game process and process-tree supervision must be proven independently before advertising a hard cap",
+    "The separate native save inventory producer must use the existing pinned exact-build StartupBridge; it may only write a private current-run bounded catalog under the canonical production hour receipts, with no game save files read or mutated"
   ],
   "rollback_path": "Revert the new production task launcher, time-budget/supervision, lifecycle evidence and graceful exit adapter only, restoring previous default Play and developer certification without touching original Sims saves or unrelated PRs.",
   "unresolved_unknowns": [
@@ -77,7 +79,9 @@
     "tests/test_production_graceful_exit.py",
     "contracts/human-first-harness.v1.json",
     "scripts/windows_agent_job.py",
-    "tests/test_windows_agent_job.py"
+    "tests/test_windows_agent_job.py",
+    "scripts/production_native_catalog.py",
+    "tests/test_production_native_catalog.py"
   ],
   "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE"
 }
