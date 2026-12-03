@@ -267,7 +267,9 @@ def read_game_processes(runner: Callable[..., object] = subprocess.run) -> tuple
         if len(result.stdout) > 32_768:
             raise ValueError("oversized output")
         rows = json.loads(result.stdout)
-        if not isinstance(rows, list) or len(rows) > 32:
+        # Spawn storms can exceed dozens of images; keep a hard upper bound
+        # large enough to observe them without treating the storm as sensor failure.
+        if not isinstance(rows, list) or len(rows) > 4096:
             raise ValueError("invalid rows")
         observations = []
         for row in rows:
