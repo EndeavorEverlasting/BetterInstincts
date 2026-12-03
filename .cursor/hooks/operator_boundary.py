@@ -94,12 +94,49 @@ def _feature_branch() -> bool:
             and bool(re.fullmatch(r"[A-Za-z0-9._/-]+", name)))
 
 
+def _git_query(*args: str) -> tuple[int, str]:
+    """Read-only bounded Git probe; failure never grants a branch transition."""
+    import subprocess
+    try:
+        result = subprocess.run(
+            ["git", *args], cwd=ROOT, capture_output=True, text=True,
+            timeout=3, check=False,
+        )
+        return result.returncode, result.stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return 1, ""
+
+
+def _reviewed_switch(branch: str) -> bool:
+    """Permit only fetched origin feature branches from a clean tracked checkout.
+
+    Git still refuses to overwrite conflicting untracked files. The project
+    guard never stashes, resets, force-checks-out, or silently changes main.
+    """
+    if not re.fullmatch(r"(?:feat|fix|chore|test|sprint)/[A-Za-z0-9][A-Za-z0-9._/-]{0,140}", branch):
+        return False
+    if ".." in branch or "//" in branch or branch.endswith(("/", ".lock")):
+        return False
+    if any(part.startswith(".") or part.endswith(".") for part in branch.split("/")):
+        return False
+    code, changes = _git_query("status", "--porcelain", "--untracked-files=no")
+    if code != 0 or changes.strip():
+        return False
+    code, _ = _git_query("show-ref", "--verify", "--quiet", "refs/remotes/origin/" + branch)
+    return code == 0
+
+
 def _branch_git(command: str) -> dict[str, str] | None:
     # Git mutations are allowed on branches only. Remote merge eligibility
     # still requires same-revision host evidence and actual provider rules.
     if command.lower() in ("git fetch origin", "git fetch --prune origin",
                            "git pull --ff-only origin main"):
         return _decision(True, "REVIEWED_GIT_SYNC")
+    switch = re.fullmatch(r"git\s+switch\s+((?:feat|fix|chore|test|sprint)/[A-Za-z0-9._/-]+)", command, re.I)
+    if switch:
+        permitted = _reviewed_switch(switch.group(1))
+        return _decision(permitted, "REVIEWED_CLEAN_REMOTE_BRANCH_SWITCH" if permitted
+                         else "BRANCH_SWITCH_REQUIRES_CLEAN_FETCHED_ORIGIN")
     if not _feature_branch():
         return None
     if re.fullmatch(r"git\s+add\s+--\s+[\w./-]+(?:\s+[\w./-]+)*", command, re.I):
