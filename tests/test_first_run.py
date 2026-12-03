@@ -30,6 +30,31 @@ class FirstRunTests(unittest.TestCase):
         self.assertEqual(found, [expected.resolve()])
         self.assertEqual(protected.read_bytes(), b"protected")
 
+    def test_startup_profile_exe_is_discovered_without_program_files_hit(self):
+        local = self.root / "LocalAppData"
+        custom = self.root / "Games/The Sims 4/Game/Bin/TS4_x64.exe"
+        custom.parent.mkdir(parents=True)
+        custom.write_bytes(b"fixture")
+        profile = local / "BetterInstincts" / "startup-profile.v1.json"
+        profile.parent.mkdir(parents=True)
+        profile.write_text(
+            '{"schema":"betterinstincts.startup-profile/v1",'
+            '"game_executable":"' + str(custom).replace("\\", "\\\\") + '"}',
+            encoding="utf-8",
+        )
+        found = first.discover_game_installs({
+            "ProgramFiles": str(self.root / "MissingPF"),
+            "LOCALAPPDATA": str(local),
+        })
+        self.assertEqual(found, [custom.resolve()])
+        bogus = local / "BetterInstincts" / "startup-profile.v1.json"
+        bogus.write_text('{"schema":"betterinstincts.startup-profile/v1","game_executable":"C:\\\\Windows\\\\notepad.exe"}',
+                         encoding="utf-8")
+        self.assertEqual(first.discover_game_installs({
+            "ProgramFiles": str(self.root / "MissingPF"),
+            "LOCALAPPDATA": str(local),
+        }), [])
+
     def test_steam_secondary_library_parsed_without_recursive_drive_scan(self):
         steam = self.pf / "Steam/steamapps/libraryfolders.vdf"
         steam.parent.mkdir(parents=True)
