@@ -140,10 +140,10 @@ def dispatch(root: Path = ROOT) -> int:
     root = evidence_checkout(root)
     _ensure_production_profile()
     executable = installed_codex(root)
-    _prepare_game_outside_agent_job(root)
     run_id = uuid4().hex
     receipt_path = root / RECEIPT_DIR / (run_id + ".json")
     with checkout_dispatch(root):
+        _prepare_game_outside_agent_job(root)
         timed_out = False
         supervised = False
         try:
