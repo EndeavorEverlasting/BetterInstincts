@@ -1,0 +1,172 @@
+"""P94 rapid detection and response tests; no Sims or Windows effects execute."""
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+from betterinstincts.first_run import FirstRunError
+from scripts import activity_control
+from scripts import storm_watchdog as watch
+
+
+def processes(count, start=100):
+    return {pid: "TS4_x64_fpb.exe" for pid in range(start, start + count)}
+
+
+class StormWatchdogTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        system = patch.object(watch.sys, "platform", "win32")
+        system.start()
+        self.addCleanup(system.stop)
+
+    def test_clean_and_single_game_never_trigger_stop(self):
+        reader = Mock(side_effect=[{}, {}, processes(1), processes(1), {}])
+        cleaner = Mock()
+        guard = watch.StormWatchdog(self.root, inventory=reader, quiesce=cleaner)
+        guard.arm()
+        self.assertTrue(guard.auto_quiesce)
+        for _ in range(4):
+            guard.sample_once()
+        self.assertEqual(activity_control.status(self.root)["state"], "RUN_PERMITTED")
+        self.assertFalse(guard.quiesce_attempted)
+        cleaner.assert_not_called()
+        self.assertEqual(guard.events, [])
+
+    def test_2_3_4_4_detect_stop_and_automatic_owned_cleanup_once(self):
+        reader = Mock(side_effect=[
+            {}, processes(2), processes(3), processes(4), processes(4), processes(100)
+        ])
+        cleaner = Mock(return_value={
+            "state": "STORM_PROCESSES_QUIESCED", "after_count": 0
+        })
+        guard = watch.StormWatchdog(self.root, inventory=reader, quiesce=cleaner)
+        guard.arm()
+        self.assertEqual(guard.sample_once(), "WATCHDOG_SUSPECT_STOPPED")
+        self.assertEqual(activity_control.status(self.root)["reason"], "SPAWN_STORM")
+        cleaner.assert_not_called()
+        guard.sample_once()
+        cleaner.assert_not_called()
+        self.assertEqual(guard.sample_once(), "WATCHDOG_STORM_QUIESCED")
+        self.assertEqual(guard.sample_once(), "WATCHDOG_STORM_QUIESCED")
+        cleaner.assert_called_once_with(self.root, execute=True)
+        self.assertTrue(guard.terminal)
+        self.assertEqual(activity_control.status(self.root)["reason"], "SPAWN_STORM")
+        self.assertTrue(list((self.root / watch.RECEIPT_DIR).glob("watch-*.json")))
+        self.assertTrue(any(e["state"] == "WATCHDOG_SEVERE_CONFIRMED" for e in guard.events))
+
+    def test_33_100_337_all_trigger_once_without_real_kills(self):
+        for count in (33, 100, 337):
+            with self.subTest(count=count):
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    cleaner = Mock(return_value={
+                        "state": "STORM_PROCESSES_QUIESCED", "after_count": 0
+                    })
+                    guard = watch.StormWatchdog(root, inventory=Mock(
+                        side_effect=[{}, processes(count), processes(count)]
+                    ), quiesce=cleaner)
+                    guard.arm()
+                    self.assertEqual(guard.sample_once(), "WATCHDOG_STORM_QUIESCED")
+                    cleaner.assert_called_once_with(root, execute=True)
+                    self.assertEqual(activity_control.status(root)["reason"], "SPAWN_STORM")
+
+    def test_preexisting_game_stop_but_do_not_kill_player_session(self):
+        reader = Mock(side_effect=[processes(1), processes(4), processes(4)])
+        cleaner = Mock()
+        guard = watch.StormWatchdog(self.root, inventory=reader, quiesce=cleaner)
+        guard.arm()
+        self.assertFalse(guard.auto_quiesce)
+        self.assertEqual(guard.sample_once(), "WATCHDOG_EXISTING_GAME_PROTECTED_NO_AUTO_KILL")
+        cleaner.assert_not_called()
+        self.assertEqual(activity_control.status(self.root)["reason"], "SPAWN_STORM")
+
+    def test_initial_multiple_games_refuse_before_dispatch(self):
+        guard = watch.StormWatchdog(self.root, inventory=lambda: processes(3))
+        with self.assertRaisesRegex(watch.StormWatchdogError, "PREEXISTING_MULTIPLE"):
+            guard.arm()
+        self.assertEqual(activity_control.status(self.root)["reason"], "SPAWN_STORM")
+
+    def test_4_then_2_is_not_confirmation_for_auto_cleanup(self):
+        reader = Mock(side_effect=[{}, processes(4), processes(2)])
+        cleaner = Mock()
+        guard = watch.StormWatchdog(self.root, inventory=reader, quiesce=cleaner)
+        guard.arm()
+        self.assertEqual(guard.sample_once(), "WATCHDOG_SEVERE_NOT_CONFIRMED_STOPPED")
+        cleaner.assert_not_called()
+        self.assertEqual(activity_control.status(self.root)["reason"], "SPAWN_STORM")
+
+    def test_initial_or_runtime_sensor_failure_stops_without_kill(self):
+        cleaner = Mock()
+        failed = watch.StormWatchdog(self.root, inventory=Mock(
+            side_effect=FirstRunError("TASKLIST_TIMEOUT")
+        ), quiesce=cleaner)
+        with self.assertRaisesRegex(watch.StormWatchdogError, "INITIAL_INVENTORY"):
+            failed.arm()
+        self.assertEqual(
+            activity_control.status(self.root)["reason"], "PROCESS_INVENTORY_UNTRUSTWORTHY"
+        )
+        cleaner.assert_not_called()
+        with tempfile.TemporaryDirectory() as other:
+            root = Path(other)
+            guard = watch.StormWatchdog(root, inventory=Mock(
+                side_effect=[{}, FirstRunError("TASKLIST_TIMEOUT")]
+            ), quiesce=cleaner)
+            guard.arm()
+            self.assertEqual(guard.sample_once(), "WATCHDOG_INVENTORY_UNTRUSTWORTHY_STOPPED")
+            self.assertEqual(activity_control.status(root)["reason"], "PROCESS_INVENTORY_UNTRUSTWORTHY")
+        cleaner.assert_not_called()
+
+    def test_existing_operator_stop_never_rewritten_as_storm(self):
+        guard = watch.StormWatchdog(self.root, inventory=Mock(
+            side_effect=[{}, processes(337), processes(337)]
+        ), quiesce=Mock())
+        guard.arm()
+        activity_control.request_stop(self.root, "OPERATOR_REQUEST")
+        self.assertEqual(guard.sample_once(), "WATCHDOG_EXTERNAL_STOP")
+        self.assertEqual(activity_control.status(self.root)["reason"], "OPERATOR_REQUEST")
+        self.assertFalse(guard.quiesce_attempted)
+
+    def test_pid_churn_single_process_fails_closed(self):
+        guard = watch.StormWatchdog(self.root, inventory=Mock(
+            side_effect=[{}, processes(1, 100), processes(1, 101)]
+        ), quiesce=Mock())
+        guard.arm()
+        guard.sample_once()
+        self.assertEqual(guard.sample_once(), "WATCHDOG_GAME_PID_CHANGED_STOPPED")
+        self.assertEqual(activity_control.status(self.root)["reason"], "SPAWN_STORM")
+
+    def test_quiesce_exception_is_one_shot_and_not_false_green(self):
+        cleaner = Mock(side_effect=RuntimeError("quiesce failed"))
+        guard = watch.StormWatchdog(self.root, inventory=Mock(
+            side_effect=[{}, processes(4), processes(4)]
+        ), quiesce=cleaner)
+        guard.arm()
+        self.assertEqual(guard.sample_once(), "WATCHDOG_STORM_QUIESCE_UNVERIFIED")
+        self.assertEqual(guard.sample_once(), "WATCHDOG_STORM_QUIESCE_UNVERIFIED")
+        cleaner.assert_called_once()
+        self.assertEqual(activity_control.status(self.root)["reason"], "SPAWN_STORM")
+
+    def test_fast_tasklist_has_two_second_probe_ceiling(self):
+        simulated = SimpleNamespace(stdout='"TS4_x64.exe","113","Console","1","5 K"\n')
+        with patch.object(watch.sys, "platform", "win32"), patch.object(
+            watch.subprocess, "run", return_value=simulated
+        ) as runner:
+            self.assertEqual(watch.fast_sims_inventory(), {113: "TS4_x64.exe"})
+        self.assertEqual(runner.call_args.kwargs["timeout"], 2.0)
+
+    def test_limits_reject_unbounded_watchdog(self):
+        for seconds in (0, 3601):
+            with self.assertRaisesRegex(watch.StormWatchdogError, "BOUNDS_INVALID"):
+                watch.StormWatchdog(self.root, max_seconds=seconds)
+        for interval in (0.0, 3.0):
+            with self.assertRaisesRegex(watch.StormWatchdogError, "BOUNDS_INVALID"):
+                watch.StormWatchdog(self.root, interval=interval)
+
+
+if __name__ == "__main__":
+    unittest.main()
