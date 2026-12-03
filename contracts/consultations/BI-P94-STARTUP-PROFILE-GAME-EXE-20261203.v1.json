@@ -31,6 +31,7 @@
   ],
   "files_expected": [
     "contracts/consultations/BI-P94-STARTUP-PROFILE-GAME-EXE-20261203.v1.json",
+    "contracts/native-gameplay-decisions/BI-P94-SPAWN-STORM-HOST-CONTROLS-20261203.v1.json",
     "betterinstincts/first_run.py",
     "tests/test_first_run.py"
   ],

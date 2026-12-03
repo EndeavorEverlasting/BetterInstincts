@@ -37,8 +37,11 @@
     "contracts/consultations/BI-P94-SPAWN-STORM-QUIESCE-20261203.v1.json",
     "scripts/storm_quiesce.py",
     "tests/test_storm_quiesce.py",
-    ".cursor/hooks/operator_boundary.py",
-    "docs/incidents/BI-PRODUCTION-SPAWN-STORM-20261203.md"
+    "Stop-BetterInstincts-Automation.cmd",
+    "scripts/smart_start.py",
+    "tests/test_activity_control.py",
+    "docs/incidents/BI-PRODUCTION-SPAWN-STORM-20261203.md",
+    "docs/LEDGER.md"
   ],
   "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
   "invariants_checked": [

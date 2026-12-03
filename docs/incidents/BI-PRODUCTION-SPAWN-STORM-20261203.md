@@ -76,6 +76,9 @@ quiesce via `Stop-BetterInstincts-Automation.cmd` → `scripts.storm_quiesce`
 then observed **337** `ts4_x64.exe` PIDs and terminated them to **0**.
 Durable latch remained `SPAWN_STORM`/`STOPPED`. Receipt:
 `dist/game-host/storm-quiesce/quiesce-1796316035.json`.
+Reaffirmation receipt `quiesce-1796316374.json` reported
+`STORM_ALREADY_ABSENT` with after_count=0 while latch remained
+`SPAWN_STORM`/`STOPPED`.
 
 Deterministic mechanisms retained:
 1. Emergency stop still never kills; SPAWN_STORM quiesce is a separate path.
@@ -86,6 +89,8 @@ Deterministic mechanisms retained:
    keep spawning.
 4. "Already running" EA dialogs are symptoms of multi-instance storm, not
    proof of a healthy single session.
+5. Ontology consultation must land in a parent commit before any behavior
+   mutation; same-commit consultation+code fails CI chronology.
 
 This incident note does not authorize game process effects outside an active
 `SPAWN_STORM` latch and reviewed quiesce entrypoint.
