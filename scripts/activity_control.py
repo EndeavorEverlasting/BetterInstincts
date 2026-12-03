@@ -32,6 +32,8 @@ def status(root: Path) -> dict:
         return {"state": "STOPPED", "reason": "ENVIRONMENT_STOP"}
     target = marker_path(root)
     try:
+        if target.parent.is_symlink():
+            return {"state": "STOPPED", "reason": "STOP_DIRECTORY_UNTRUSTWORTHY"}
         if target.is_symlink():
             return {"state": "STOPPED", "reason": "STOP_MARKER_SYMLINK"}
         if not target.exists():
@@ -75,10 +77,21 @@ def request_stop(root: Path, reason: str = "OPERATOR_REQUEST") -> dict:
     return status(root)
 
 
-def reset_after_review(root: Path, *, operator_confirmed: bool, game_processes_absent: bool) -> dict:
-    """Manual recovery gate; never claims absence based on a caller assertion alone."""
-    if not operator_confirmed or not game_processes_absent:
-        raise ActivityStopped("STOP_RESET_REQUIRES_OPERATOR_AND_HOST_PROOF")
+def reset_after_review(root: Path, *, operator_confirmed: bool, inventory=None) -> dict:
+    """Recovery requires a real current process inventory, not caller-asserted truth."""
+    if not operator_confirmed:
+        raise ActivityStopped("STOP_RESET_REQUIRES_OPERATOR_CONFIRMATION")
+    if inventory is None:
+        if sys.platform != "win32":
+            raise ActivityStopped("STOP_RESET_REQUIRES_WINDOWS_GAME_HOST")
+        from scripts.smart_start import read_game_processes
+        inventory = read_game_processes
+    try:
+        observed = inventory()
+    except (OSError, ValueError) as exc:
+        raise ActivityStopped("STOP_RESET_GAME_INVENTORY_UNAVAILABLE") from exc
+    if observed:
+        raise ActivityStopped("STOP_RESET_REQUIRES_GAME_PROCESS_ABSENCE")
     target = marker_path(root)
     if target.is_symlink() or (target.exists() and not target.is_file()):
         raise ActivityStopped("STOP_MARKER_UNTRUSTWORTHY")
@@ -103,10 +116,14 @@ def main(argv: list[str] | None = None) -> int:
         if sys.platform != "win32" or not args.operator_confirmed:
             print("STOP_RESET_REQUIRES_OPERATOR_AND_WINDOWS_HOST", file=sys.stderr)
             return 2
+        if not sys.stdin.isatty():
+            print("STOP_RESET_REQUIRES_INTERACTIVE_OPERATOR_CONFIRMATION", file=sys.stderr)
+            return 2
+        if input("Type RESET BETTERINSTINCTS to release the stop latch: ").strip() != "RESET BETTERINSTINCTS":
+            print("STOP_RESET_NOT_CONFIRMED", file=sys.stderr)
+            return 2
         try:
-            from scripts.smart_start import read_game_processes
-            empty = not read_game_processes()
-            result = reset_after_review(args.checkout, operator_confirmed=True, game_processes_absent=empty)
+            result = reset_after_review(args.checkout, operator_confirmed=True)
         except (ActivityStopped, OSError, ValueError) as exc:
             print(str(exc), file=sys.stderr)
             return 2
