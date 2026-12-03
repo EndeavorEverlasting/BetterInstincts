@@ -48,9 +48,11 @@ This controls cooperating automation only. It neither shuts down Sims nor
 guarantees an already-loaded, uncoupled EA mod has stopped. Other independent
 harnesses must explicitly honor the stop interface.
 
-No further Sims launch or native certification should be attempted from this
-incident until the stop paths and root cause have been inspected and tested.
-Full gameplay certification remains NOT CERTIFIED.
+The Windows game host remains eligible for a fresh, bounded live certification:
+perform offline fault injection first, launch at most once per invocation,
+observe stable exact process identity, and stop without retry on anomaly.
+Do not require Linux or permanently prohibit Windows host launch. Full
+gameplay certification remains NOT CERTIFIED.
 
 ## Follow-on independently provable gates
 
