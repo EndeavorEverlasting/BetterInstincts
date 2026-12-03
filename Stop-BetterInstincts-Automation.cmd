@@ -26,5 +26,17 @@ echo EMERGENCY_STOP_NOT_PERSISTED 1>&2
 popd
 exit /b 2
 :success
+rem If a SPAWN_STORM latch is already active, close only Sims game images.
+rem Ordinary OPERATOR_REQUEST stops remain non-killing.
+where py.exe >nul 2>nul
+if not errorlevel 1 (
+    py -3 -m scripts.storm_quiesce --execute
+    goto :done
+)
+where python.exe >nul 2>nul
+if not errorlevel 1 (
+    python -m scripts.storm_quiesce --execute
+)
+:done
 popd
 exit /b 0
