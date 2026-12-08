@@ -173,5 +173,30 @@ class HarnessBudgetTests(unittest.TestCase):
         self.assertFalse(self.decide(snapshot())["dispatch_authorized"])
 
 
+    def test_malformed_usage_types_and_shared_pool_conflicts_abstain(self):
+        data = snapshot()
+        data["pools"][0]["unit"] = ["tokens"]
+        self.assertEqual(self.decide(data)["state"], "WAIT_EVIDENCE")
+        data = snapshot()
+        data["candidates"][0]["cost_mode"] = ["FREE"]
+        self.assertEqual(self.decide(data)["state"], "WAIT_EVIDENCE")
+        data = snapshot()
+        data["pools"].append(pool("opencode", "cursor-models", used=13))
+        self.assertEqual(self.decide(data)["reason"], "CONTRADICTORY_SHARED_POOL")
+
+    def test_private_snapshot_symlink_directory_denied(self):
+        with tempfile.TemporaryDirectory() as outside:
+            dist = self.root / "dist"
+            try:
+                dist.symlink_to(outside, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                return
+            p = Path(outside) / "agent-control/snapshot.json"
+            p.parent.mkdir()
+            p.write_text(json.dumps(snapshot()), encoding="utf-8")
+            with self.assertRaisesRegex(budget.QuotaError, "DIRECTORY_UNTRUSTWORTHY"):
+                budget.read_private_snapshot(p, root=self.root)
+
+
 if __name__ == "__main__":
     unittest.main()
