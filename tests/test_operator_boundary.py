@@ -130,7 +130,6 @@ class OperatorBoundaryTests(unittest.TestCase):
             "py -3 -m scripts.activity_control stop",
             "python -m scripts.activity_control stop --reason SPAWN_STORM",
             "python -m scripts.activity_control status",
-            "py -3 -m scripts.activity_control reset --operator-confirmed",
             r"pwsh -NoProfile -NonInteractive -File .\Stop-BetterInstincts-Automation.ps1",
             r"powershell.exe -NoProfile -NonInteractive -File .\Stop-BetterInstincts-Automation.ps1",
         ):
@@ -140,6 +139,8 @@ class OperatorBoundaryTests(unittest.TestCase):
             "python -m scripts.activity_control stop --reason UNKNOWN",
             "python -m scripts.activity_control status --checkout ../../Private",
             "py -3 -m scripts.activity_control reset",
+            "py -3 -m scripts.activity_control reset --operator-confirmed",
+            "cmd /c Start-BetterInstincts-Automation.cmd",
             "py -3 -m scripts.activity_control reset --operator-confirmed --checkout ../outside",
             r"powershell -Command .\Stop-BetterInstincts-Automation.ps1",
             r".\Stop-BetterInstincts-Automation.cmd && taskkill /f /im TS4_x64.exe",
@@ -147,6 +148,41 @@ class OperatorBoundaryTests(unittest.TestCase):
         ):
             with self.subTest(command=command):
                 self.assert_denies({"command": command})
+
+
+    def test_operator_off_is_effective_across_shell_and_tool_calls(self):
+        from scripts import activity_control
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            activity_control.request_stop(root)
+            for command in ("git status --short", "python -m unittest discover -s tests -v",
+                            "python -m scripts.production_hour_certification",
+                            "py -3 -m scripts.activity_control reset --operator-confirmed",
+                            "cmd /c Start-BetterInstincts-Automation.cmd"):
+                result = boundary.evaluate({"command": command}, root=root)
+                self.assertEqual(result["permission"], "deny", command)
+                self.assertIn("AUTOMATION_OFF", result["user_message"])
+            for command in ("python -m scripts.activity_control status",
+                            "py -3 -m scripts.activity_control stop",
+                            r".\\Stop-BetterInstincts-Automation.cmd"):
+                self.assertEqual(boundary.evaluate({"command": command}, root=root)["permission"], "allow")
+            self.assertEqual(boundary.evaluate({
+                "hook_event_name": "preToolUse", "tool_name": "Write",
+                "tool_input": {"file_path": "tests/tmp.py"}}, root=root)["permission"], "deny")
+            self.assertEqual(boundary.evaluate({
+                "hook_event_name": "preToolUse", "tool_name": "Shell",
+                "tool_input": {"command": "python -m scripts.activity_control status"}},
+                root=root)["permission"], "allow")
+            self.assertEqual(activity_control.status(root)["state"], "STOPPED")
+
+    def test_operator_on_is_separate_native_button_not_agent_rearm(self):
+        root = Path(__file__).resolve().parents[1]
+        cmd = (root / "Start-BetterInstincts-Automation.cmd").read_text(encoding="utf-8")
+        self.assertIn("scripts.activity_control reset --operator-confirmed", cmd)
+        self.assertIn("No worker or game has been started", cmd)
+        self.assertNotIn("scripts.play", cmd)
+        self.assertNotIn("production_hour_certification", cmd)
+        self.assert_denies({"command": r".\\Start-BetterInstincts-Automation.cmd"})
 
     def test_reviewed_dispatch_is_not_an_arbitrary_interpreter_escape(self):
         for command in ("python -c print(1)",
@@ -255,9 +291,8 @@ class OperatorBoundaryTests(unittest.TestCase):
         self.assertTrue(merge["pr_ready_not_equal_merged"])
         for owner in ("docs/AGENT_OPERATING_RULES.md", "docs/DOCTRINE.md", "docs/ONTOLOGY.md"):
             self.assertIn("2026-12-03", (root / owner).read_text(encoding="utf-8"))
-        for command in ("py -3 -m scripts.activity_control reset --operator-confirmed",
-                        "python -m scripts.activity_control status"):
-            self.assertEqual(boundary.evaluate({"command": command})["permission"], "allow")
+        self.assertEqual(boundary.evaluate({"command": "python -m scripts.activity_control status"})["permission"], "allow")
+        self.assert_denies({"command": "py -3 -m scripts.activity_control reset --operator-confirmed"})
         self.assert_denies({"command": "python -m scripts.activity_control reset"})
 
 
