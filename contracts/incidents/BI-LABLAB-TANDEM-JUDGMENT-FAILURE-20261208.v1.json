@@ -1,0 +1,70 @@
+{
+  "schema": "betterinstincts.incident-failure-eval/v1",
+  "id": "BI-LABLAB-TANDEM-JUDGMENT-FAILURE-20261208",
+  "at": "2026-12-08T09:12:00-05:00",
+  "severity": "EndeavorEverlasting/BetterInstincts",
+  "severity_objective": "LabLab Live household lifecycle with standing useful work when operator launches Sims",
+  "operator_observation": {
+    "game": "The Sims 4 Live paused",
+    "blocking_modal_title": "BUT WHO AM I?",
+    "active_sim": "Bernice Thermidor",
+    "funds_hud": 2000245,
+    "harness_activity": "NONE_USEFUL",
+    "operator_intent": "Close/update Cursor; stop token waste; test whether automation acts when game is launched"
+  },
+  "failures": [
+    {
+      "id": "FALSE_COMPLETION_WRONG_CEILING",
+      "summary": "Midnight slice completion treated as standing Live autonomy"
+    },
+    {
+      "id": "NO_RELAUNCH_REARM",
+      "summary": "until-midnight monitor exited; no latch on Sims relaunch"
+    },
+    {
+      "id": "JUDGMENT_LEFT_IN_HOT_PATH",
+      "summary": "Choice modal unanswered; agents rediscover instead of catalog route"
+    },
+    {
+      "id": "OBSERVATION_MARKED_AS_PROGRESS",
+      "summary": "Portrait CYCLE_OK without clearing blocking UI"
+    },
+    {
+      "id": "CREATEGOAL_HOST_TOKEN_WASTE",
+      "summary": "Long-running CreateGoal on over-ceiling chat produced heartbeats without Live effect"
+    },
+    {
+      "id": "IDLE_HELPER_WITHOUT_EFFECT",
+      "summary": "household-sims-live-idle-remasure-wait.py running while Live blocked"
+    }
+  ],
+  "processes_stopped": [
+    {
+      "match": "household-sims-live-idle-remasure-wait.py",
+      "pid_observed": 107584
+    }
+  ],
+  "hardening": [
+    "modal_routing_table_fail_closed",
+    "relaunch_latch_sims_live_lablab",
+    "proof_ceiling_slice_vs_standing",
+    "creategoal_never_on_ceiling_host",
+    "one_host_script_over_n_cursor_tasks",
+    "regression_fixtures_blocking_modal"
+  ],
+  "forbidden_in_hot_path": [
+    "Create A Sim",
+    "CAS checkmark",
+    "Resume",
+    "Delete",
+    "purchases",
+    "free_form_teen_aspiration_debate"
+  ],
+  "related": {
+    "merged_strangler_pr": 347,
+    "merged_sha": "a850e85",
+    "prior_slice_eval": "~/.claude-approver/household-conversation-evaluation-20261208-0000.json",
+    "doc": "docs/incidents/BI-LABLAB-TANDEM-JUDGMENT-FAILURE-20261208.md"
+  },
+  "proof_ceiling": "OPERATOR_OBSERVATION_PLUS_PROCESS_STOP_NOT_LIVE_AUTONOMY_CERT"
+}
