@@ -9,6 +9,10 @@ Before edits/samples/experiments, read `docs/ONTOLOGY.md` + owners; commit `cont
 ## Parent objective
 Community-native Sims 4 autonomy: needs, income, careers, personality. Player always first; offline prototypes are not playable mods.
 
+## Shared Strangler discipline (all material workflows)
+
+Use `contracts/strangler-commons.v1.json` and demand-load `docs/STRANGLER_COMMONS.md`. While executing admitted work, capture reusable actions and judgments with the actual owning workflow's private receipts; use `scripts.strangler_commons` to classify opportunities, check capture coverage and compare normal/recovery replay. Reuse current authority and qualified recipes; no redundant approvals or repeated discovery. Preserve ready parent work, legitimate consent, required reports, HOLD, unknown-effect reconciliation, independent review and player/save/OS protections. Graduate through code, tests, shadow parity, applicable native/provider readback and independent cutover admission; no classifier result grants effects or proves completion. Gameplay retains the existing control-discovery owner. #349/#350 own this adoption.
+
 ## Mandatory preflight
 Refresh HEAD/PRs/game; declare host, scope, collisions, tests and proof. Resolve Moonwake P-IDs.
 
