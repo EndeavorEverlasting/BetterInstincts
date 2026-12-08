@@ -164,7 +164,7 @@ class OperatorBoundaryTests(unittest.TestCase):
                 self.assertIn("AUTOMATION_OFF", result["user_message"])
             for command in ("python -m scripts.activity_control status",
                             "py -3 -m scripts.activity_control stop",
-                            r".\\Stop-BetterInstincts-Automation.cmd"):
+                            r".\Stop-BetterInstincts-Automation.cmd"):
                 self.assertEqual(boundary.evaluate({"command": command}, root=root)["permission"], "allow")
             self.assertEqual(boundary.evaluate({
                 "hook_event_name": "preToolUse", "tool_name": "Write",
@@ -182,7 +182,7 @@ class OperatorBoundaryTests(unittest.TestCase):
         self.assertIn("No worker or game has been started", cmd)
         self.assertNotIn("scripts.play", cmd)
         self.assertNotIn("production_hour_certification", cmd)
-        self.assert_denies({"command": r".\\Start-BetterInstincts-Automation.cmd"})
+        self.assert_denies({"command": r".\Start-BetterInstincts-Automation.cmd"})
 
     def test_reviewed_dispatch_is_not_an_arbitrary_interpreter_escape(self):
         for command in ("python -c print(1)",
