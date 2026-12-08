@@ -175,6 +175,31 @@ class OperatorBoundaryTests(unittest.TestCase):
                 root=root)["permission"], "allow")
             self.assertEqual(activity_control.status(root)["state"], "STOPPED")
 
+
+    def test_global_windows_user_stop_blocks_another_checkout_hook(self):
+        from unittest.mock import patch
+        from scripts import activity_control
+        with tempfile.TemporaryDirectory() as temp:
+            profile = Path(temp) / "user-profile"
+            first = Path(temp) / "worktree-one"
+            second = Path(temp) / "worktree-two"
+            first.mkdir()
+            second.mkdir()
+            with (patch.object(boundary.sys, "platform", "win32"),
+                  patch.dict("os.environ", {"LOCALAPPDATA": str(profile)})):
+                activity_control.request_stop(first)
+                self.assertFalse(activity_control.marker_path(second).exists())
+                denied = boundary.evaluate({"command": "git status --short"}, root=second)
+                self.assertEqual(denied["permission"], "deny")
+                self.assertIn("AUTOMATION_OFF", denied["user_message"])
+                self.assertEqual(boundary.evaluate({
+                    "command": "py -3 -m scripts.activity_control status"
+                }, root=second)["permission"], "allow")
+                self.assertEqual(boundary.evaluate({
+                    "hook_event_name": "preToolUse", "tool_name": "Write",
+                    "tool_input": {"file_path": "docs/HARNESS_QUOTA.md"}
+                }, root=second)["permission"], "deny")
+
     def test_operator_on_is_separate_native_button_not_agent_rearm(self):
         root = Path(__file__).resolve().parents[1]
         cmd = (root / "Start-BetterInstincts-Automation.cmd").read_text(encoding="utf-8")
