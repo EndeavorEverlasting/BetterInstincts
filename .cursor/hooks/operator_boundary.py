@@ -73,7 +73,6 @@ ENTRYPOINTS = (
     re.compile(r"(?:pwsh(?:\.exe)?|powershell(?:\.exe)?)\s+-NoProfile\s+-NonInteractive\s+-File\s+(?:\.[\\/])?Stop-BetterInstincts-Automation\.ps1", re.I),
     re.compile(PY_MODULE + r"scripts\.activity_control\s+status", re.I),
     re.compile(PY_MODULE + r"scripts\.activity_control\s+stop(?:\s+--reason\s+(?:OPERATOR_REQUEST|SPAWN_STORM|PROCESS_INVENTORY_UNTRUSTWORTHY|AUTOMATION_FAILURE))?", re.I),
-    re.compile(PY_MODULE + r"scripts\.activity_control\s+reset\s+--operator-confirmed", re.I),
     re.compile(r"(?:cmd(?:\.exe)?\s+/c\s+)?(?:\.[\\/])?Start-BetterInstincts-Production-Hour\.cmd(?:\s+--print-handoff)?", re.I),
     re.compile(PY_MODULE + r"scripts\.production_hour_certification(?:\s+--print-handoff)?", re.I),
     re.compile(PY_MODULE + r"scripts\.play\s+--profile-launch\s+--json", re.I),
@@ -85,6 +84,29 @@ ENTRYPOINTS = (
     re.compile(PY_MODULE + r"unittest\s+discover\s+-s\s+tests\s+-v", re.I),
     re.compile(PY_MODULE + r"unittest(?:\s+tests\.[A-Za-z_][\w.]*)+\s+-v", re.I),
 )
+
+
+# These literal entrypoints remain usable while OFF, including a repeated
+# STOP. The separate human-owned Start .cmd is intentionally NOT on this list.
+STOP_ONLY = ENTRYPOINTS[:4]
+
+
+def _stop_latched(root: str | Path) -> bool:
+    """Cheap early admission check; never starts an agent to inspect STOP."""
+    if os.environ.get("BETTERINSTINCTS_STOP") == "1":
+        return True
+    target = Path(root) / "dist" / "game-host" / "activity-stop.v1.json"
+    try:
+        return (target.parent.is_symlink() or target.is_symlink()
+                or target.exists())
+    except OSError:
+        return True
+
+
+def _while_stopped(command: Any) -> dict[str, str]:
+    if isinstance(command, str) and any(p.fullmatch(command.strip()) for p in STOP_ONLY):
+        return _decision(True, "STOP_OR_STATUS_WHILE_OFF")
+    return _decision(False, "AUTOMATION_OFF_OPERATOR_ONLY_REARM")
 
 
 def _feature_branch() -> bool:
@@ -217,6 +239,15 @@ def evaluate(payload: dict[str, Any], *, root: str | Path = ROOT) -> dict[str, s
     if not isinstance(payload, dict):
         return _decision(False, "INVALID_HOOK_PAYLOAD")
     event = payload.get("hook_event_name")
+    if _stop_latched(root):
+        if event == "beforeShellExecution" or (event is None and "command" in payload):
+            return _while_stopped(payload.get("command"))
+        if event == "preToolUse" or "tool_name" in payload:
+            tool = str(payload.get("tool_name", "")).strip().lower()
+            if tool in {"shell", "terminal", "run_command", "bash", "powershell"}:
+                args = payload.get("tool_input")
+                return _while_stopped(args.get("command") if isinstance(args, dict) else None)
+        return _decision(False, "AUTOMATION_OFF_OPERATOR_ONLY_REARM")
     if event == "beforeShellExecution" or (event is None and "command" in payload):
         return _safe_shell(payload.get("command"))
     if event == "preToolUse" or "tool_name" in payload:

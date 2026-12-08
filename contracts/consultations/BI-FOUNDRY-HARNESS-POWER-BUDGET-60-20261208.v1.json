@@ -1,0 +1,67 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-FOUNDRY-HARNESS-POWER-BUDGET-60-20261208",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "parent_objective": "Operator-activated long-running BetterInstincts autonomous work must remain explicitly stoppable indefinitely, and rotate away from an AI harness at 60% provider quota consumed without paid-spend or silent restart.",
+  "proposed_capability": "Use existing durable activity-stop latch as manual OFF and independent Windows-only ON gate; prevent Cursor agent self-rearm, expose an operator-only one-click ON file, and implement a deterministic, evidence-bound 60%-consumed quota selection and typed broker handoff candidate. Reuse existing host job stop polling and MoonWake broker, without launching inference or Sims.",
+  "affected_concepts": [
+    "PLAYER_INTENT",
+    "HOST_SESSION",
+    "CONTROL_PERMIT",
+    "RESOURCE_CLAIM",
+    "TIME_WINDOW",
+    "INTERRUPTION",
+    "RESUME_CONDITION",
+    "PROOF_RECEIPT",
+    "AGENT_EFFECT_PERIMETER"
+  ],
+  "relevant_canonical_owners": [
+    "scripts/activity_control.py",
+    "scripts/windows_agent_job.py",
+    ".cursor/hooks/operator_boundary.py",
+    "contracts/operator-desktop-boundary.v1.json",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/DOCTRINE.md"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "REPOSITORY_SOURCE_AND_SYNTHETIC_TESTS_NO_NATIVE_PROVIDER_OR_WINDOWS_EFFECT_PROOF",
+  "player_save_control_impact": "No game or save launch/write/kill; OFF blocks agent hook work and runtime dispatch, existing stop marker and protected game process rules remain binding. ON demands explicit operator Windows action and existing two matching game inventory snapshots.",
+  "expected_outcome": "scripts/harness_quota.py offline provider pool evaluator and deterministic successor proposal, tests; Windows operator ON shortcut; hardened Cursor hook denies auto-rearm and tool work during durable OFF; corresponding tests and minimal contract/doc updates. No daemon or automatic spend.",
+  "negative_tests": [
+    "OFF during dispatch or handoff blocks and cannot be defeated by Cursor reset shell",
+    "59.99% continues and 60% rotates even with multiple pools",
+    "Stale/unknown/contradictory usage, reset without fresh reading and shared/exhausted successor cannot start inference",
+    "No reactivation by app restart, successor, UI close or fabricated reset",
+    "Months-on authorization is not cut off by a time cap",
+    "No protected Sims or Windows settings effects, and no new accounts/payments"
+  ],
+  "rollback_path": "Revert feature branch changes without modifying host-local dist stop marker, Windows settings or protected Sims saves; keep current OFF marker intact.",
+  "unresolved_unknowns": [
+    "Native Cursor process/session state and external watchers not accessible from this GitHub environment",
+    "Provider quota APIs and trusted MoonWake broker adapter are host-dependent; synthetic signed evidence shape is not native attestation",
+    "Windows shortcut/hook installation and native quiescence need separate native certification"
+  ],
+  "files_expected": [
+    "scripts/harness_quota.py",
+    "tests/test_harness_quota.py",
+    ".cursor/hooks/operator_boundary.py",
+    "tests/test_operator_boundary.py",
+    "contracts/operator-desktop-boundary.v1.json",
+    "Start-BetterInstincts-Automation.cmd",
+    "docs/HARNESS_QUOTA.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decided_at": "2026-12-08",
+  "decided_by": "Operator Foundry invocation issue #353"
+}

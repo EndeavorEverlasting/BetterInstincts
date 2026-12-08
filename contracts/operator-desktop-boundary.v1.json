@@ -25,7 +25,7 @@
       "FEATURE_BRANCH_GIT_STAGE_COMMIT_PUSH_INTEGRATION",
       "CLEAN_FETCHED_FEATURE_BRANCH_CHECKOUT",
       "P94_INDEPENDENT_STOP_CMD_POWERSHELL_PYTHON_STATUS",
-      "P94_REVIEWED_STANDING_DELEGATION_REARM"
+      "P94_OPERATOR_ONLY_NATIVE_REARM_OUTSIDE_AGENT_HOOK"
     ],
     "file_actions": {
       "delete": "DENY_ALL_AGENT_DELETE",
@@ -71,7 +71,7 @@
       "ARBITRARY_SHELL_OR_PROGRAM",
       "UNREVIEWED_INTERPRETER_OR_REPOSITORY_SCRIPT"
     ],
-    "execution_separation": "Standing operator authority admits enumerated BetterInstincts production launch, known in-repository tests, and feature-branch Git actions without per-command forms. Source execution is not an OS sandbox nor proof of game behavior. Unknown commands, device/OS repair, protected saves, destructive Git and shell composition are denied. Independently verified same-revision host function and provider rules control merge readiness. Reviewed Git switch is allowed only for existing fetched origin feature refs with a clean tracked tree; it never stashes, discards work, switches to main, or grants game/process authority.",
+    "execution_separation": "Standing operator authority admits enumerated BetterInstincts production launch, known in-repository tests, and feature-branch Git actions without per-command forms. Source execution is not an OS sandbox nor proof of game behavior. Unknown commands, device/OS repair, protected saves, destructive Git and shell composition are denied. Independently verified same-revision host function and provider rules control merge readiness. Reviewed Git switch is allowed only for existing fetched origin feature refs with a clean tracked tree; it never stashes, discards work, switches to main, or grants game/process authority. Operator OFF is durable; stop/status remain available to Cursor agents, but rearm is operator-originated outside its agent hook. Hook does not cancel remote provider inference by itself.",
     "standing_authority": {
       "source": "OPERATOR_2026-12-02",
       "default": "EXECUTE_REVIEWED_IN_SCOPE_WITHOUT_REPEATED_Q_AND_A",
@@ -90,9 +90,12 @@
       "proof": "INDEPENDENT_NATIVE_GAME_SESSION_SAVE_AND_EXIT_RECEIPTS",
       "stop_control": "Stop-BetterInstincts-Automation.cmd or py -3 -m scripts.activity_control stop; neither shuts down The Sims nor proves native mod quiescence",
       "stop_status": "py -3 -m scripts.activity_control status; STOPPED exit 2 is expected evidence of an active latch",
-      "rearm": "py -3 -m scripts.activity_control reset --operator-confirmed; reviewed standing delegation is sufficient, with no TTY or typed phrase; two fresh matching 0/1 Windows Sims process inventories still required; no recursive retry",
+      "rearm": "Operator-only native Start-BetterInstincts-Automation.cmd runs py -3 -m scripts.activity_control reset --operator-confirmed outside AI agent hooks; no TTY or typed phrase; existing two matching zero/one fresh Windows Sims process inventories. Cursor agents may stop and inspect, but CANNOT self-rearm after OFF.",
       "pr_ready": "AUTHORIZED_AGENT_OR_PROVIDER_READY_FOR_REVIEW_TRANSITION_NO_USER_SUBMISSION_FORM",
-      "rearm_is_not_game_proof": true
+      "rearm_is_not_game_proof": true,
+      "agent_hook_rearm_authorized": false,
+      "off_priority": "OPERATOR_STOP_OVERRIDES_AUTOCONTINUE_RETRY_RESPAWN_AND_CROSS_HARNESS_TRANSFER",
+      "provider_quota": "scripts/harness_quota.py proposes only a capacity handoff at >=60 percent used in any applicable fresh pool; executable admission remains trusted MoonWake broker and is never implied by model-authored quota files."
     }
   },
   "coexistence": {
