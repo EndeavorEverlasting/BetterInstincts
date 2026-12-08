@@ -322,7 +322,11 @@ class FundsInjectTests(unittest.TestCase):
         compile(source, str(script), "exec")
         self.assertNotIn("_click(250, 16)", source)
         self.assertNotIn("run_cmds.insert", source)
-        self.assertIn("finally:", source)
+        # Console open uses send_key_chord(..., via="keybd_event"); balanced
+        # release lives in win32_input, not a local finally: around keybd_event.
+        self.assertIn("send_key_chord", source)
+        self.assertIn('via="keybd_event"', source)
+        self.assertIn("already_foreground", source)
         self.assertIn("CLOSE_CONSOLE_REQUIRES_SEPARATE_LOCAL_CERTIFICATION", source)
         self.assertIn("EXPLICIT_GAME_MODE_REQUIRED", source)
 
@@ -696,7 +700,7 @@ class FundsInjectTests(unittest.TestCase):
                         Path("dist/game-host/unique.json"), execute=True)
                 auto = host._reserve_receipt(None, execute=True)
                 self.assertTrue(auto.exists())
-                self.assertTrue(auto.is_relative_to(host.OUTPUT))
+                self.assertTrue(auto.resolve().is_relative_to(host.OUTPUT.resolve()))
                 unfinished = json.loads(auto.read_text(encoding="utf-8"))
                 self.assertEqual(
                     unfinished["state"], "PREPARED_EFFECT_OUTCOME_UNKNOWN_IF_UNFINALIZED"
@@ -763,7 +767,7 @@ class FundsInjectTests(unittest.TestCase):
         script = (Path(__file__).resolve().parents[1] / "scripts" / "funds_inject.py").read_text(encoding="utf-8")
         self.assertIn("foreground_process_name", script)
         self.assertIn("OPERATOR_CONSOLE_FOCUS_ATTESTATION_REQUIRED", script)
-        self.assertIn("ts4_x64.exe", script)
+        self.assertIn("SIMGAME_NAMES", script)
         self.assertNotIn("SteamLibrary", script)
 
 
