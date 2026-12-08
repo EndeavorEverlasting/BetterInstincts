@@ -9,6 +9,14 @@
 - **Indefinite runtime:** Once deliberately enabled, there is **no arbitrary days/weeks/months cap** on the fleet. Provider fresh-usage checks, user interruptions, host safety, actual subscription limits and explicit OFF remain independent gates. A fresh status read does not imply a new spend or runtime lease.
 - **Priority:** OFF > native safety/HOLD > fresh authorized provider capacity > dispatch. OFF never triggers successor rotation. An external harness ignoring the checkout marker requires its own trusted cancellation adapter; source code is not OS- or provider-wide enforcement.
 
+## Windows user-wide OFF across cooperating worktrees
+
+The operator's OFF button must not be limited to the single checkout in which it was clicked. Windows stop now writes a dedicated shared `%LOCALAPPDATA%\\BetterInstincts\\control\\activity-stop.v1.json` **before** the legacy `dist/game-host/activity-stop.v1.json` marker. Every updated cooperating checkout's `scripts.activity_control.status` and active Cursor project hook check the shared marker, including other worktrees, while preserving older local markers. PowerShell fallback writes both when Python is unavailable. The shared path is app-specific and user-specific, never an OS-wide process kill.
+
+Operator-only ON validates two stable native Sims process snapshots, removes its checkout marker first and the shared marker last. It cannot erase another checkout's legacy marker, a corrupt marker, or an environment STOP; older checkouts and independently managed agents still need their own native checks. `LOCALAPPDATA` must be present for user-wide coverage; absence is only checkout-local stop and **cannot** be reported as global quiescence.
+
+This source code does not scan Windows processes, kill detached watchers, or cancel an already-running provider request; #343/#353 require independent multi-worktree, Cursor app-closed and adapter proof. An explicit operator STOP persists until rearm; do not auto-rearm from reset timestamps, scheduler ticks, helper recovery, or a different harness.
+
 ## 60% used: native token-quota evaluator, not Sims household budget
 
 `scripts/harness_quota.py` owns typed, read-only selection for AI harness **provider usage**, separate from `betterinstincts/budget_eval.py`, which governs Sim household money.
