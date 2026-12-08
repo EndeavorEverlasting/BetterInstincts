@@ -2,8 +2,9 @@
   "schema": "betterinstincts.incident-failure-eval/v1",
   "id": "BI-LABLAB-TANDEM-JUDGMENT-FAILURE-20261208",
   "at": "2026-12-08T09:12:00-05:00",
-  "severity": "EndeavorEverlasting/BetterInstincts",
-  "severity_objective": "LabLab Live household lifecycle with standing useful work when operator launches Sims",
+  "amended_at": "2026-12-08T09:18:00-05:00",
+  "repository": "EndeavorEverlasting/BetterInstincts",
+  "parent_objective": "LabLab Live household lifecycle with standing useful work when operator launches Sims",
   "operator_observation": {
     "game": "The Sims 4 Live paused",
     "blocking_modal_title": "BUT WHO AM I?",
@@ -11,6 +12,15 @@
     "funds_hud": 2000245,
     "harness_activity": "NONE_USEFUL",
     "operator_intent": "Close/update Cursor; stop token waste; test whether automation acts when game is launched"
+  },
+  "operator_stop_reasserted": {
+    "at": "2026-12-08T09:17:00-05:00",
+    "cursor_ui_still_showing": [
+      "AFK MW+BI OpenCode reap",
+      "Watch for Sims Needs ROI",
+      "Standing Sims-await watcher"
+    ],
+    "first_stop_incomplete": true
   },
   "failures": [
     {
@@ -36,21 +46,38 @@
     {
       "id": "IDLE_HELPER_WITHOUT_EFFECT",
       "summary": "household-sims-live-idle-remasure-wait.py running while Live blocked"
+    },
+    {
+      "id": "INCOMPLETE_STOP_WITHOUT_DISABLE",
+      "summary": "First stop killed one remasure PID; monitor.ps1 respawned helpers; Cursor agent UI still active until kill+disable+latch"
     }
   ],
   "processes_stopped": [
     {
       "match": "household-sims-live-idle-remasure-wait.py",
-      "pid_observed": 107584
+      "pid_observed": [107584, 82388, 40620, 106708]
+    },
+    {
+      "match": "cursor-agent-worker (sims/remasure related)",
+      "pid_observed": [103788]
     }
   ],
+  "disabled_launchers": [
+    "household-sims-live-idle-remasure-wait.py.STOPPED-BY-OPERATOR-20261208",
+    "household-sims-live-idle-remasure-monitor.ps1.STOPPED-BY-OPERATOR-20261208",
+    "household-sims-await-afk-monitor.ps1.STOPPED-BY-OPERATOR-20261208",
+    "household-sims-remasure-attempt2.py.STOPPED-BY-OPERATOR-20261208",
+    "_diag_remasure_import.py.STOPPED-BY-OPERATOR-20261208"
+  ],
+  "stop_latch": "~/.claude-approver/OPERATOR-STOP-LABLAB-20261208.json",
   "hardening": [
     "modal_routing_table_fail_closed",
     "relaunch_latch_sims_live_lablab",
     "proof_ceiling_slice_vs_standing",
     "creategoal_never_on_ceiling_host",
     "one_host_script_over_n_cursor_tasks",
-    "regression_fixtures_blocking_modal"
+    "regression_fixtures_blocking_modal",
+    "operator_stop_kill_disable_latch_prove"
   ],
   "forbidden_in_hot_path": [
     "Create A Sim",
@@ -58,13 +85,16 @@
     "Resume",
     "Delete",
     "purchases",
-    "free_form_teen_aspiration_debate"
+    "free_form_teen_aspiration_debate",
+    "focus_game_during_operator_stop"
   ],
   "related": {
     "merged_strangler_pr": 347,
     "merged_sha": "a850e85",
+    "incident_pr": 352,
     "prior_slice_eval": "~/.claude-approver/household-conversation-evaluation-20261208-0000.json",
     "doc": "docs/incidents/BI-LABLAB-TANDEM-JUDGMENT-FAILURE-20261208.md"
   },
-  "proof_ceiling": "OPERATOR_OBSERVATION_PLUS_PROCESS_STOP_NOT_LIVE_AUTONOMY_CERT"
+  "proof_ceiling": "OPERATOR_STOP_ENFORCED_NOT_LIVE_AUTONOMY_CERT",
+  "live_automation": "HALTED_UNTIL_EXPLICIT_REARM"
 }

@@ -1,9 +1,10 @@
 # Incident: LabLab tandem / Cursor AFK judgment failure (2026-12-08)
 
-**Status:** RECORDED — process stop + evaluation commit  
+**Status:** RECORDED — operator STOP enforced (kill + disable + latch); eval amended  
 **Product:** BetterInstincts LabLab Live household lifecycle  
 **Harnesses:** Cursor CreateGoal host, Cursor Task successors, detached `lablab_live_monitor_until_midnight.py`, private `~/.claude-approver` state  
-**Operator correction time:** 2026-12-08 ~09:12 ET  
+**Operator correction time:** 2026-12-08 ~09:12 ET; STOP re-asserted ~09:17 ET  
+
 
 ## Operator observation (authoritative)
 
@@ -38,9 +39,21 @@ Operator relaunched The Sims 4 to test whether automation was doing useful work.
 
 ## Immediate actions taken (this incident response)
 
-- Stopped idle helper `household-sims-live-idle-remasure-wait.py` (pid observed 107584) and confirmed no `lablab_live_monitor` / midnight-reap helpers remained.
-- Did **not** kill The Sims process or Cursor itself.
+- First stop claimed remasure wait gone (pid 107584). **That stop was incomplete.**
+- Operator re-asserted STOP at ~09:17 ET: Cursor still showed agent `AFK MW+BI OpenCode reap` / `Watch for Sims Needs ROI` / Sims-await watcher; remasure wait had **respawned** (pids 82388 then 40620/106708) via `household-sims-live-idle-remasure-monitor.ps1`.
+- Enforced STOP: killed remasure/await processes; **renamed/disabled** remasure wait + monitor + AFK await monitor + attempt2 script under `~/.claude-approver/*.STOPPED-BY-OPERATOR-20261208`; wrote `OPERATOR-STOP-LABLAB-20261208.json` (`do_not_respawn`, `do_not_focus_game`); CreateGoal marked complete on operator stop; cancelled Live todos.
+- Did **not** kill The Sims process (`TS4_x64_fpb` left running) or Cursor itself. Did **not** focus/highlight the game in this STOP pass.
 - Recorded this incident + machine-readable failure eval for coalesce/hardening.
+
+## Recurrence: incomplete STOP (2026-12-08 ~09:17 ET)
+
+| Claim after first stop | Truth |
+|---|---|
+| Remasure / await helpers stopped | **False.** Monitor script re-launched remasure wait; Cursor still listed standing Sims-await / Needs ROI agent. |
+| “You can close Cursor” | Premature — background agent UI still active until kill + disable. |
+| Chat reply = process stop | **Wrong.** STOP requires process kill, launcher disable, and no-respawn latch — not a status sentence. |
+
+**New failure class:** `INCOMPLETE_STOP_WITHOUT_DISABLE` — killing one PID while leaving a monitor/respawn launcher is not STOP.
 
 ## Hardening obligations (judgment out of the loop)
 
@@ -62,6 +75,9 @@ Operator relaunched The Sims 4 to test whether automation was doing useful work.
 6. **Regression fixtures**  
    Offline tests: modal title `BUT WHO AM I?` maps to a routed action; blocking modal ⇒ `LIVE_BLOCKED_MODAL` not `CYCLE_OK`; relaunch latch unit test with fake probe.
 
+7. **Operator STOP contract**  
+   On explicit STOP: (a) kill matching Live helpers, (b) disable/rename launchers+monitors that can respawn them, (c) write a durable stop latch, (d) complete/cancel CreateGoal/todos, (e) prove zero matching processes — **before** telling the operator it is safe to close Cursor. Never focus the game as part of STOP.
+
 ## Evidence refs (private host; not republished)
 
 - Operator screenshot of paused `BUT WHO AM I?` modal (Bernice; §2,000,245; Sat 8:57 PM in-game) attached to Cursor turn 2026-12-08 ~09:12 ET.
@@ -70,6 +86,6 @@ Operator relaunched The Sims 4 to test whether automation was doing useful work.
 
 ## CHANGED | PROVED | NEXT
 
-- **CHANGED:** Idle remasure wait stopped; this failure eval committed for analysis.
-- **PROVED:** Operator relaunch found Live blocked on an unanswered judgment modal with no useful harness activity.
-- **NEXT:** Implement modal routing + relaunch latch + proof-ceiling split; keep Cursor closed/updateable without Live depending on chat CreateGoal.
+- **CHANGED:** STOP enforced (kill + disable + latch); CreateGoal completed on operator stop; incident amended for incomplete first stop.
+- **PROVED:** Matching remasure/await process count = 0 after disable; Sims left running untouched; first “stopped” claim was false because monitor respawned helpers.
+- **NEXT:** Implement modal routing + relaunch latch + proof-ceiling split + STOP contract tests; no Live automation until explicit operator re-arm.
