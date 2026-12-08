@@ -1,0 +1,57 @@
+{
+  "schema": "betterinstincts.strangler-commons/v1",
+  "parent_issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/349",
+  "implementation_issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/350",
+  "scope": "All material admitted engineering, governance, gameplay, host and verification workflows",
+  "source_provenance": {
+    "moonwake_governance_blob": "403c0f718f5c1afa04932040e05eb4fdd71ef4c9",
+    "moonwake_contract_blob": "6f927450faecb08fe3b3ff280503bc6eaf83633e",
+    "moonwake_cli_blob": "136a13e03ec009033df840693a0b908c94bfc471",
+    "upstream_candidate_issues": [
+      "Moonwake#877",
+      "Moonwake#837",
+      "Moonwake#963"
+    ],
+    "candidate_status": "Do not infer release or activation from a proposal."
+  },
+  "owner": "scripts/strangler_commons.py",
+  "existing_gameplay_owner": "contracts/control-discovery.v1.json",
+  "operations": {
+    "classify": "Deterministic routing over already qualified authority, evidence, prior effect, opportunity and current parent dependency; no grant.",
+    "coverage": "Check material step IDs supplied by the actual owning workflow against private OBSERVED or justified NO_OPPORTUNITY references; no independent evidence authentication or sprint completion.",
+    "compare": "Matched recipe/candidate digests, normal and recovery cases, distinct evidence refs, output parity and protected controls; no cutover authority."
+  },
+  "graduation": [
+    "OBSERVED",
+    "CODED",
+    "TESTED",
+    "SHADOW_PARITY",
+    "APPLICABLE_NATIVE_OR_PROVIDER_VERIFIED",
+    "INDEPENDENTLY_AUTHORIZED_CUTOVER"
+  ],
+  "decision_semantics": [
+    "Reuse existing valid admission and proof within scope; do not request redundant approval.",
+    "Recover missing/stale/conflicting evidence and unknown effects; do not replay.",
+    "Independent ready parent work takes priority over unrelated graduation opportunities.",
+    "Use existing native responder and domain owners, not a parallel journal or policy engine.",
+    "A required report, real operator choice, deny or HOLD is preserved."
+  ],
+  "measurement": {
+    "per_case": [
+      "model_tokens_including_fallback",
+      "avoidable_human_gates",
+      "repeated_judgments",
+      "elapsed_ms"
+    ],
+    "additional_reporting": [
+      "necessary_human_gates",
+      "deterministic_compute_cost",
+      "maintenance_cost"
+    ],
+    "unknown": "null, not zero",
+    "quality": "Exact accepted output digest and protected outcomes must agree. Any comparable per-case regression dominates unknown or aggregate savings.",
+    "promotion": "Advisory qualification only; separately authenticate actual observations, review inclusive costs and applicable native/provider readback, obtain actual cutover admission."
+  },
+  "privacy": "Use opaque receipt references and bounded local owning-workflow inputs. No raw sessions, captures, paths, saves, secrets or background data collection. No new scheduler or persistent ledger.",
+  "proof_ceiling": "Source-level advisory policy; no effect, merge, host, trust or cutover authority."
+}
