@@ -74,13 +74,13 @@ def _pool(record: object, now: datetime) -> tuple[str, str, bool] | None:
             or type(used) not in (int, float) or type(limit) not in (int, float)
             or not all(math.isfinite(float(v)) for v in (used, limit))
             or limit <= 0 or used < 0 or used > limit
-            or record["unit"] not in UNITS
+            or not isinstance(record["unit"], str) or record["unit"] not in UNITS
             or record["evidence_class"] != "NATIVE_PROVIDER_READBACK"
             or not isinstance(record["evidence_ref"], str)
             or not REFERENCE.fullmatch(record["evidence_ref"])
             or not _stamp(record["observed_at"], now)):
         return None
-    return harness, pool_id, used * THRESHOLD_DENOMINATOR >= limit * THRESHOLD_NUMERATOR
+    return harness, pool_id, used / limit >= THRESHOLD_NUMERATOR / THRESHOLD_DENOMINATOR
 
 
 def evaluate(manifest: object, *, root: Path, now: datetime | None = None) -> dict:
@@ -112,16 +112,19 @@ def evaluate(manifest: object, *, root: Path, now: datetime | None = None) -> di
             or len(candidates) > MAX_CANDIDATES):
         return _result("WAIT_EVIDENCE", "INVALID_INVENTORY", source=current)
     by_harness: dict[str, dict[str, bool]] = {}
-    owner_of_pool: dict[str, set[str]] = {}
+    usage_by_pool: dict[str, tuple[float, float, str]] = {}
     for row in pools:
         parsed = _pool(row, now)
         if parsed is None:
             return _result("WAIT_EVIDENCE", "UNKNOWN_OR_STALE_NATIVE_USAGE", source=current)
         harness, pool_id, used_threshold = parsed
+        measured = (float(row["used"]), float(row["limit"]), row["unit"])
+        if pool_id in usage_by_pool and usage_by_pool[pool_id] != measured:
+            return _result("WAIT_EVIDENCE", "CONTRADICTORY_SHARED_POOL", source=current)
+        usage_by_pool[pool_id] = measured
         if pool_id in by_harness.setdefault(harness, {}):
             return _result("WAIT_EVIDENCE", "DUPLICATE_POOL", source=current)
         by_harness[harness][pool_id] = used_threshold
-        owner_of_pool.setdefault(pool_id, set()).add(harness)
     origin = by_harness.get(current)
     if not origin:
         return _result("WAIT_EVIDENCE", "ORIGIN_USAGE_MISSING", source=current)
@@ -149,6 +152,7 @@ def evaluate(manifest: object, *, root: Path, now: datetime | None = None) -> di
                 or type(candidate["priority"]) is not int
                 or not 0 <= candidate["priority"] <= 1000
                 or candidate["execution_location"] not in ("local-host", "provider-cloud")
+                or not isinstance(candidate["cost_mode"], str)
                 or candidate["cost_mode"] not in COSTS
                 or type(candidate["work_authorized"]) is not bool
                 or not isinstance(candidate["identity_evidence_ref"], str)
@@ -181,7 +185,11 @@ def evaluate(manifest: object, *, root: Path, now: datetime | None = None) -> di
 
 def read_private_snapshot(path: Path, *, root: Path) -> dict:
     """Do not read arbitrary profile files; native usage stays inside dist."""
-    base = (Path(root).resolve() / "dist" / "agent-control").resolve()
+    checkout = Path(root).resolve()
+    if (checkout.joinpath("dist").is_symlink() or
+            checkout.joinpath("dist", "agent-control").is_symlink()):
+        raise QuotaError("PRIVATE_SNAPSHOT_DIRECTORY_UNTRUSTWORTHY")
+    base = (checkout / "dist" / "agent-control").resolve()
     path = Path(path)
     target = (Path(root) / path).resolve() if not path.is_absolute() else path.resolve()
     if (target.parent != base or path.is_symlink() or
