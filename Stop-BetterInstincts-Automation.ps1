@@ -1,27 +1,33 @@
-# BetterInstincts emergency stop fallback; no Python, game or mod dependency.
-# This writes only the same durable marker consumed by scripts.activity_control.
+# BetterInstincts no-Python emergency OFF. No game, mod or OS process termination.
+# Publish the same v1 marker to Windows user scope first, then the checkout.
 param([ValidateSet("OPERATOR_REQUEST", "SPAWN_STORM", "AUTOMATION_FAILURE", "PROCESS_INVENTORY_UNTRUSTWORTHY")][string]$Reason = "OPERATOR_REQUEST")
 $ErrorActionPreference = "Stop"
-$directory = Join-Path $PSScriptRoot "dist\game-host"
-$marker = Join-Path $directory "activity-stop.v1.json"
-try {
-    if (-not [System.IO.Directory]::Exists($directory)) {
-        [void][System.IO.Directory]::CreateDirectory($directory)
-    }
-    $dirInfo = Get-Item -LiteralPath $directory -Force
-    if (($dirInfo.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
+
+function Set-StopMarker([string]$marker, [string]$reason) {
+    $directory = Split-Path -Parent $marker
+    [void][System.IO.Directory]::CreateDirectory($directory)
+    $directoryInfo = Get-Item -LiteralPath $directory -Force
+    $parentInfo = Get-Item -LiteralPath (Split-Path -Parent $directory) -Force
+    if (($directoryInfo.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0 -or
+        ($parentInfo.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
         throw "STOP_DIRECTORY_UNTRUSTWORTHY"
     }
-    if ([System.IO.File]::Exists($marker)) {
-        Write-Output "BETTERINSTINCTS_ALREADY_STOP_REQUESTED"
-        exit 0
-    }
     if (Test-Path -LiteralPath $marker) {
-        throw "STOP_MARKER_UNTRUSTWORTHY"
+        $info = Get-Item -LiteralPath $marker -Force
+        if (($info.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0 -or
+            -not ($info -is [System.IO.FileInfo]) -or $info.Length -gt 2048) {
+            throw "STOP_MARKER_UNTRUSTWORTHY"
+        }
+        $existing = Get-Content -LiteralPath $marker -Raw | ConvertFrom-Json
+        if ($existing.schema -ne "betterinstincts.activity-stop/v1" -or
+            $existing.reason -notin @("OPERATOR_REQUEST","SPAWN_STORM","AUTOMATION_FAILURE","PROCESS_INVENTORY_UNTRUSTWORTHY")) {
+            throw "STOP_MARKER_UNTRUSTWORTHY"
+        }
+        return
     }
     $record = [ordered]@{
         schema = "betterinstincts.activity-stop/v1"
-        reason = $Reason
+        reason = $reason
         created_at_unix = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
         requested_scope = "ALL_COOPERATING_AUTOMATION"
     }
@@ -33,16 +39,19 @@ try {
         $file.Write($bytes, 0, $bytes.Length)
         $file.Flush($true)
     } finally { $file.Dispose() }
-    Write-Output "BETTERINSTINCTS_AUTOMATION_STOP_REQUESTED"
-    exit 0
-} catch [System.IO.IOException] {
-    if ([System.IO.File]::Exists($marker)) {
-        Write-Output "BETTERINSTINCTS_ALREADY_STOP_REQUESTED"
-        exit 0
+}
+
+try {
+    if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
+        throw "USER_SCOPED_STOP_ROOT_UNAVAILABLE"
     }
-    Write-Error "STOP_MARKER_WRITE_FAILED"
-    exit 2
+    $shared = Join-Path $env:LOCALAPPDATA "BetterInstincts\control\activity-stop.v1.json"
+    $local = Join-Path $PSScriptRoot "dist\game-host\activity-stop.v1.json"
+    Set-StopMarker $shared $Reason
+    Set-StopMarker $local $Reason
+    Write-Output "BETTERINSTINCTS_AUTOMATION_STOP_REQUESTED_GLOBAL_AND_LOCAL"
+    exit 0
 } catch {
-    Write-Error $_
+    Write-Error ("STOP_NOT_PERSISTED_OR_UNVERIFIED: " + $_.Exception.Message)
     exit 2
 }
