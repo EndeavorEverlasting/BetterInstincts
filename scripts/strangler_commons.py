@@ -52,10 +52,10 @@ def classify(*, authority, evidence, effect, signal, ready_parent,
         disposition = "DELIVER_REQUIRED_REPORT"
     elif signal == "KNOWN_RECIPE":
         disposition = "ROUTE_EXISTING_OWNER"
+    elif signal == "NOVEL_WORK":
+        disposition = "ADVANCE_PARENT" if ready_parent else "DISCOVER_BOUNDED"
     elif ready_parent:
         disposition = "ADVANCE_PARENT_CAPTURE_OPPORTUNITY"
-    elif signal == "NOVEL_WORK":
-        disposition = "DISCOVER_BOUNDED"
     else:
         disposition = "GRADUATION_CANDIDATE"
     return {"disposition": disposition, "effect_authority": "NONE",
@@ -129,17 +129,49 @@ def compare(*, recipe_digest, candidate_digest, cases):
             "proof_ceiling": "SUPPLIED_TRIALS_NOT_INDEPENDENTLY_AUTHENTICATED"}
 
 
+def coverage(*, parent_id, expected_steps, annotations):
+    """Validate capture coverage, not completion or truth of the source evidence."""
+    _identifier(parent_id)
+    if not isinstance(expected_steps, list) or not 1 <= len(expected_steps) <= 256:
+        raise ValueError("INVALID_EXPECTED_STEPS")
+    expected = {_identifier(step) for step in expected_steps}
+    if len(expected) != len(expected_steps):
+        raise ValueError("DUPLICATE_EXPECTED_STEP")
+    if not isinstance(annotations, list) or len(annotations) > len(expected):
+        raise ValueError("INVALID_ANNOTATIONS")
+    found, refs = set(), set()
+    for row in annotations:
+        if not isinstance(row, dict) or set(row) != {
+            "parent_id", "step_id", "kind", "evidence_ref"
+        }:
+            raise ValueError("INVALID_ANNOTATION")
+        step, ref = _identifier(row["step_id"]), _identifier(row["evidence_ref"])
+        _choice(row["kind"], {"OBSERVED", "NO_OPPORTUNITY"}, "ANNOTATION")
+        if row["parent_id"] != parent_id or step not in expected:
+            raise ValueError("FOREIGN_ANNOTATION")
+        if step in found or ref in refs:
+            raise ValueError("DUPLICATE_ANNOTATION")
+        found.add(step)
+        refs.add(ref)
+    missing = sorted(expected - found)
+    return {"disposition": "CAPTURE_INCOMPLETE" if missing else "CAPTURE_RECORDED",
+            "annotated": len(found), "expected": len(expected), "missing": missing,
+            "effect_authority": "NONE",
+            "proof_ceiling": "COVERAGE_ONLY_NOT_SPRINT_COMPLETE_OR_EVIDENCE_AUTHENTICATION"}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("classify", "compare"))
+    parser.add_argument("operation", choices=("classify", "compare", "coverage"))
     args = parser.parse_args(argv)
     try:
         payload = json.load(sys.stdin)
         if not isinstance(payload, dict):
             raise ValueError("INVALID_PAYLOAD")
-        result = (classify if args.operation == "classify" else compare)(**payload)
+        result = {"classify": classify, "compare": compare,
+                  "coverage": coverage}[args.operation](**payload)
         print(json.dumps(result, sort_keys=True))
-        return 0
+        return 2 if result["disposition"] == "CAPTURE_INCOMPLETE" else 0
     except (ValueError, TypeError, KeyError):
         print(json.dumps({"disposition": "INVALID_INPUT", "effect_authority": "NONE"}))
         return 2
