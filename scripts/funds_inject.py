@@ -58,6 +58,12 @@ class DispatchUncertain(GateError):
 RECEIPT_MAX_BYTES = 64_000
 
 
+def _rel_to_root(path: Path) -> str:
+    """Windows temp roots may mix 8.3 and long paths; resolve both sides."""
+    return str(path.resolve().relative_to(ROOT.resolve()))
+
+
+
 def _safe_output_path(value: Path) -> Path:
     """Never follow a user-selected receipt path outside ignored game-host."""
     candidate = value if value.is_absolute() else ROOT / value
@@ -166,7 +172,7 @@ def _claim_recovery_once(dispatch_ref: str) -> str:
                                    "state": "CLAIMED_BEFORE_EFFECT_NO_REPLAY"}) + "\n")
     except FileExistsError as exc:
         raise GateError("RECOVERY_ALREADY_CLAIMED_NO_REPLAY") from exc
-    return str(claim.relative_to(ROOT))
+    return _rel_to_root(claim)
 
 
 def _focus(process_id: int | None) -> dict:
@@ -178,6 +184,13 @@ def _focus(process_id: int | None) -> dict:
     report = focus(process_id=process_id)
     user32 = ctypes.windll.user32
     hwnd = int(report["hwnd"])
+    # Already foreground: do not emit Alt (keybd_event resets GetLastInputInfo and
+    # deadlocks the post-focus 15s idle reconfirm in admitted_screen_lease).
+    if user32.GetForegroundWindow() == hwnd:
+        report["foreground_ok"] = True
+        report["soft_focus"] = False
+        report["already_foreground"] = True
+        return report
     # Alt-unlock + AttachThreadInput: background agents often cannot SetForeground alone.
     VK_MENU = 0x12
     user32.keybd_event(VK_MENU, 0, 0, 0)
@@ -226,19 +239,19 @@ def _click(x: int, y: int) -> None:
 
 
 def _open_console_chord() -> None:
-    """A balanced input chord: release all modifiers even if C fails."""
-    ctrl_down = shift_down = False
-    try:
-        _send_vk(0x11)  # CTRL
-        ctrl_down = True
-        _send_vk(0x10)  # SHIFT
-        shift_down = True
-        _tap(0x43)  # C
-    finally:
-        if shift_down:
-            _send_vk(0x10, up=True)
-        if ctrl_down:
-            _send_vk(0x11, up=True)
+    """Open cheat console via Ctrl+Shift+C.
+
+    Prefer keybd_event: Sims Live often ignores SendInput for this chord while
+    physical keys and keybd_event work (same owner as diy_skill_force).
+    """
+    from scripts.win32_input import send_key_chord
+
+    send_key_chord(
+        ["CTRL", "SHIFT", "C"],
+        down_sec=0.08,
+        after_sec=0.4,
+        via="keybd_event",
+    )
 
 
 def _execute_plan(
@@ -291,12 +304,15 @@ def _execute_plan(
     require_cheats_enabled()
 
     def verify_game_focus() -> None:
+        # Match smart_start.SIMGAME_NAMES (includes TS4_x64_fpb.exe on this host).
+        from scripts.smart_start import SIMGAME_NAMES
+
         observed = probe_windows(int(process_id))
         if (
             not observed.probe_ok
             or not observed.foreground_is_sims
             or observed.foreground_process_id != int(process_id)
-            or str(observed.foreground_process_name or "").lower() not in ("ts4_x64.exe", "ts4.exe")
+            or str(observed.foreground_process_name or "").lower() not in SIMGAME_NAMES
             or listener_status(str(session_id)).get("state") != "ACTIVE"
         ):
             raise GateError("GAME_FOREGROUND_OR_SESSION_LOST")
@@ -684,7 +700,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
 
         if receipt_path is not None:
-            result["receipt"] = str(receipt_path.relative_to(ROOT))
+            result["receipt"] = _rel_to_root(receipt_path)
             try:
                 _write_receipt(receipt_path, result)
             except (GateError, OSError, ValueError) as exc:
@@ -704,7 +720,7 @@ def main(argv: list[str] | None = None) -> int:
             "proof_ceiling": "POSSIBLE_INPUT_EFFECT_NOT_VERIFIED",
         }
         if receipt_path is not None:
-            result["receipt"] = str(receipt_path.relative_to(ROOT))
+            result["receipt"] = _rel_to_root(receipt_path)
             try:
                 _write_receipt(receipt_path, result)
             except (GateError, OSError, ValueError) as write_error:
@@ -714,7 +730,7 @@ def main(argv: list[str] | None = None) -> int:
     except (FundsInjectError, GateError, OSError, ValueError, TypeError) as exc:
         result = {"state": "BLOCKED", "reason": str(exc)}
         if receipt_path is not None:
-            result["receipt"] = str(receipt_path.relative_to(ROOT))
+            result["receipt"] = _rel_to_root(receipt_path)
             try:
                 _write_receipt(receipt_path, result)
             except (GateError, OSError, ValueError):

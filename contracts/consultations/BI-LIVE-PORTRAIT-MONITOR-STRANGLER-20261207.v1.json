@@ -1,0 +1,60 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-LIVE-PORTRAIT-MONITOR-STRANGLER-20261207",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Offline Strangler planners and CLI for LabLab Live portrait lifecycle: needs→work→bills queue quality evaluation and cycle/midnight closeout plans that replace token-heavy computer-use rediscovery. No SendInput in the planner module; host execution remains separately admitted.",
+  "affected_concepts": [
+    "PLAYER_INTENT",
+    "HOST_SESSION",
+    "GAME_SCENE",
+    "CONTROL_PERMIT",
+    "OBSERVATION",
+    "PROOF_RECEIPT",
+    "EFFECT_ADMISSION_CLASS"
+  ],
+  "relevant_canonical_owners": [
+    "AGENTS.md",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/DOCTRINE.md",
+    "docs/LIVE_CERT.md",
+    "betterinstincts/queue_capacity.py",
+    "betterinstincts/portrait_handoff.py",
+    "contracts/native-gameplay-authority.v1.json"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "STATIC_OFFLINE_AND_REMOTE_CI_NOT_LOCAL_GAMEPLAY_PROOF",
+  "player_save_control_impact": "Planner-only offline advisory; never edits saves, Windows peripherals, or game input. Live portrait clicking remains under existing screen_admit host scripts with separate admission.",
+  "expected_outcome": "betterinstincts.live_portrait_monitor planners plus scripts.lablab_live_portrait_monitor CLI and offline tests; POLICY_ONLY native route; durable replacement for one-shot dist/game-host monitor rediscovery.",
+  "negative_tests": [
+    "Invalid portrait keys or cadence rejected",
+    "Needs-under-served when critical need missing from queue",
+    "Create A Sim / Resume / Delete remain forbidden in plans",
+    "No game-effect claim on POLICY_ONLY route"
+  ],
+  "rollback_path": "Revert isolated PR; no game installation or protected saves changed.",
+  "unresolved_unknowns": [
+    "Live needs OCR/HUD sensors not yet calibrated for automatic enqueue",
+    "Midnight Save As hitboxes remain host-specific and need separate P08 proof"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-LIVE-PORTRAIT-MONITOR-STRANGLER-20261207.v1.json",
+    "betterinstincts/live_portrait_monitor.py",
+    "scripts/lablab_live_portrait_monitor.py",
+    "tests/test_live_portrait_monitor.py",
+    "contracts/native-gameplay-decisions/BI-LIVE-PORTRAIT-MONITOR-STRANGLER-20261207.v1.json"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decided_at": "2026-12-07",
+  "decided_by": "Cursor LabLab Live lifecycle goal / Strangler"
+}
