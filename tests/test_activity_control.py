@@ -133,5 +133,68 @@ class ActivityControlTests(unittest.TestCase):
         self.assertIn("STORM_QUIESCE_FAILED_OR_UNVERIFIED", cmd)
 
 
+    def test_windows_shared_stop_blocks_other_worktrees_until_explicit_rearm(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as profile:
+            first = self.root / "worktree-one"
+            second = self.root / "worktree-two"
+            first.mkdir()
+            second.mkdir()
+            with (patch.object(control.sys, "platform", "win32"),
+                  patch.dict("os.environ", {"LOCALAPPDATA": profile})):
+                self.assertEqual(control.status(first)["state"], "RUN_PERMITTED")
+                control.request_stop(first)
+                shared = control.shared_marker_path()
+                self.assertTrue(shared.is_file())
+                self.assertEqual(control.status(second)["state"], "STOPPED")
+                with self.assertRaises(control.ActivityStopped):
+                    control.require_permit(second)
+                # Explicit ON in a different worktree clears shared marker,
+                # but never silently removes another checkout's legacy stop.
+                control.reset_after_review(second, operator_confirmed=True,
+                                           inventory=lambda: (), pause=lambda _: None)
+                self.assertEqual(control.status(second)["state"], "RUN_PERMITTED")
+                self.assertEqual(control.status(first)["state"], "STOPPED")
+                control.reset_after_review(first, operator_confirmed=True,
+                                           inventory=lambda: (), pause=lambda _: None)
+                self.assertEqual(control.status(first)["state"], "RUN_PERMITTED")
+
+    def test_existing_checkout_stop_is_published_globally_on_repeat(self):
+        with tempfile.TemporaryDirectory() as profile:
+            control.request_stop(self.root)
+            with (patch.object(control.sys, "platform", "win32"),
+                  patch.dict("os.environ", {"LOCALAPPDATA": profile})):
+                control.request_stop(self.root)
+                self.assertTrue(control.shared_marker_path().is_file())
+                self.assertEqual(control.status(self.root / "another")["state"], "STOPPED")
+
+    def test_corrupt_shared_stop_is_never_erased_by_reset(self):
+        with tempfile.TemporaryDirectory() as profile:
+            with (patch.object(control.sys, "platform", "win32"),
+                  patch.dict("os.environ", {"LOCALAPPDATA": profile})):
+                shared = control.shared_marker_path()
+                shared.parent.mkdir(parents=True)
+                shared.write_text("corrupt", encoding="utf-8")
+                self.assertEqual(control.status(self.root)["state"], "STOPPED")
+                self.assertEqual(control.status(self.root)["reason"], "STOP_MARKER_UNREADABLE")
+                with self.assertRaisesRegex(control.ActivityStopped, "MARKER_REVIEW"):
+                    control.reset_after_review(
+                        self.root, operator_confirmed=True,
+                        inventory=lambda: (), pause=lambda _: None,
+                    )
+                self.assertEqual(shared.read_text(encoding="utf-8"), "corrupt")
+
+    def test_powershell_fallback_writes_both_shared_and_legacy(self):
+        root = Path(__file__).resolve().parents[1]
+        ps = (root / "Stop-BetterInstincts-Automation.ps1").read_text(encoding="utf-8")
+        self.assertIn("BetterInstincts\\control\\activity-stop.v1.json", ps)
+        self.assertIn("dist\\game-host\\activity-stop.v1.json", ps)
+        self.assertLess(ps.index("Set-StopMarker $shared"),
+                        ps.index("Set-StopMarker $local"))
+        self.assertNotIn("Stop-Process", ps)
+        self.assertNotIn("taskkill", ps)
+
+
+
 if __name__ == "__main__":
     unittest.main()

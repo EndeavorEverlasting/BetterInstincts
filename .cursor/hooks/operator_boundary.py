@@ -92,13 +92,16 @@ STOP_ONLY = ENTRYPOINTS[:4]
 
 
 def _stop_latched(root: str | Path) -> bool:
-    """Cheap early admission check; never starts an agent to inspect STOP."""
+    """Early admission: shared Windows user STOP plus legacy local STOP."""
     if os.environ.get("BETTERINSTINCTS_STOP") == "1":
         return True
-    target = Path(root) / "dist" / "game-host" / "activity-stop.v1.json"
+    targets = [Path(root) / "dist" / "game-host" / "activity-stop.v1.json"]
+    if sys.platform == "win32" and os.environ.get("LOCALAPPDATA"):
+        targets.insert(0, Path(os.environ["LOCALAPPDATA"]) / "BetterInstincts"
+                       / "control" / "activity-stop.v1.json")
     try:
-        return (target.parent.is_symlink() or target.is_symlink()
-                or target.exists())
+        return any(t.parent.is_symlink() or t.parent.parent.is_symlink()
+                   or t.is_symlink() or t.exists() for t in targets)
     except OSError:
         return True
 

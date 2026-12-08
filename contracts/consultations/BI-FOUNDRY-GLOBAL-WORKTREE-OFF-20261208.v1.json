@@ -1,0 +1,66 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-FOUNDRY-GLOBAL-WORKTREE-OFF-20261208",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "parent_objective": "Ensure operator OFF revocation persists across every cooperating BetterInstincts Windows checkout/worktree, and native no-Python PowerShell fallback addresses the same shared state without touching unrelated host processes or Sims.",
+  "proposed_capability": "Add one dedicated Windows user-scoped shared stop marker under LOCALAPPDATA/BetterInstincts/control alongside backward-compatible per-checkout markers; status checks global first and local second, STOP creates shared marker before checkout-local; operator ON clears both only after existing native confirmation; preserve unknown/corrupt markers, environment stop and player/game safety.",
+  "affected_concepts": [
+    "PLAYER_INTENT",
+    "HOST_SESSION",
+    "CONTROL_PERMIT",
+    "RESOURCE_CLAIM",
+    "TIME_WINDOW",
+    "INTERRUPTION",
+    "RESUME_CONDITION",
+    "PROOF_RECEIPT",
+    "AGENT_EFFECT_PERIMETER"
+  ],
+  "relevant_canonical_owners": [
+    "scripts/activity_control.py",
+    ".cursor/hooks/operator_boundary.py",
+    "Stop-BetterInstincts-Automation.ps1",
+    "contracts/operator-desktop-boundary.v1.json",
+    "docs/AGENT_OPERATING_RULES.md"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "REPOSITORY_SOURCE_AND_SYNTHETIC_TESTS_NO_NATIVE_PROVIDER_OR_WINDOWS_EFFECT_PROOF",
+  "player_save_control_impact": "No game or save launch/write/kill; OFF blocks agent hook work and runtime dispatch, existing stop marker and protected game process rules remain binding. ON demands explicit operator Windows action and existing two matching game inventory snapshots.",
+  "expected_outcome": "One OFF button blocks multiple current cooperating checkouts in the same Windows user context; no duplicate daemon; no dangerous process kill. Old source still recognizes its local marker, and newer source also the global marker. P94 #343 needs independent Windows host testing.",
+  "negative_tests": [
+    "Global marker from checkout A is visible as STOPPED to checkout B",
+    "Current Windows Cursor hook denies agent actions when shared stop active",
+    "No Python PowerShell fallback writes compatible shared marker and local marker",
+    "Absent LOCALAPPDATA on Windows fails non-authorizing, without pretending global STOP persisted",
+    "Corrupt shared marker cannot be erased by an agent or operator reset without inspection",
+    "No game stop/restart, no player saves touched",
+    "Operator-rearm with stable inventory clears only the approved shared and current local marker, other legacy worktree latches persist"
+  ],
+  "rollback_path": "Revert shared-store changes if Windows native tests regress; keep existing per-checkout stop marker and never discard current host STOP evidence.",
+  "unresolved_unknowns": [
+    "Current live Windows install state and arbitrary unmanaged agent processes not accessible here",
+    "Cross-session host-local provider auth/quotas and native broker enforcement separately owned #353",
+    "Race-safe epoch/lease admission and checkouts with older source versions still require native certification"
+  ],
+  "files_expected": [
+    "scripts/activity_control.py",
+    ".cursor/hooks/operator_boundary.py",
+    "Stop-BetterInstincts-Automation.ps1",
+    "tests/test_activity_control.py",
+    "tests/test_operator_boundary.py",
+    "docs/HARNESS_QUOTA.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decided_at": "2026-12-08",
+  "decided_by": "Foundry #353 cross-worktree OFF gap"
+}
