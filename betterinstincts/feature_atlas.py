@@ -15,7 +15,7 @@ REF = re.compile(r"(?:local:sha256:[0-9a-f]{64}|https://github\.com/EndeavorEver
 ROUTES = {"FUNCTIONAL_TEST", "USER_OPERABILITY", "LIFECYCLE_PROOF"}
 STAGES = {"NATIVE_TESTED", "INSTALLED", "LIVE_CERTIFIED", "BLOCKED", "FAILED"}
 APPLICABILITY = {"APPLICABLE", "NOT_APPLICABLE", "UNKNOWN"}
-PROTECTED_PREFIXES = (".github/", ".cursor/", ".agents/", "contracts/", "scripts/", "docs/AGENT_", "docs/DOCTRINE", "docs/ONTOLOGY", "docs/LIVE_CERT", "docs/VALIDATION", "AGENTS.md", "native_mod/", "tuning/", "compatibility/")
+PROTECTED_PREFIXES = (".github/", ".cursor/", ".agents/", "contracts/", "scripts/", "docs/AGENT_", "docs/DOCTRINE", "docs/ONTOLOGY", "docs/LIVE_CERT", "docs/VALIDATION", "docs/FEATURE_ATLAS", "betterinstincts/feature_atlas.py", "tests/test_feature_atlas.py", "AGENTS.md", "native_mod/", "tuning/", "compatibility/")
 ROUTINE_PREFIXES = ("betterinstincts/", "tests/", "docs/")
 
 
@@ -43,17 +43,25 @@ def time_of(row):
     return stamp.astimezone(timezone.utc)
 
 
-def positive_counts(row):
+def executed_counts(row):
     counts = row.get("tests", {})
-    return (isinstance(counts, dict) and all(type(counts.get(k)) is int for k in ("executed", "passed", "failed", "skipped"))
-            and counts["executed"] > 0 and counts["passed"] == counts["executed"]
-            and counts["failed"] == counts["skipped"] == 0)
+    if (not isinstance(counts, dict) or not all(type(counts.get(k)) is int and counts[k] >= 0 for k in ("executed", "passed", "failed", "skipped"))
+            or counts["executed"] <= 0 or counts["passed"] + counts["failed"] + counts["skipped"] != counts["executed"]):
+        return None
+    return counts
+
+
+def positive_counts(row):
+    counts = executed_counts(row)
+    return bool(counts and counts["passed"] == counts["executed"] and counts["failed"] == counts["skipped"] == 0)
 
 
 def qualify_source(candidate, receipts, verified, eligible_runtimes):
     """One complete authenticated proof route qualifies source, never a host quorum."""
-    if not matches(SHA, candidate.get("sha")) or not unique_ids(candidate.get("function_ids")):
+    if not isinstance(candidate, dict) or not matches(SHA, candidate.get("sha")) or not unique_ids(candidate.get("function_ids")):
         raise ValueError("INVALID_CANDIDATE")
+    if not isinstance(receipts, list) or len(receipts) > 10000 or not isinstance(verified, frozenset) or not all(matches(DIGEST, d) for d in verified):
+        raise ValueError("INVALID_SOURCE_RECEIPTS_OR_TRUST_SET")
     required = set(candidate["function_ids"])
     successes, failures = [], []
     for row in receipts:
@@ -63,14 +71,24 @@ def qualify_source(candidate, receipts, verified, eligible_runtimes):
                 or not unique_ids(row.get("function_ids"))):
             continue
         covered = set(row["function_ids"])
+        route = row["route"]
+        counts = None
+        if route == "FUNCTIONAL_TEST":
+            if not matches(SHA, candidate.get("test_sha")) or row.get("test_sha") != candidate["test_sha"]:
+                continue
+            counts = executed_counts(row)
+            if counts is None:
+                continue
         if row.get("passed") is False and covered & required:
+            if route == "FUNCTIONAL_TEST" and counts["failed"] == 0:
+                continue
+            if route != "FUNCTIONAL_TEST" and row.get("failure_observed") is not True:
+                continue
             failures.append(row["evidence_ref"])
             continue
         if row.get("passed") is not True or not required <= covered:
             continue
-        route = row["route"]
-        if route == "FUNCTIONAL_TEST" and (not matches(SHA, candidate.get("test_sha"))
-                or row.get("test_sha") != candidate["test_sha"] or not positive_counts(row)):
+        if route == "FUNCTIONAL_TEST" and not positive_counts(row):
             continue
         if route == "USER_OPERABILITY" and row.get("user_success_observed") is not True:
             continue

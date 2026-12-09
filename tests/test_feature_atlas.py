@@ -62,7 +62,18 @@ class AtlasTests(unittest.TestCase):
         self.assertEqual(qualify(dict(BASE,route="LIFECYCLE_PROOF",lifecycle_completed=True))["status"],"NOT_QUALIFIED")
 
     def test_applicable_failure_veto(self):
-        self.assertEqual(qualify(BASE,dict(BASE,runtime_id="host-a",passed=False))["status"],"FAILED_APPLICABLE_CHECK")
+        self.assertEqual(qualify(BASE,dict(BASE,runtime_id="host-a",passed=False,tests=dict(executed=2,passed=1,failed=1,skipped=0)))["status"],"FAILED_APPLICABLE_CHECK")
+
+    def test_unexecuted_or_wrong_test_does_not_veto(self):
+        zero=dict(BASE,passed=False,tests=dict(executed=0,passed=0,failed=0,skipped=0))
+        wrong=dict(BASE,passed=False,test_sha=S,tests=dict(executed=2,passed=1,failed=1,skipped=0))
+        self.assertEqual(qualify(BASE,zero,wrong)["status"],"QUALIFIED")
+
+    def test_governance_owner_never_deferred(self):
+        p=dict(PROVIDER,review="NOT_REVIEWED",changed_paths=["docs/FEATURE_ATLAS.md"])
+        r=classify_merge(CANDIDATE,[BASE],p,trust(BASE,p,POLICY),{"linux-ci"},trusted_main_policy=POLICY)
+        self.assertEqual(r["status"],"HOLD")
+        self.assertTrue(r["protected_scope"])
 
     def test_independent_merge_and_hold(self):
         s=qualify(BASE)
@@ -129,6 +140,17 @@ class AtlasTests(unittest.TestCase):
         r=view([HOST],[LIVE,bad],source=source)
         self.assertEqual(r["coverage"][0]["live_certified"],0)
         self.assertEqual(r["features"][0]["source_state"],"MERGED_READBACK")
+
+    def test_projection_recomputes_source_eligibility(self):
+        data={"schema":"betterinstincts.feature-atlas.input/v1","hosts":[],"observations":[],
+              "feature_revisions":{"hunger":S},"source_assessments":{"hunger":{
+                  "candidate":CANDIDATE,"eligible_runtime_ids":["linux-ci"],"receipts":[BASE],
+                  "provider":PROVIDER,"trusted_main_policy":POLICY}}}
+        row=project(REG,data,trust(BASE,PROVIDER,POLICY))["features"][0]
+        self.assertEqual(row["source_qualification"]["status"],"QUALIFIED")
+        self.assertEqual(row["merge_admission"]["status"],"ELIGIBLE_FOR_TRUSTED_PUBLISHER")
+        self.assertEqual(row["source_state"],"UNVERIFIED")
+        self.assertEqual(row["hosts"],[])
 
     def test_no_evidence_no_coverage(self):
         r=view([],[])
