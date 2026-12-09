@@ -52,3 +52,7 @@ Use a repo-local `dist/` for generated packages and local run reports, ignored b
 
 ## Important limitation
 This repository can enforce exact-profile selection and preservation at Git/CI time but **cannot yet automatically detect Sims' in-game version** or install the right `.package`. That adapter must be implemented with real game API/runtime evidence. Do not claim a file exists in the game simply because the offline selector can find its profile.
+
+
+## Third-party mod ecosystem — #356
+Mod Lab release identification and overlap assessment are owned by docs/MOD_MANAGER.md. Catalog-supplied third-party claims and static findings cannot select or modify a certified BetterInstincts profile. Exact game build, platform and source provenance remain required; combination-level gameplay trials remain distinct.

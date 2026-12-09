@@ -737,3 +737,7 @@ P83 → P03 → P141 → P124 → P04 reconciles #329 against independent review
 and closes the source owner gaps in native save load and skill priority.
 Continue with the executable [lab restock handoff](handoff/BI-OLDEST-LAB-RESTOCK.md#verify-the-full-handoff)
 and exact-build Windows proof under #213 and #328.
+
+
+## 2026-12-09 — theoretical Sixth Gear, native mod manager (#356)
+Pinned MoonWake release 1.2.0: P141 → P95 → P82 → P08 → P07 → P124 → P83 → P07 landing. See docs/MOD_MANAGER.md for stage evidence and remaining gates; independent review, local native walker and game proof not observed.

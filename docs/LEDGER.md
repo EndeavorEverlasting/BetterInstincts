@@ -2593,3 +2593,7 @@ gameplay, Save As, native-mod ACK or graceful game exit.
 The parent stays active until independent bounded Windows host proof and
 appropriate merge/readback. No save, game or device mutations were made by
 this source-governance correction.
+
+
+## 2026-12-09 — Native mod manager (#356)
+Issue #356 reconciles original Mod Lab PRs #7–#10 with exact-build compatibility #3/#4. Consultation-first offline candidate adds content-bound release identification, exact dependency and patch claims, static overlap and observation diff; see docs/MOD_MANAGER.md. No real installed manifest, publisher-source verification, native game test, or merge is implied. Preserve BI-002/#171 and prior certification records.

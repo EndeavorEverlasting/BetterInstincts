@@ -1,0 +1,72 @@
+{
+  "schema": "betterinstincts.mod-manager/v1",
+  "owner_issue": 356,
+  "upstream": [
+    "betterinstincts/modlab.py",
+    "betterinstincts/dbpf.py",
+    "betterinstincts/compatibility.py"
+  ],
+  "catalog_schema": "betterinstincts.mod-manager.catalog/v1",
+  "report_schema": "betterinstincts.mod-manager.report/v1",
+  "release_identity": [
+    "mod_id",
+    "version",
+    "sha256"
+  ],
+  "evidence": [
+    "source_url",
+    "observed_on",
+    "exact_build",
+    "platform",
+    "required_packs",
+    "exact_pair_or_configuration_members_and_hashes",
+    "exact_pack_set"
+  ],
+  "authority": "READ_ONLY_NON_GAMEPLAY",
+  "states": [
+    "DISCOVER",
+    "IDENTIFY",
+    "ASSESS",
+    "COMPARE",
+    "REVIEW",
+    "PREVIEW",
+    "ADMIT",
+    "STAGE",
+    "VERIFY",
+    "ROLLBACK",
+    "RECORD"
+  ],
+  "implemented": [
+    "DISCOVER",
+    "IDENTIFY",
+    "ASSESS",
+    "COMPARE"
+  ],
+  "remaining": [
+    "publisher adapters",
+    "persistent local catalog",
+    "independently reviewed exact combination trial evidence",
+    "native app presentation",
+    "authorized reversible update orchestration"
+  ],
+  "bounds": {
+    "max_hash_bytes": 2147483648,
+    "max_single_file_bytes": 67108864,
+    "default_claim_age_days": 30
+  },
+  "forbidden": [
+    "automatic install",
+    "download",
+    "delete",
+    "third party writes",
+    "save modification",
+    "execute mod code",
+    "telemetry",
+    "daemon",
+    "claim game certification from report"
+  ],
+  "verification": {
+    "command": "python -m unittest discover -s tests -p test_mod_manager.py -v",
+    "proof_ceiling": "READ_ONLY_STATIC_CANDIDATES"
+  }
+}
