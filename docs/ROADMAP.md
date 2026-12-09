@@ -526,3 +526,7 @@ own the corresponding exact-build native evidence.
 ## 2026-11-30 — Age-expiring life-stage opportunities
 
 Teen progression has an opt-in, pack-aware policy evaluator in the existing skills/whims cascade: 17 reward, transition-preparation and acne-precaution rows; unknown data and unavailable opportunities remain distinct. No age-up effect or player override. See [BI-LIFE-STAGE](../plans/active/BI-LIFE-STAGE.md). Native identity/pack/progress observation and exact-build validation remain under #336; BI-002 remains active.
+
+
+## Native mod manager — #356 (BI-MODLAB extension)
+First-party ecosystem version/dependency/conflict assessment; portable source candidate, then reviewed source adapters, configuration-scoped trial evidence, app presentation and separately admitted reversible updates. Not a new mandatory BI-002 dependency. See docs/MOD_MANAGER.md.
