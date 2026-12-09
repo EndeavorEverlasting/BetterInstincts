@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime, timezone
-from betterinstincts.feature_atlas import fingerprint, qualify_source, classify_merge, project
+from betterinstincts.feature_atlas import fingerprint, qualify_source, classify_merge, project, audit_inventory
 
 S = "a"*40
 T = "b"*40
@@ -12,11 +12,11 @@ BASE = {"candidate_sha":S,"runtime_id":"linux-ci","route":"FUNCTIONAL_TEST","exe
         "function_ids":["hunger","rollback"],"test_sha":T,"tests":{"executed":2,"passed":2,"failed":0,"skipped":0},"evidence_ref":REF}
 REG = {"schema":"betterinstincts.feature-atlas.registry/v1","inventory_complete":False,"features":[
     {"id":"hunger","name":"Hunger","issue":35,"function_ids":["hunger","rollback"]}]}
-HOST = {"id":"host-a","platform":"windows","game_capable":True,"game_build":"1.121.342.1030",
+HOST = {"id":"host-a","platform":"windows","game_capable":True,"native_adapter_verified":True,"game_build":"1.121.342.1030",
         "artifact_sha256":D,"configuration_sha256":E,"applicability":{"hunger":"APPLICABLE"},"evidence_ref":REF}
 LIVE = {"feature_id":"hunger","host_id":"host-a","stage":"LIVE_CERTIFIED","source_sha":S,"platform":"windows",
         "game_build":HOST["game_build"],"artifact_sha256":D,"configuration_sha256":E,"observed_at":"2026-12-09T12:00:00Z",
-        "original_gameplay_observed":True,"feature_gate_passed":True,"independent_reviewed":True,"player_save_safety_passed":True,
+        "original_gameplay_observed":True,"original_runtime_observed":True,"applicable_safety_passed":True,"feature_gate_passed":True,"independent_reviewed":True,"player_save_safety_passed":True,
         "rollback_verified":True,"function_ids":["hunger","rollback"],"evidence_ref":REF}
 PROVIDER = {"candidate_sha":S,"current_main_sha":T,"evidence_ref":REF,"open_nondraft":True,"mergeable":True,"scope_owned":True,
             "provider_requirements_passed":True,"applicable_safety_passed":True,"no_hold":True,"no_changes_requested":True,"no_executed_failure":True,
@@ -66,23 +66,23 @@ class AtlasTests(unittest.TestCase):
 
     def test_independent_merge_and_hold(self):
         s=qualify(BASE)
-        result=classify_merge(CANDIDATE,s,PROVIDER,trust(PROVIDER,POLICY),trusted_main_policy=POLICY)
+        result=classify_merge(CANDIDATE,[BASE],PROVIDER,trust(BASE,PROVIDER,POLICY),{"linux-ci"},trusted_main_policy=POLICY)
         self.assertEqual(result["status"],"ELIGIBLE_FOR_TRUSTED_PUBLISHER")
         self.assertFalse(result["executes_merge"])
         hold=dict(PROVIDER,no_hold=False)
-        self.assertEqual(classify_merge(CANDIDATE,s,hold,trust(hold,POLICY),trusted_main_policy=POLICY)["status"],"HOLD")
+        self.assertEqual(classify_merge(CANDIDATE,[BASE],hold,trust(BASE,hold,POLICY),{"linux-ci"},trusted_main_policy=POLICY)["status"],"HOLD")
 
     def test_review_fallback_not_approval(self):
         p=dict(PROVIDER,review="NOT_REVIEWED")
-        self.assertEqual(classify_merge(CANDIDATE,qualify(BASE),p,trust(p,POLICY),trusted_main_policy=POLICY)["review"],"REVIEW_DEFERRED_NOT_APPROVED")
+        self.assertEqual(classify_merge(CANDIDATE,[BASE],p,trust(BASE,p,POLICY),{"linux-ci"},trusted_main_policy=POLICY)["review"],"REVIEW_DEFERRED_NOT_APPROVED")
         p=dict(p,changed_paths=["contracts/feature-atlas.v1.json"])
-        self.assertEqual(classify_merge(CANDIDATE,qualify(BASE),p,trust(p,POLICY),trusted_main_policy=POLICY)["status"],"HOLD")
+        self.assertEqual(classify_merge(CANDIDATE,[BASE],p,trust(BASE,p,POLICY),{"linux-ci"},trusted_main_policy=POLICY)["status"],"HOLD")
 
     def test_stale_review_and_main(self):
         p=dict(PROVIDER,review_head_sha=T)
-        self.assertEqual(classify_merge(CANDIDATE,qualify(BASE),p,trust(p,POLICY),trusted_main_policy=POLICY)["status"],"HOLD")
+        self.assertEqual(classify_merge(CANDIDATE,[BASE],p,trust(BASE,p,POLICY),{"linux-ci"},trusted_main_policy=POLICY)["status"],"HOLD")
         p=dict(PROVIDER,current_main_sha=S)
-        self.assertEqual(classify_merge(CANDIDATE,qualify(BASE),p,trust(p,POLICY),trusted_main_policy=POLICY)["status"],"HOLD")
+        self.assertEqual(classify_merge(CANDIDATE,[BASE],p,trust(BASE,p,POLICY),{"linux-ci"},trusted_main_policy=POLICY)["status"],"HOLD")
 
     def test_platform_independence(self):
         h2=dict(HOST,id="host-b",platform="mac")
@@ -100,12 +100,32 @@ class AtlasTests(unittest.TestCase):
         live=dict(LIVE,platform="linux")
         self.assertEqual(view([h],[live])["coverage"][0]["live_certified"],0)
 
+    def test_verified_nontraditional_game_host(self):
+        h=dict(HOST,platform="linux-wine")
+        live=dict(LIVE,platform="linux-wine")
+        self.assertEqual(view([h],[live])["coverage"][0]["live_certified"],1)
+        self.assertEqual(view([dict(h,native_adapter_verified=False)],[live])["coverage"][0]["live_certified"],0)
+
+    def test_prior_candidate_cannot_qualify_merge(self):
+        p=dict(PROVIDER,candidate_sha=T)
+        candidate=dict(CANDIDATE,sha=T)
+        result=classify_merge(candidate,[BASE],p,trust(BASE,p,POLICY),{"linux-ci"},trusted_main_policy=POLICY)
+        self.assertEqual(result["status"],"HOLD")
+        self.assertIn("SOURCE_EVIDENCE",result["blockers"])
+
+    def test_inventory_audit(self):
+        reg=dict(REG,features=[dict(REG["features"][0],paths=["betterinstincts/hunger.py"])])
+        result=audit_inventory(reg,["betterinstincts/hunger.py","betterinstincts/other.py"])
+        self.assertEqual(result["mapped_product_modules"],1)
+        self.assertEqual(result["unmapped_product_modules"],["betterinstincts/other.py"])
+        self.assertFalse(result["coverage_complete"])
+
     def test_rollback_required(self):
         self.assertEqual(view([HOST],[dict(LIVE,rollback_verified=False)])["coverage"][0]["live_certified"],0)
 
     def test_later_failure_supersedes_live_not_source(self):
         bad=dict(LIVE,stage="FAILED",observed_at="2026-12-09T13:00:00Z")
-        source={"candidate_sha":S,"state":"MERGED_READBACK","merge_commit_sha":T,"evidence_ref":REF}
+        source={"candidate_sha":S,"state":"MERGED_READBACK","merge_commit_sha":T,"main_readback_verified":True,"evidence_ref":REF}
         r=view([HOST],[LIVE,bad],source=source)
         self.assertEqual(r["coverage"][0]["live_certified"],0)
         self.assertEqual(r["features"][0]["source_state"],"MERGED_READBACK")

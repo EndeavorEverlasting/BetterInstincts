@@ -22,7 +22,8 @@
       "function_ids": [
         "human-yield",
         "protected-input"
-      ]
+      ],
+      "requires_game": true
     },
     {
       "id": "native-autonomy",
@@ -35,7 +36,8 @@
         "productive-autonomy",
         "player-queue",
         "rollback"
-      ]
+      ],
+      "requires_game": true
     },
     {
       "id": "hunger",
@@ -49,7 +51,8 @@
         "vanilla-modified-trials",
         "player-queue",
         "rollback"
-      ]
+      ],
+      "requires_game": true
     },
     {
       "id": "household-skills",
@@ -61,7 +64,8 @@
       "function_ids": [
         "roster",
         "skill-readback"
-      ]
+      ],
+      "requires_game": true
     },
     {
       "id": "life-stage",
@@ -73,7 +77,8 @@
       "function_ids": [
         "native-observation",
         "bellman-calibration"
-      ]
+      ],
+      "requires_game": true
     },
     {
       "id": "servo-needs",
@@ -85,7 +90,8 @@
       "function_ids": [
         "servo-sensors",
         "moodlet-proof"
-      ]
+      ],
+      "requires_game": true
     },
     {
       "id": "startup",
@@ -97,7 +103,8 @@
       "function_ids": [
         "safe-startup",
         "live-readback"
-      ]
+      ],
+      "requires_game": true
     },
     {
       "id": "upgrade-parts",
@@ -109,7 +116,8 @@
       "function_ids": [
         "native-restock",
         "stock-readback"
-      ]
+      ],
+      "requires_game": true
     },
     {
       "id": "teen-homework",
@@ -122,7 +130,8 @@
       "function_ids": [
         "homework",
         "queue-safety"
-      ]
+      ],
+      "requires_game": true
     },
     {
       "id": "laundry",
@@ -133,7 +142,8 @@
       ],
       "function_ids": [
         "native-washer-recovery"
-      ]
+      ],
+      "requires_game": true
     },
     {
       "id": "quiescence",
@@ -146,7 +156,8 @@
         "stop-latch",
         "mod-quiescence",
         "single-process"
-      ]
+      ],
+      "requires_game": true
     },
     {
       "id": "lab-tandem",
@@ -156,7 +167,8 @@
       "function_ids": [
         "live-certification",
         "governance-admission"
-      ]
+      ],
+      "requires_game": true
     },
     {
       "id": "foundry",
@@ -167,7 +179,8 @@
       ],
       "function_ids": [
         "governance-admission"
-      ]
+      ],
+      "requires_game": false
     },
     {
       "id": "strangler",
@@ -177,7 +190,8 @@
       "function_ids": [
         "decision-graduation",
         "replay"
-      ]
+      ],
+      "requires_game": false
     },
     {
       "id": "mod-manager",
@@ -188,7 +202,8 @@
         "release-identity",
         "compatibility-assessment",
         "rollback"
-      ]
+      ],
+      "requires_game": true
     },
     {
       "id": "feature-atlas",
@@ -201,7 +216,8 @@
         "atlas-projection",
         "source-qualification",
         "merge-admission"
-      ]
+      ],
+      "requires_game": false
     }
   ],
   "governance": {
@@ -223,6 +239,7 @@
       "unverified-host-enrollment"
     ],
     "certification": "EXACT_SOURCE_HOST_GAME_BUILD_ARTIFACT_CONFIG_ORIGINAL_REVIEW",
-    "upstream_authentication": "REQUIRED_SEPARATE_ADAPTER"
+    "upstream_authentication": "REQUIRED_SEPARATE_ADAPTER",
+    "platform_admission": "ACTUAL_VERIFIED_NATIVE_ADAPTER_AND_FEATURE_GATE_NOT_OS_LABEL"
   }
 }

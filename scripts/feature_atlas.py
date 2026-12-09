@@ -1,8 +1,9 @@
 """Print a sanitized Feature Atlas; never enroll a host or execute a merge."""
 import argparse
 import json
+import subprocess
 from pathlib import Path
-from betterinstincts.feature_atlas import project
+from betterinstincts.feature_atlas import project, audit_inventory
 
 
 def read(path):
@@ -18,13 +19,19 @@ def main(argv=None):
     parser.add_argument("--registry", default="contracts/feature-atlas.v1.json")
     parser.add_argument("--input", help="Explicit sanitized host/provider observations")
     parser.add_argument("--verified-digests", help="Separate trusted adapter output; NEVER self-attest from input")
+    parser.add_argument("--audit-repo", action="store_true", help="Audit tracked repository product paths, never game files")
     args = parser.parse_args(argv)
     try:
         data = read(args.input) if args.input else {"schema":"betterinstincts.feature-atlas.input/v1","hosts":[],"observations":[]}
         verified = frozenset(read(args.verified_digests)) if args.verified_digests else frozenset()
-        print(json.dumps(project(read(args.registry), data, verified), indent=2, sort_keys=True))
+        registry = read(args.registry)
+        result = project(registry, data, verified)
+        if args.audit_repo:
+            paths = subprocess.check_output(["git","ls-files","-z"], cwd=Path(__file__).resolve().parents[1], text=True).split("\0")
+            result["inventory_audit"] = audit_inventory(registry, paths)
+        print(json.dumps(result, indent=2, sort_keys=True))
         return 0
-    except (ValueError, TypeError, KeyError, AttributeError, OSError):
+    except (ValueError, TypeError, KeyError, AttributeError, OSError, subprocess.CalledProcessError):
         print(json.dumps({"status":"BLOCKED","reason":"INVALID_OR_UNREADABLE_ATLAS_INPUT"}))
         return 2
 

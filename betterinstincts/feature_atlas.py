@@ -77,7 +77,7 @@ def qualify_source(candidate, receipts, verified, eligible_runtimes):
         if route == "LIFECYCLE_PROOF" and not (row.get("lifecycle_completed") is True and row.get("effect_readback_verified") is True):
             continue
         successes.append({"route": route, "runtime_id": row["runtime_id"], "evidence_ref": row["evidence_ref"]})
-    return {"status": "FAILED_APPLICABLE_CHECK" if failures else "QUALIFIED" if successes else "NOT_QUALIFIED",
+    return {"candidate_sha": candidate["sha"], "status": "FAILED_APPLICABLE_CHECK" if failures else "QUALIFIED" if successes else "NOT_QUALIFIED",
             "proofs": successes, "failures": sorted(set(failures)), "platform_quorum_required": False}
 
 
@@ -93,8 +93,9 @@ def protected_paths(paths):
     return False
 
 
-def classify_merge(candidate, source, provider, verified, *, trusted_main_policy=None):
-    """Return eligibility only. Provider/host adapters must authenticate all inputs."""
+def classify_merge(candidate, receipts, provider, verified, eligible_runtimes, *, trusted_main_policy=None):
+    """Recompute qualification from exact trusted receipts; never accept a caller verdict."""
+    source = qualify_source(candidate, receipts, verified, eligible_runtimes)
     blocked = []
     if source.get("status") != "QUALIFIED":
         blocked.append("SOURCE_EVIDENCE")
@@ -196,10 +197,10 @@ def project(registry, payload, verified=frozenset(), *, now=None):
                 result = "STALE_CONTEXT"
             elif applicability != "APPLICABLE":
                 result = "APPLICABILITY_UNVERIFIED"
-            elif stage in {"NATIVE_TESTED","INSTALLED","LIVE_CERTIFIED"} and (h.get("game_capable") is not True or h["platform"] not in {"windows","mac"}):
+            elif stage in {"NATIVE_TESTED","INSTALLED","LIVE_CERTIFIED"} and (h.get("native_adapter_verified") is not True or (f.get("requires_game", True) and h.get("game_capable") is not True)):
                 result = "NATIVE_HOST_REQUIRED"
-            elif stage == "LIVE_CERTIFIED" and not (row.get("original_gameplay_observed") is True and row.get("feature_gate_passed") is True and row.get("independent_reviewed") is True and row.get("player_save_safety_passed") is True and row.get("rollback_verified") is True and unique_ids(row.get("function_ids")) and set(f["function_ids"]) <= set(row["function_ids"])):
-                result = "GAME_GATE_UNPROVEN"
+            elif stage == "LIVE_CERTIFIED" and not (row.get("original_runtime_observed") is True and row.get("feature_gate_passed") is True and row.get("independent_reviewed") is True and row.get("applicable_safety_passed") is True and unique_ids(row.get("function_ids")) and set(f["function_ids"]) <= set(row["function_ids"]) and (not f.get("requires_game", True) or (row.get("original_gameplay_observed") is True and row.get("player_save_safety_passed") is True and row.get("rollback_verified") is True))):
+                result = "LIVE_GATE_UNPROVEN"
             else:
                 result = "VERIFIED"
             statuses[stage] = result
@@ -215,9 +216,23 @@ def project(registry, payload, verified=frozenset(), *, now=None):
         fid = f["id"]
         source = payload.get("source_records", {}).get(fid, {})
         src_verified = (trusted(source, verified) and source.get("candidate_sha") == revisions.get(fid) and source.get("state") in {"CANDIDATE","SOURCE_TESTED","MERGED_READBACK"}
-                        and (source["state"] != "MERGED_READBACK" or matches(SHA, source.get("merge_commit_sha"))))
+                        and (source["state"] != "MERGED_READBACK" or (matches(SHA, source.get("merge_commit_sha")) and source.get("main_readback_verified") is True)))
+        assessment = payload.get("source_assessments", {}).get(fid)
+        qualification, admission = None, None
+        if assessment is not None:
+            candidate = assessment["candidate"]
+            if candidate.get("sha") != revisions.get(fid) or set(candidate.get("function_ids", [])) != set(f["function_ids"]):
+                raise ValueError("ASSESSMENT_SCOPE_MISMATCH")
+            runtimes = assessment["eligible_runtime_ids"]
+            if not unique_ids(runtimes):
+                raise ValueError("INVALID_ELIGIBLE_RUNTIMES")
+            receipts = assessment["receipts"]
+            qualification = qualify_source(candidate, receipts, verified, set(runtimes))
+            admission = classify_merge(candidate, receipts, assessment.get("provider", {}), verified, set(runtimes),
+                                       trusted_main_policy=assessment.get("trusted_main_policy"))
         rows.append({"id":fid,"name":f["name"],"issue":f["issue"],"source_sha":revisions.get(fid),
                      "source_state":source["state"] if src_verified else "UNVERIFIED",
+                     "source_qualification": qualification, "merge_admission": admission,
                      "hosts":[cell(f,h) for h in hosts]})
     coverage = []
     for h in hosts:
@@ -229,3 +244,13 @@ def project(registry, payload, verified=frozenset(), *, now=None):
                          "live_fraction":live/len(applicable) if applicable else None,"denominator_partial":bool(unknown or not registry.get("inventory_complete"))})
     return {"schema":"betterinstincts.feature-atlas.view/v1","version":VERSION,"inventory_complete":registry.get("inventory_complete") is True,
             "features":rows,"coverage":coverage,"proof_ceiling":"READ_ONLY_PROJECTION_REQUIRES_ORIGINAL_PROVIDER_AND_HOST_AUTHENTICATION"}
+
+
+def audit_inventory(registry, tracked_paths):
+    """Expose unmapped source and missing declared paths; no filesystem discovery."""
+    tracked = {p for p in tracked_paths if p.startswith("betterinstincts/") and p.endswith(".py") and not p.endswith("/__init__.py")}
+    declared = {p for row in registry["features"] for p in row.get("paths", [])}
+    return {"tracked_product_modules": len(tracked), "mapped_product_modules": len(tracked & declared),
+            "unmapped_product_modules": sorted(tracked - declared),
+            "declared_paths_not_tracked": sorted(declared - set(tracked_paths)),
+            "coverage_complete": bool(registry.get("inventory_complete") and not tracked - declared and not declared - set(tracked_paths))}
