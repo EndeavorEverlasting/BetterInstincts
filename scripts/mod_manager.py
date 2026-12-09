@@ -25,10 +25,11 @@ def main(argv=None):
     parser.add_argument('--pack', action='append', default=[])
     parser.add_argument('--as-of', default=date.today().isoformat())
     parser.add_argument('--previous')
+    parser.add_argument('--focus-mod', default='betterinstincts')
     args = parser.parse_args(argv)
     try:
         result = scan(args.mods_root, read_json(args.catalog), build=args.game_build,
-                      platform=args.platform, packs=args.pack, as_of=args.as_of)
+                      platform=args.platform, packs=args.pack, as_of=args.as_of, focus_mod_id=args.focus_mod)
         if args.previous:
             result['identity_changes'] = compare_reports(read_json(args.previous), result)
     except (ValueError, OSError, KeyError, TypeError, AttributeError, OverflowError):

@@ -53,7 +53,28 @@ def _catalog(catalog, today):
                 raise ValueError("AMBIGUOUS_LATEST_RELEASE")
             latest[key[0]] = key
         releases[key] = row
-    return releases, latest
+    combinations = []
+    claims = catalog.get("coexistence_claims", [])
+    if not isinstance(claims, list) or len(claims) > MAX_RELEASES:
+        raise ValueError("INVALID_COEXISTENCE_CLAIMS")
+    for claim in claims:
+        scope = claim["scope"]
+        members = claim["members"]
+        if scope not in {"pair", "configuration"} or not isinstance(members, list) or len(members) < 2 or (scope == "pair" and len(members) != 2):
+            raise ValueError("INVALID_COEXISTENCE_SCOPE")
+        identities = set()
+        for member in members:
+            key = (member["mod_id"], member["version"])
+            if key not in releases or key in identities or set(member["sha256"]) != set(releases[key]["sha256"]):
+                raise ValueError("INVALID_COEXISTENCE_IDENTITY")
+            identities.add(key)
+        if len({m for m, _ in identities}) != len(identities):
+            raise ValueError("AMBIGUOUS_COEXISTENCE_MEMBERS")
+        if not BUILD.fullmatch(claim["build"]) or claim["platform"] not in {"windows", "mac"} or claim["status"] not in {"compatible", "incompatible"} or not isinstance(claim["packs"], list) or not all(isinstance(x, str) and x for x in claim["packs"]):
+            raise ValueError("INVALID_COEXISTENCE_CONTEXT")
+        _source(claim, today)
+        combinations.append((frozenset(identities), claim))
+    return releases, latest, combinations
 
 
 def fingerprint_inventory(root, inventory):
@@ -101,12 +122,12 @@ def fingerprint_inventory(root, inventory):
     return {**inventory, "items": items}
 
 
-def assess(inventory, catalog, *, build, platform, packs, as_of, max_age_days=30):
+def assess(inventory, catalog, *, build, platform, packs, as_of, max_age_days=30, focus_mod_id="betterinstincts"):
     """Publisher claims and structural overlap are advisory, never game proof."""
     today = date.fromisoformat(as_of)
     if not BUILD.fullmatch(build) or platform not in {"windows", "mac"} or not 1 <= max_age_days <= 365 or not isinstance(packs, (list, tuple)) or not all(isinstance(p, str) and p for p in packs):
         raise ValueError("INVALID_CONTEXT")
-    releases, latest = _catalog(catalog, today)
+    releases, latest, combinations = _catalog(catalog, today)
     by_hash = defaultdict(list)
     keys = defaultdict(set)
     incomplete = bool(inventory.get("findings"))
@@ -149,7 +170,26 @@ def assess(inventory, catalog, *, build, platform, packs, as_of, max_age_days=30
     unknown = sorted(item["path"] for item in inventory["items"] if item.get("sha256") not in hash_owners or not any(k in known for k in hash_owners[item["sha256"]]))
     partial = sorted([{"mod_id": k[0], "version": k[1]} for k, row in releases.items() if k not in matched and set(row["sha256"]).intersection(by_hash)], key=lambda x:(x["mod_id"],x["version"]))
     overlaps = [{"tgi": list(k), "providers": sorted(v)} for k,v in sorted(keys.items()) if len(v)>1]
-    return {"schema": "betterinstincts.mod-manager.report/v1", "context": {"build": build,"platform": platform,"packs": sorted(set(packs)),"as_of": as_of}, "releases": rows, "unknown_files": unknown,"partial_releases": partial,"resource_overlap_candidates": overlaps,"module_overlap_candidates": inventory.get("module_overlap_candidates", []),"inventory_incomplete": incomplete,"coexistence": "REVIEW_REQUIRED" if incomplete or unknown or partial or overlaps or inventory.get("module_overlap_candidates") or any(r["game_claim"] != "CATALOG_CLAIM_COMPATIBLE" or any(d["status"] != "SATISFIED" for d in r["dependencies"]) for r in rows) else "NO_STATIC_BLOCKER_OBSERVED", "gameplay_certified": False,"mutation_authorized": False,"claim_provenance": "OPERATOR_SUPPLIED_CATALOG_NOT_INDEPENDENTLY_VERIFIED", "scan_atomic": False}
+    applicable = defaultdict(list)
+    for members, claim in combinations:
+        if (members.issubset(known) and claim["build"] == build and claim["platform"] == platform
+                and set(claim["packs"]) == set(packs) and _source(claim, today) <= max_age_days
+                and (claim["scope"] == "pair" or (members == known and not incomplete and not unknown and not partial))):
+            applicable[(claim["scope"], members)].append(claim)
+    def claim_status(claims):
+        values = {c["status"] for c in claims}
+        if len(values) > 1:
+            return "CONTRADICTORY_CLAIMS"
+        return "CATALOG_CLAIM_" + next(iter(values)).upper() if values else "UNKNOWN"
+    focus = [k for k in known if k[0] == focus_mod_id]
+    pairs = []
+    if len(focus) == 1:
+        for other in sorted(known - set(focus)):
+            claims = applicable.get(("pair", frozenset([focus[0], other])), [])
+            pairs.append({"mod_id": other[0], "version": other[1], "status": claim_status(claims), "sources": sorted({c["source_url"] for c in claims})})
+    whole = applicable.get(("configuration", frozenset(known)), [])
+    incompatible = any(claim_status(c) in {"CATALOG_CLAIM_INCOMPATIBLE", "CONTRADICTORY_CLAIMS"} for c in applicable.values())
+    return {"schema": "betterinstincts.mod-manager.report/v1", "context": {"build": build,"platform": platform,"packs": sorted(set(packs)),"as_of": as_of}, "releases": rows, "unknown_files": unknown,"partial_releases": partial,"resource_overlap_candidates": overlaps,"module_overlap_candidates": inventory.get("module_overlap_candidates", []),"inventory_incomplete": incomplete,"focus_mod_id": focus_mod_id, "pair_assessments": pairs, "configuration_claim": claim_status(whole), "configuration_sources": sorted({c["source_url"] for c in whole}), "coexistence": "REVIEW_REQUIRED" if incompatible or incomplete or unknown or partial or overlaps or inventory.get("module_overlap_candidates") or any(r["game_claim"] != "CATALOG_CLAIM_COMPATIBLE" or any(d["status"] != "SATISFIED" for d in r["dependencies"]) for r in rows) else "NO_STATIC_BLOCKER_OBSERVED", "gameplay_certified": False,"mutation_authorized": False,"claim_provenance": "OPERATOR_SUPPLIED_CATALOG_NOT_INDEPENDENTLY_VERIFIED", "scan_atomic": False}
 
 
 def compare_reports(previous, current):

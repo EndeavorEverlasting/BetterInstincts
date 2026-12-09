@@ -32,3 +32,6 @@ BetterInstincts improves Sims 4 autonomy across all six adult needs, then sustai
     python scripts/check_tracked_assets.py
 
 Require explicit BLOCKED/nonzero for invalid roots and exceeded scan budgets. Never claim DBPF resource conflicts, skill callbacks, working Sims API hooks, playable mod or game compatibility from file metadata alone.
+
+## 2026-12-09 — native mod manager extension (#356)
+Continue within BI-MODLAB (no new tooling ID). Draft PR #357 adds the content-bound release and combination report, with exact pair/whole-set claim provenance. Canonical entrypoint: docs/MOD_MANAGER.md and `python -m scripts.mod_manager --help`. Preserve existing handoff and live BI-002. Follow-on gates: verified publisher import, immutable local catalog history, actual local mod census, disposable combination and rollback trials, first-party UI, admitted reversible updates. No live game or third-party mutations implied.

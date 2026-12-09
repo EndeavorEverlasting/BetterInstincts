@@ -18,7 +18,9 @@
     "observed_on",
     "exact_build",
     "platform",
-    "required_packs"
+    "required_packs",
+    "exact_pair_or_configuration_members_and_hashes",
+    "exact_pack_set"
   ],
   "authority": "READ_ONLY_NON_GAMEPLAY",
   "states": [
@@ -43,7 +45,7 @@
   "remaining": [
     "publisher adapters",
     "persistent local catalog",
-    "exact combination trial evidence",
+    "independently reviewed exact combination trial evidence",
     "native app presentation",
     "authorized reversible update orchestration"
   ],

@@ -75,6 +75,26 @@ class ManagerTests(unittest.TestCase):
         a=report([item('a.package', A)],catalog)
         b=report([item('b.package', B)],catalog)
         self.assertEqual(compare_reports(a,b),[dict(mod_id='mod',previously_identified='1',currently_identified='2')])
+    def test_exact_pair_and_configuration_claims(self):
+        members=[dict(mod_id='betterinstincts',version='1',sha256=[A]),dict(mod_id='other',version='2',sha256=[B])]
+        claim=dict(members=members,scope='pair',build=CTX['build'],platform='windows',packs=[],status='incompatible',**SOURCE)
+        catalog=dict(schema=SCHEMA,releases=[release('betterinstincts','1',[A]),release('other','2',[B])],coexistence_claims=[claim,dict(claim,scope='configuration',status='compatible')])
+        inv=dict(items=[item('a.package', A),item('b.package', B)])
+        r=assess(inv,catalog,**CTX)
+        self.assertEqual(r['pair_assessments'][0]['status'],'CATALOG_CLAIM_INCOMPATIBLE')
+        self.assertEqual(r['configuration_claim'],'CATALOG_CLAIM_COMPATIBLE')
+        self.assertEqual(r['coexistence'],'REVIEW_REQUIRED')
+        self.assertFalse(r['gameplay_certified'])
+        r=assess(dict(items=inv['items']+[item('unknown.package',C)]),catalog,**CTX)
+        self.assertEqual(r['configuration_claim'],'UNKNOWN')
+        self.assertEqual(r['pair_assessments'][0]['status'],'CATALOG_CLAIM_INCOMPATIBLE')
+        r=assess(inv,catalog,**(CTX | dict(packs=['EP01'])))
+        self.assertEqual(r['configuration_claim'],'UNKNOWN')
+        self.assertEqual(r['pair_assessments'][0]['status'],'UNKNOWN')
+    def test_combination_hash_mismatch_rejected(self):
+        claim=dict(members=[dict(mod_id='betterinstincts',version='1',sha256=[C]),dict(mod_id='other',version='2',sha256=[B])],scope='pair',build=CTX['build'],platform='windows',packs=[],status='compatible',**SOURCE)
+        with self.assertRaises(ValueError):
+            assess(dict(items=[]),dict(schema=SCHEMA,releases=[release('betterinstincts','1',[A]),release('other','2',[B])],coexistence_claims=[claim]),**CTX)
     def test_path_escape_rejected(self):
         with TemporaryDirectory() as tmp:
             root=Path(tmp)/'Mods';root.mkdir()
