@@ -1,0 +1,228 @@
+{
+  "schema": "betterinstincts.feature-atlas.registry/v1",
+  "version": "1.0.0",
+  "inventory_complete": false,
+  "owner_issue": 358,
+  "upstream": {
+    "repository": "EndeavorEverlasting/Moonwake",
+    "contract": "src/tokencorridor/interface/topology/contracts/platform-feature-atlas.v1.json",
+    "version": "1.2.0",
+    "blob_sha": "9b774565aa121e8f3a9b32f73dc8837ba3daef1a",
+    "standing_authority_blob_sha": "57e76da48ff6bdfbdf1ae6b47d8211dd4c349fd4"
+  },
+  "features": [
+    {
+      "id": "human-handoff",
+      "name": "Player / agent control handoff",
+      "issue": 35,
+      "paths": [
+        "betterinstincts/player_presence.py",
+        "betterinstincts/effect_authority.py"
+      ],
+      "function_ids": [
+        "human-yield",
+        "protected-input"
+      ]
+    },
+    {
+      "id": "native-autonomy",
+      "name": "Native autonomy and player queue protection",
+      "issue": 171,
+      "paths": [
+        "betterinstincts/autonomy_moderation.py"
+      ],
+      "function_ids": [
+        "productive-autonomy",
+        "player-queue",
+        "rollback"
+      ]
+    },
+    {
+      "id": "hunger",
+      "name": "Hunger certification (BI-002)",
+      "issue": 35,
+      "paths": [
+        "scripts/live_cert.py",
+        "plans/active/BI-002.execution.v1.json"
+      ],
+      "function_ids": [
+        "vanilla-modified-trials",
+        "player-queue",
+        "rollback"
+      ]
+    },
+    {
+      "id": "household-skills",
+      "name": "Household skill max",
+      "issue": 328,
+      "paths": [
+        "betterinstincts/household_skill_max.py"
+      ],
+      "function_ids": [
+        "roster",
+        "skill-readback"
+      ]
+    },
+    {
+      "id": "life-stage",
+      "name": "Life-stage progression",
+      "issue": 336,
+      "paths": [
+        "betterinstincts/life_stage_progression.py"
+      ],
+      "function_ids": [
+        "native-observation",
+        "bellman-calibration"
+      ]
+    },
+    {
+      "id": "servo-needs",
+      "name": "Servo needs",
+      "issue": 235,
+      "paths": [
+        "betterinstincts/need_services.py"
+      ],
+      "function_ids": [
+        "servo-sensors",
+        "moodlet-proof"
+      ]
+    },
+    {
+      "id": "startup",
+      "name": "New Game / CAS / Live bootstrap",
+      "issue": 220,
+      "paths": [
+        "scripts/smart_start.py"
+      ],
+      "function_ids": [
+        "safe-startup",
+        "live-readback"
+      ]
+    },
+    {
+      "id": "upgrade-parts",
+      "name": "Native upgrade-parts restock",
+      "issue": 213,
+      "paths": [
+        "betterinstincts/computer_upgrade_parts.py"
+      ],
+      "function_ids": [
+        "native-restock",
+        "stock-readback"
+      ]
+    },
+    {
+      "id": "teen-homework",
+      "name": "Teen homework and queue capacity",
+      "issue": 132,
+      "paths": [
+        "betterinstincts/teen_homework.py",
+        "betterinstincts/queue_capacity.py"
+      ],
+      "function_ids": [
+        "homework",
+        "queue-safety"
+      ]
+    },
+    {
+      "id": "laundry",
+      "name": "Laundry native recovery",
+      "issue": 279,
+      "paths": [
+        "betterinstincts/household_upkeep.py"
+      ],
+      "function_ids": [
+        "native-washer-recovery"
+      ]
+    },
+    {
+      "id": "quiescence",
+      "name": "Independent automation/mod quiescence",
+      "issue": 343,
+      "paths": [
+        "scripts/activity_control.py"
+      ],
+      "function_ids": [
+        "stop-latch",
+        "mod-quiescence",
+        "single-process"
+      ]
+    },
+    {
+      "id": "lab-tandem",
+      "name": "LabLab Tandem Pilot",
+      "issue": 348,
+      "paths": [],
+      "function_ids": [
+        "live-certification",
+        "governance-admission"
+      ]
+    },
+    {
+      "id": "foundry",
+      "name": "Governance liberalization",
+      "issue": 349,
+      "paths": [
+        "docs/AGENT_OPERATING_RULES.md"
+      ],
+      "function_ids": [
+        "governance-admission"
+      ]
+    },
+    {
+      "id": "strangler",
+      "name": "Strangler commons",
+      "issue": 350,
+      "paths": [],
+      "function_ids": [
+        "decision-graduation",
+        "replay"
+      ]
+    },
+    {
+      "id": "mod-manager",
+      "name": "Native Mod Manager",
+      "issue": 356,
+      "paths": [],
+      "function_ids": [
+        "release-identity",
+        "compatibility-assessment",
+        "rollback"
+      ]
+    },
+    {
+      "id": "feature-atlas",
+      "name": "Cross-platform Feature Atlas",
+      "issue": 358,
+      "paths": [
+        "betterinstincts/feature_atlas.py"
+      ],
+      "function_ids": [
+        "atlas-projection",
+        "source-qualification",
+        "merge-admission"
+      ]
+    }
+  ],
+  "governance": {
+    "routine_merge": "STANDING_AUTHORITY_HARNESS_NEUTRAL",
+    "one_runtime_qualifies_source": true,
+    "functional_routes": [
+      "FUNCTIONAL_TEST",
+      "USER_OPERABILITY",
+      "LIFECYCLE_PROOF"
+    ],
+    "protected_authority": "TASK_SPECIFIC_AND_INDEPENDENT_REVIEW",
+    "routine_fallback": "TRUSTED_MAIN_ONLY_NARROW_TESTS_DOCS",
+    "never": [
+      "direct-main-push",
+      "force-push",
+      "provider-bypass",
+      "game-effect-from-source-test",
+      "automatic-install",
+      "unverified-host-enrollment"
+    ],
+    "certification": "EXACT_SOURCE_HOST_GAME_BUILD_ARTIFACT_CONFIG_ORIGINAL_REVIEW",
+    "upstream_authentication": "REQUIRED_SEPARATE_ADAPTER"
+  }
+}

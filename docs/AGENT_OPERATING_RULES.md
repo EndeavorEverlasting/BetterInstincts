@@ -1,5 +1,9 @@
 # Mandatory detailed agent operating rules
 
+## Cross-host Feature Atlas and standing source integration (#358)
+
+Read `docs/FEATURE_ATLAS.md` and `contracts/feature-atlas.v1.json`. One eligible authenticated runtime may qualify exact-source functional test OR witnessed user operability OR lifecycle proof; other hosts are not a merge quorum. Routine eligible source integration is standing, harness-neutral authority: do not ask the operator again per commit/push/PR/merge. Preserve exact-head safety, review (or narrowly admitted trusted-main deferred routine review), provider requirements, explicit HOLD, scope, and main readback. Protected governance/effect paths retain task-specific authority and independent review. Distinguish merged source from each host's exact build/artifact/configuration native test, installation and live certification. No change to player, save, STOP, native-gameplay or peripheral protection. Source qualification never grants gameplay effects.
+
 Read with the compact root AGENTS.md before edits. These existing detailed rules remain binding; the root routes to this owner to meet its enforced size budget.
 
 # BetterInstincts — canonical agent entrypoint

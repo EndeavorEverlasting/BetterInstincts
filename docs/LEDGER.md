@@ -1,5 +1,9 @@
 ## 2026-11-29 — Markov transition forecasts (policy-only)
 
+## 2026-12-09 — Cross-platform Feature Atlas (#358)
+
+Adapt MoonWake 1.2.0 atlas and harness-neutral source integration for BetterInstincts. See `docs/FEATURE_ATLAS.md`. Partial issue-owned registry and read-only projection, exact-context host evidence and source admission candidate; independent live/merge proof remains distinct. Preserve BI-002 and existing issue owners #349/#348/#350/#343/#356.
+
 [Markov transition policy](MARKOV_TRANSITION.md) adds reviewed, bounded conditional success estimates to the existing Bellman and shared microsystem math paths. Historical evidence stays with its existing owners. Sparse, stale or inferior estimates fall back to the existing probability; no game control is granted. PR #332's initial integrated candidate passed offline and independent desktop-safety CI; fresh exact-head checks and review are required after any change. A qualified observation producer, empirical calibration and native exact-build proof remain open; #171 owns native integration. BI-002 is not closed.
 
 ## 2026-11-19 — Reuse the containerized CLI for profile Play

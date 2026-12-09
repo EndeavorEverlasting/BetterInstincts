@@ -1,5 +1,9 @@
 ## 2026-11-16 — MoonWake Closers for Fame
 
+## 2026-12-09 — Sixth Gear Feature Atlas (#358)
+
+Current MoonWake 1.2.0 chain P141 → P95 → P82 → P08 → P07 → P124 → P83 → P07 landing. See `docs/FEATURE_ATLAS.md`; theoretical/source work is not the native walker or live game proof. Exact-head independent review remains a separate gate.
+
 The ordered walk **P83 → P03 → P141 → P124 → P04** independently verified
 #302 and hardened Fame goal, same-drone identity, callback priority and
 stream completion evidence. The only live lane is the exact-build Windows
