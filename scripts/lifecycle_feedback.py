@@ -89,6 +89,15 @@ def project(registry, run):
                    "occurrence": digest([run["run_id"], run["source_sha"], fingerprint]),
                    "recurrence_key": digest([row["feature"], row["function"], step, row["gap"]]),
                    "evidence_digest": row["evidence_digest"]}
+        # Reporting obligations survive a primary HOLD or evidence-recovery route.
+        if row["required_report"]:
+            finding["required_report_pending"] = True
+        if route == "NATIVE_CERTIFICATION_REQUIRED":
+            finding["routing_issue"] = 360
+        elif route == "ATLAS_OWNER_TRIAGE":
+            finding["routing_issue"] = 361
+        elif route == "STRANGLER_CLASSIFY":
+            finding["routing_issue"] = 350
         if route == "STRANGLER_CLASSIFY":
             finding["strangler_input"] = {key: row[key] for key in ("authority", "evidence", "effect", "signal", "ready_parent", "required_report")}
         findings.append(finding)
