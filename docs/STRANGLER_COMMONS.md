@@ -21,3 +21,15 @@ Feed the actual owning-workflow JSON input through stdin to `python -m scripts.s
 Observe -> code in the actual owning module -> focused regression and real input/output test -> shadow parity -> applicable independent native/provider verification -> authorized cutover. Preserve fallback and rollback, requalify after source/capability drift, reconcile unknown effects before retry. No cross-parent transfer of authority or evidence. Existing native and gameplay protections remain intact; no new scheduler, hidden telemetry, game permission or parallel ledger. Review the specific accepted product before claiming completion. Native host, harness installation, provider merge and real yield each require separate proof.
 
 Run `python -m unittest discover -s tests -p test_strangler_commons.py -v` and the repository's semantic preflight/chronology and applicable independent validators before promotion. This common classifier is a source-level first slice; automatic workflow and host consumption and actual paired trials are separate acceptance gates in #350.
+
+## 2026-12-11 — Closers regression repair
+
+A ready parent takes priority over an unrelated known recipe. When the primary
+effect is held, denied, or requires reconciliation/evidence recovery, retain
+`required_report_pending` as a separate advisory obligation; it grants no
+communication or effect authority. Compare matched normal/recovery trials only
+for applicable graduation candidates; no missing-trial veto on unrelated parent
+work. Preserve original consultation history. The prior CI failure on this PR
+used stale PR_BASE_SHA a850e85a... and audited unrelated mainline squash
+5f5fca025... (#354); the provider base was refreshed to ec4636f297... before
+this revision. Fresh CI must validate the actual candidate and current base.
