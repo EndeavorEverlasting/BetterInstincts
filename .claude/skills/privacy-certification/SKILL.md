@@ -14,11 +14,12 @@ Run from the repository root, on the exact scoped feature checkout. Do not open 
 ```sh
 python -m scripts.privacy_certification doctor
 python -m scripts.privacy_certification canary
+python -m scripts.privacy_certification benchmark --iterations 20
 python -m unittest tests.test_privacy_guard tests.test_privacy_certification -v
 python -m scripts.privacy_certification publication
 ```
 
-The checker emits bounded reason codes, not matched content. If `doctor` says hooks are not installed, stop *publication*; report `GIT_HOOKS_NOT_INSTALLED`, rather than disabling the hook. The operator or authorized local host may configure `git config --local core.hooksPath .githooks` in that checkout. The agent must not modify global Git or Claude preferences.
+The benchmark reports bounded in-process synthetic p50/p95/p99 latency only, never real Claude latency or Windows host proof. The checker emits bounded reason codes, not matched content. If `doctor` says hooks are not installed, stop *publication*; report `GIT_HOOKS_NOT_INSTALLED`, rather than disabling the hook. The operator or authorized local host may configure `git config --local core.hooksPath .githooks` in that checkout. The agent must not modify global Git or Claude preferences.
 
 Use the original Git hooks for stage/commit/push; `publication` checks all tracked and pending Git blobs plus outgoing commits. It does NOT approve raw issue/PR/comment bodies: those need controlled receipts and provider-level review. Run `receipt --receipt-file LOCAL_JSON` only on an explicitly structured document using the machine-contract allowlist; unknown fields must reject.
 
