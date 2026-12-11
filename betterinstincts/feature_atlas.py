@@ -17,6 +17,13 @@ STAGES = {"NATIVE_TESTED", "INSTALLED", "LIVE_CERTIFIED", "BLOCKED", "FAILED"}
 APPLICABILITY = {"APPLICABLE", "NOT_APPLICABLE", "UNKNOWN"}
 PROTECTED_PREFIXES = (".github/", ".cursor/", ".agents/", "contracts/", "scripts/", "docs/AGENT_", "docs/DOCTRINE", "docs/ONTOLOGY", "docs/LIVE_CERT", "docs/VALIDATION", "docs/FEATURE_ATLAS", "betterinstincts/feature_atlas.py", "tests/test_feature_atlas.py", "AGENTS.md", "native_mod/", "tuning/", "compatibility/")
 ROUTINE_PREFIXES = ("betterinstincts/", "tests/", "docs/")
+# Existing policy/effect owners cannot be classified as routine solely by provider metadata.
+PROTECTED_PRODUCT_OWNERS = frozenset({
+    "effect_authority", "player_presence", "control_handoff", "live_host_ops",
+    "lot_boundary", "agent_control_runner", "control_discovery", "host_listener",
+    "workflow_interop", "scene_intelligence", "save_safety", "operator_boundary",
+    "peripheral_boundary", "native_gameplay_authority", "cooperative_screen_queue",
+})
 
 
 def matches(pattern, value):
@@ -79,7 +86,8 @@ def qualify_source(candidate, receipts, verified, eligible_runtimes):
             counts = executed_counts(row)
             if counts is None:
                 continue
-        if row.get("passed") is False and covered & required:
+        failed_exact = route == "FUNCTIONAL_TEST" and counts["failed"] > 0
+        if (row.get("passed") is False or failed_exact) and covered & required:
             if route == "FUNCTIONAL_TEST" and counts["failed"] == 0:
                 continue
             if route != "FUNCTIONAL_TEST" and row.get("failure_observed") is not True:
@@ -105,6 +113,7 @@ def protected_paths(paths):
     for path in paths:
         if (not isinstance(path, str) or path.startswith("/") or "\\" in path or ".." in path.split("/")
                 or path.startswith(PROTECTED_PREFIXES) or not path.startswith(ROUTINE_PREFIXES)
+                or (path.startswith("betterinstincts/") and path.rsplit("/", 1)[-1].removesuffix(".py") in PROTECTED_PRODUCT_OWNERS)
                 or path.rsplit("/", 1)[-1] in {"__init__.py", "conftest.py", "sitecustomize.py", "usercustomize.py"}
                 or not path.endswith((".py", ".md", ".json"))):
             return True
@@ -138,7 +147,10 @@ def classify_merge(candidate, receipts, provider, verified, eligible_runtimes, *
         if not policy_ok:
             blocked.append("TRUSTED_MAIN_ROUTINE_AUTHORITY")
         if review != "INDEPENDENT_APPROVED":
-            if (policy_ok and policy.get("deferred_review_enabled") is True
+            debt = provider.get("outstanding_review_receipt")
+            debt_ok = (trusted(debt, verified) and debt.get("candidate_sha") == candidate["sha"]
+                       and debt.get("status") == "OUTSTANDING" and debt.get("kind") == "INDEPENDENT_REVIEW")
+            if (policy_ok and debt_ok and policy.get("deferred_review_enabled") is True
                     and review == "NOT_REVIEWED" and provider.get("isolated_tests_verified") is True
                     and any(p["route"] == "FUNCTIONAL_TEST" for p in source["proofs"])
                     and all(p.startswith(("tests/", "docs/")) for p in provider["changed_paths"])):
@@ -182,7 +194,7 @@ def project(registry, payload, verified=frozenset(), *, now=None):
     clock = now or datetime.now(timezone.utc)
     if clock.tzinfo is None:
         raise ValueError("TIMEZONE_REQUIRED")
-    selected, history = {}, {}
+    selected, admitted_adverse, history = {}, {}, {}
     for row in payload["observations"]:
         fid, hid, stage = row["feature_id"], row["host_id"], row["stage"]
         if fid not in fmap or hid not in hmap or stage not in STAGES or not matches(SHA, row.get("source_sha")) or not matches(REF, row.get("evidence_ref")):
@@ -196,6 +208,13 @@ def project(registry, payload, verified=frozenset(), *, now=None):
             raise ValueError("CONTRADICTORY_OBSERVATION")
         if old is None or stamp > old[0]:
             selected[key] = stamp, row
+        host = hmap[hid]
+        if (stage in {"FAILED", "BLOCKED"} and trusted(host, verified) and trusted(row, verified)
+                and host["applicability"].get(fid) == "APPLICABLE"
+                and row["source_sha"] == revisions.get(fid) and context_matches(host, row)):
+            previous = admitted_adverse.get(key)
+            if previous is None or stamp > previous[0]:
+                admitted_adverse[key] = stamp, row
         history[(fid,hid)] = history.get((fid,hid), 0) + 1
 
     def cell(f, h):
@@ -224,8 +243,8 @@ def project(registry, payload, verified=frozenset(), *, now=None):
             statuses[stage] = result
         live = selected.get((fid,hid,"LIVE_CERTIFIED"))
         for adverse in ("FAILED","BLOCKED"):
-            other = selected.get((fid,hid,adverse))
-            if live and other and other[0] >= live[0] and statuses[adverse] == "VERIFIED" and statuses["LIVE_CERTIFIED"] == "VERIFIED":
+            other = admitted_adverse.get((fid,hid,adverse))
+            if live and other and other[0] >= live[0] and statuses["LIVE_CERTIFIED"] == "VERIFIED":
                 statuses["LIVE_CERTIFIED"] = "SUPERSEDED_BY_" + adverse
         return {"host_id":hid,"platform":h["platform"],"applicability":applicability,"stages":statuses,"history_rows":history.get((fid,hid),0)}
 
