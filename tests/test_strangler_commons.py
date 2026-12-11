@@ -42,6 +42,19 @@ class StranglerCommonsTests(unittest.TestCase):
         self.assertEqual(classify(**inputs(signal="NOVEL_WORK", ready_parent=True))["disposition"],
                          "ADVANCE_PARENT")
 
+    def test_known_recipe_cannot_displace_ready_parent(self):
+        self.assertEqual(classify(**inputs(signal="KNOWN_RECIPE", ready_parent=True))["disposition"],
+                         "ADVANCE_PARENT_CAPTURE_OPPORTUNITY")
+
+    def test_report_obligation_survives_primary_gate(self):
+        for overrides, expected in (({"authority": "HOLD"}, "HOLD"),
+                                    ({"effect": "UNKNOWN"}, "RECONCILE_EFFECT"),
+                                    ({"evidence": "STALE"}, "RECOVER_EVIDENCE")):
+            result = classify(**inputs(required_report=True, **overrides))
+            self.assertEqual(result["disposition"], expected)
+            self.assertTrue(result["required_report_pending"])
+            self.assertEqual(result["effect_authority"], "NONE")
+
     def test_repeated_and_idle_without_new_operator_gate(self):
         for signal in ("REPEATED_COMMAND", "RULE_BOUND_JUDGMENT", "REPEATED_REPORT",
                        "RECOVERY", "IDLE_CAPACITY"):
