@@ -70,6 +70,26 @@ class PrivacyGuardTests(unittest.TestCase):
             self.assertEqual(0,guard.claude_hook(json.dumps({"tool_name":"Write","tool_input":{"file_path":"src/mod.py","content":"print('safe')"}})))
         self.assertEqual("",out.getvalue())
 
+    def test_claude_private_reads_denied_but_source_read_permitted(self):
+        for event in [
+            {"tool_name":"Read","tool_input":{"file_path":".env"}},
+            {"tool_name":"Read","tool_input":{"file_path":"settings.v1.json"}},
+            {"tool_name":"Read","tool_input":{"file_path":"/outside/operator-profile.json"},"cwd":"/project"},
+            {"tool_name":"Grep","tool_input":{"path":"operator-data","pattern":"example"}},
+            {"tool_name":"Bash","tool_input":{"command":"type .env"}},
+            {"tool_name":"Bash","tool_input":{"command":"Get-Content settings.v1.json"}},
+        ]:
+            with self.subTest(tool=event["tool_name"]):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(0, guard.claude_hook(json.dumps(event)))
+                self.assertIn('"permissionDecision": "deny"', out.getvalue())
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(0, guard.claude_hook(json.dumps(
+                {"tool_name":"Read","tool_input":{"file_path":"docs/ONTOLOGY.md"}})))
+        self.assertEqual("", out.getvalue())
+
     def test_failed_git_preflight_denies(self):
         with patch.object(guard,"scan_outgoing",side_effect=guard.PrivacyViolation("SECRET_VALUE_IN_SOURCE")):
             output=io.StringIO()
