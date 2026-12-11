@@ -216,6 +216,30 @@ class BIMMTests(unittest.TestCase):
             github_repository_releases("mc-command-center")
 
 
+    def test_atomic_cohort_installs_dependency_and_dependent_together(self):
+        self.add("1.0", mod="dependency")
+        self.add("2.0", mod="dependent", requires=(
+            {"mod_id": "dependency", "versions": ["1.0"]},))
+        selections = {"dependency": "1.0", "dependent": "2.0"}
+        plan = self.app.plan_profile(selections)
+        self.assertEqual(plan["status"], "COHORT_PREVIEW_ONLY")
+        self.assertFalse((self.mods / "BIMM").exists())
+        outcome = self.app.apply_profile(selections, game_stopped=True)
+        self.assertEqual(outcome["installed"], selections)
+        self.assertEqual(len(list((self.mods / "BIMM").iterdir())), 2)
+        with self.assertRaisesRegex(BIMMError, "REQUIRED_DEPENDENCY_NOT_SATISFIED"):
+            self.app.apply_profile({"dependency": None}, game_stopped=True)
+
+    def test_cohort_unknown_build_is_never_auto_admitted(self):
+        self.add("1.0", mod="unverified", builds=())
+        with self.assertRaisesRegex(BIMMError, "GAME_BUILD_CLAIM_UNKNOWN_ACK_REQUIRED"):
+            self.app.plan_profile({"unverified": "1.0"})
+        plan = self.app.plan_profile({"unverified": "1.0"}, allow_unknown=True)
+        self.assertEqual(plan["after"]["unverified"], "1.0")
+        with self.assertRaisesRegex(BIMMError, "GAME_STOPPED_ACK_REQUIRED"):
+            self.app.apply_profile({"unverified": "1.0"}, allow_unknown=True)
+
+
 
 if __name__ == "__main__":
     unittest.main()
