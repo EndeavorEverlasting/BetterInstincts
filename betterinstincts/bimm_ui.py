@@ -138,6 +138,25 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
         update_details()
         status.set("Catalog updated. Nothing installed or altered by refresh.")
 
+    def map_installed_mods():
+        def op():
+            # Reuse the canonical bounded read-only Mod Lab scanner; no second crawler.
+            from betterinstincts.modlab import inspect_mods_root
+            report = inspect_mods_root(mods.get().strip())
+            summary = [
+                f"Read-only inventory: {report['inspected_files']} mod files",
+                f"Archive module overlap candidates: {len(report['module_overlap_candidates'])}",
+                f"Unreadable/linked/other findings: {len(report['findings'])}",
+                "No module/TGI overlap result constitutes actual game compatibility.",
+                "First 40 inventoried files:"
+            ] + [item["path"] for item in report["items"][:40]]
+            details.configure(state="normal")
+            details.delete("1.0", "end")
+            details.insert("1.0", "\n".join(summary))
+            details.configure(state="disabled")
+            status.set("Mapped selected Mods folder read-only; no files or settings changed.")
+        attempt(op)
+
     def import_local():
         def op():
             selected = selected_id()
@@ -330,7 +349,7 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
     buttons = ttk.Frame(shell)
     buttons.pack(fill="x")
     for title, callback in (
-        ("Refresh", refresh), ("Import local mod", import_local),
+        ("Refresh", refresh), ("Map Mods", map_installed_mods), ("Import local mod", import_local),
         ("Install / switch", install), ("Install cohort", install_cohort), ("Uninstall", uninstall),
         ("Pin version", pin), ("Auto opt-in", toggle_auto),
         ("Apply pinned", reconcile), ("Recover", recover),
