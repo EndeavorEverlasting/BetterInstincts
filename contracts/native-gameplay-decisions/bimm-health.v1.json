@@ -1,0 +1,17 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "files": [
+    {
+      "path": "betterinstincts/bimm_health.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "Read-only bounded Mods directory health assessment and untrusted offline community advice; no native Sims game behavior or effects.",
+      "game_effect_claim": "NONE"
+    },
+    {
+      "path": "betterinstincts/bimm_ui.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "Adds user-invoked read-only Mod Health desktop panels and offline report selection without game input or OS settings changes.",
+      "game_effect_claim": "NONE"
+    }
+  ]
+}
