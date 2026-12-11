@@ -1,6 +1,7 @@
 """Print a sanitized Feature Atlas; never enroll a host or execute a merge."""
 import argparse
 import json
+import os
 import subprocess
 from pathlib import Path
 from betterinstincts.feature_atlas import project, audit_inventory
@@ -27,7 +28,9 @@ def main(argv=None):
         registry = read(args.registry)
         result = project(registry, data, verified)
         if args.audit_repo:
-            paths = subprocess.check_output(["git","ls-files","-z"], cwd=Path(__file__).resolve().parents[1], text=True).split("\0")
+            env = {k: v for k, v in os.environ.items()
+                   if k not in {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"}}
+            paths = subprocess.check_output(["git","ls-files","-z"], cwd=Path(__file__).resolve().parents[1], env=env, text=True).split("\0")
             result["inventory_audit"] = audit_inventory(registry, paths)
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0
