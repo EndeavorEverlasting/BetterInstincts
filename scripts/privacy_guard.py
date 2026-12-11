@@ -46,7 +46,7 @@ def path_problem(path: str) -> str | None:
     if name.startswith("/") or re.match(r"^[A-Za-z]:/", name) or any(p == ".." for p in name.split("/")):
         return "OUTSIDE_REPOSITORY_PATH"
     parts = tuple(p.lower() for p in PurePosixPath(name).parts)
-    if any(part in PRIVATE_SEGMENTS for part in parts[:-1]):
+    if any(part in PRIVATE_SEGMENTS for part in parts):
         return "OPERATOR_PRIVATE_DIRECTORY"
     if len(parts) >= 2 and parts[0] == ".claude" and parts[1] in {"projects", "todos", "cache", "sessions"}:
         return "CLAUDE_SESSION_STORE"
