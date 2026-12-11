@@ -66,3 +66,14 @@ wire them after their protected review and integration. Do not infer authority
 from this document or classifier. Native full checkout was unavailable in the
 isolated Linux runtime (GitHub DNS); full preflight, CI, independent review,
 protected merge, real closure canary and host certification remain separate.
+
+## 2026-12-11 — Closers review continuation
+
+The source projection retains `required_report_pending` separately from any
+primary HOLD or evidence-recovery route, without granting permission to send
+or execute anything. `owner_issue` is the feature owner; `routing_issue` names
+the actual next classifier or certification/triage owner where applicable.
+The previous 12/12 report pertains only to the original source revision; the
+revised candidate requires fresh exact-head CI and independent review. Canonical
+continuity is now linked from `docs/LEDGER.md`, `docs/ROADMAP.md`, and
+`plans/active/BI-LIFECYCLE-FEEDBACK.md`. No completion or live effect is inferred.
