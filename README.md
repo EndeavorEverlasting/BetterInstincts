@@ -7,7 +7,7 @@ An experimental, community-oriented autonomy mod project for **The Sims 4**. Mak
 
 ## BIMM — local Mod Manager (pre-alpha source candidate)
 
-BIMM is a separate, player-controlled Sims 4 mod-management interface. Its [current feature map](contracts/bimm-feature-map.v1.json) tracks 63 candidate, existing, partial and pending capabilities, including local release import, reversible BIMM-owned install/switch/uninstall, read-only Mod Health, dependency-impact graphs and exact-patch migration previews.
+BIMM is a separate, player-controlled Sims 4 mod-management interface. Its [current feature map](contracts/bimm-feature-map.v1.json) tracks 65 candidate, existing, partial and pending capabilities, including local release import, reversible BIMM-owned install/switch/uninstall, read-only Mod Health, dependency-impact graphs, exact-patch migration previews and immutable named mod setups.
 
 ```sh
 python -m scripts.bimm gui

@@ -10,7 +10,7 @@
 - **UI:** Python Tkinter catalog, root selection, browse official source, import local release, pick version, preview, install/switch, uninstall, pin, opt-in reconcile, apply and recover.
 - **Reversible lifecycle:** BIMM owns only Mods/BIMM; other Mods files, saves and settings remain untouched. Each transaction stages outside Mods, archives old managed files and state, uses same-filesystem directory renames, verifies hashes and keeps an interrupted-transaction journal.
 - **Approved-pin reconciliation:** user pins an exact release identity to an exact build/platform and separately opts in. Reconcile is initiated explicitly and requires an affirmative game-stopped attestation. It is not a daemon or unattended patch monitor.
-- **Complete product feature map:** contracts/bimm-feature-map.v1.json currently covers 63 capabilities and their implemented-candidate, existing-owner, partial, unknown and pending gates, with exact issue owners.
+- **Complete product feature map:** contracts/bimm-feature-map.v1.json currently covers 65 capabilities and their implemented-candidate, existing-owner, partial, unknown and pending gates, with exact issue owners.
 
 ## Run the desktop UI
 
@@ -89,3 +89,7 @@ The candidate adds bounded, read-only Mod Health reporting, including archives i
 ## Eighth Gear additional features — dependency graph and patch forecast (#364)
 
 Read-only `graph` and `migrate` CLI commands plus **Dependency graph** and **Patch forecast** desktop views now explain which exact cached releases depend on which other releases, transitive reverse-dependency impact, missing packs/build declarations, and candidate changes for an exact future Sims 4 patch. Unknown or ambiguous patch claims never trigger a guessed automatic switch. No game/Mods/save edits occur during planning; the existing BIMM-owned atomic transaction remains the only player-directed installer. See [BIMM planner](BIMM_PLANNER.md) and the 63-feature candidate [Atlas](../contracts/bimm-feature-map.v1.json). Source/CI/review/merge/host-game states remain separate.
+
+## Named player-controlled BIMM profiles (#364)
+
+BIMM now includes **Save preset** and **Restore preset**. A named preset captures exact BIMM-owned mod versions with manifest SHA and build/pack/platform context; it neither captures a Sims save nor changes installed Mods until the user explicitly restores it. Restoration shows a dependency/diff preview and then requires the stopped-game acknowledgment before calling the existing atomic, recoverable cohort installer. CLI: `preset-save --name ID`, `preset-list`, `preset-preview --name ID`, and `preset-restore --name ID --game-stopped`. No preset overwrite/delete, background switching or patch inference. See [planner and preset contract](BIMM_PLANNER.md).

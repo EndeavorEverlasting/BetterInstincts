@@ -12,6 +12,12 @@
       "route": "NON_GAMEPLAY",
       "reason": "Explicit user-invoked read-only graph and patch migration Tkinter views; no Sims window/game input, installation or operating-system settings change.",
       "game_effect_claim": "NONE"
+    },
+    {
+      "path": "betterinstincts/bimm_presets.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "User-initiated immutable JSON snapshots in explicit BIMM library and guarded restore through existing non-gameplay BIMM-owned mod manager; no Sims/save effects.",
+      "game_effect_claim": "NONE"
     }
   ]
 }
