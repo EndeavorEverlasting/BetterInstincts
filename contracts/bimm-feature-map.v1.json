@@ -115,9 +115,9 @@
     },
     {
       "id": "conflict-graph",
-      "name": "Explainable dependency/conflict visualization",
-      "status": "PLANNED",
-      "owner": null,
+      "name": "Explainable exact-version dependency graph, reverse impact and cycle disclosure",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_planner.py",
       "issue": "#364"
     },
     {
@@ -140,6 +140,13 @@
       "status": "EXISTING_PR_CANDIDATE",
       "owner": "betterinstincts/dbpf.py",
       "issue": "#356"
+    },
+    {
+      "id": "dependency-graph-ui",
+      "name": "Player-invoked dependency and impact viewer with typed evidence",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_ui.py",
+      "issue": "#364"
     },
     {
       "id": "dependency-guards",
@@ -331,10 +338,17 @@
       "issue": "#360"
     },
     {
+      "id": "patch-forecast-ui",
+      "name": "Player-invoked exact-build patch migration comparison and blockers",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_ui.py",
+      "issue": "#364"
+    },
+    {
       "id": "patch-migration",
-      "name": "Patch-specific rollback and compatibility graph",
-      "status": "PLANNED",
-      "owner": null,
+      "name": "Read-only future-patch migration matrix with exact cached claims and ambiguity holds",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_planner.py",
       "issue": "#364"
     },
     {
@@ -349,6 +363,13 @@
       "name": "Explicit user approved version per exact game build/platform",
       "status": "IMPLEMENTED_CANDIDATE",
       "owner": "betterinstincts/bimm.py",
+      "issue": "#364"
+    },
+    {
+      "id": "planning-cli",
+      "name": "Offline read-only graph and migrate commands",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "scripts/bimm.py",
       "issue": "#364"
     },
     {
