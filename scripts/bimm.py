@@ -14,6 +14,7 @@ def main(argv=None):
     parser.add_argument("--pack", action="append", default=[])
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("sources")
+    sub.add_parser("map")
     repos = sub.add_parser("repos")
     repos.add_argument("--mod-id", required=True)
     sub.add_parser("gui")
@@ -52,6 +53,17 @@ def main(argv=None):
     recovery = sub.add_parser("recover")
     recovery.add_argument("--game-stopped", action="store_true")
     args = parser.parse_args(argv)
+    if args.command == "map":
+        from betterinstincts.modlab import inspect_mods_root
+        if not args.mods_root:
+            parser.error("map requires the selected --mods-root.")
+        try:
+            result = inspect_mods_root(args.mods_root)
+            print(json.dumps(result, indent=2))
+            return 0
+        except (ValueError, OSError) as exc:
+            print(json.dumps({"status": "BLOCKED", "code": str(exc)}))
+            return 2
     if args.command == "sources":
         print(json.dumps({"sources": publisher_sources()}, indent=2))
         return 0
