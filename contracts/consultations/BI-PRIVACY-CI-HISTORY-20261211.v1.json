@@ -1,0 +1,54 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-PRIVACY-CI-HISTORY-20261211",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Extend BetterInstincts CI privacy checks to inspect every PR/push commit's added/modified blob and commit message, including data added then deleted in later commits, with fail-closed base validation and synthetic fixtures.",
+  "parent_objective": "Make the privacy release gate independent of local Git hooks and shell clients without weakening ontology, source tests, player-first or live-host boundaries.",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "PLAYER_INTENT",
+    "PROOF_RECEIPT",
+    "AGENT_EFFECT_PERIMETER"
+  ],
+  "relevant_canonical_owners": [
+    "scripts/privacy_guard.py",
+    "scripts/check_tracked_assets.py",
+    ".github/workflows/ci.yml",
+    "docs/PRIVACY_SOVEREIGNTY.md"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "SOURCE_POLICY_ONLY_NOT_LOCAL_CLAUDE_OR_GAME_PROOF",
+  "player_save_control_impact": "No game actuation or save reads. Operator preferences remain in the existing OS-local profile owner. Publication and agent tool operations fail closed on protected material. No new telemetry or account setting changes.",
+  "expected_outcome": "CI replays source privacy tests and checks current tracked content plus all new commit metadata/blobs between an immutable base SHA and HEAD. Secret-bearing intermediate commits fail even if final tree is clean.",
+  "negative_tests": [
+    "Malformed and missing base SHA denied",
+    "Private content in a deleted-later commit still causes CI to fail",
+    "Private values in commit messages denied without logging them",
+    "Existing synthetic game image fixture OIDs remain admitted; altered or new binary denied",
+    "CI does not call private profiles or gameplay"
+  ],
+  "rollback_path": "Restore the previous workflow and code from this feature branch without modifying or deleting operator data; leave the historical PR and correct ontology consultation intact.",
+  "unresolved_unknowns": [
+    "Cloud CI cannot inspect local Claude settings activation or verify no remote model-context export",
+    "Cloud runner result may be queued or blocked by GitHub Actions budget"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-PRIVACY-CI-HISTORY-20261211.v1.json",
+    "scripts/privacy_guard.py",
+    "tests/test_privacy_guard.py",
+    ".github/workflows/ci.yml",
+    "docs/PRIVACY_TOOLING.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE"
+}
