@@ -42,6 +42,22 @@
         "p99_us"
       ],
       "host_attestation": "NOT_OBSERVED"
+    },
+    "preflight": {
+      "command": "python -m scripts.privacy_certification preflight",
+      "side_effects": "NONE",
+      "composition": [
+        "DOCTOR",
+        "SYNTHETIC_CANARY",
+        "TRACKED_STAGED_OUTGOING_SCAN"
+      ],
+      "required": [
+        "FEATURE_BRANCH",
+        "LOCAL_GIT_HOOKS_CONFIGURED",
+        "CLAUDE_HOOK_SOURCE_VALID"
+      ],
+      "next": "VERIFY_ACTUAL_CLAUDE_HOOK_AND_HOST",
+      "host_attestation": "NOT_OBSERVED"
     }
   },
   "decision_model": {
