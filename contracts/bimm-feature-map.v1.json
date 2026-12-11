@@ -297,9 +297,9 @@
     },
     {
       "id": "mod-profiles",
-      "name": "Named user-selectable configuration profiles",
-      "status": "PARTIAL_CANDIDATE",
-      "owner": "betterinstincts/bimm.py",
+      "name": "Named immutable player-selectable local BIMM cohorts with hash-bound restore",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_presets.py",
       "issue": "#364"
     },
     {
@@ -308,6 +308,20 @@
       "status": "EXISTING_PR_CANDIDATE",
       "owner": "betterinstincts/modlab.py",
       "issue": "#356"
+    },
+    {
+      "id": "named-presets-cli",
+      "name": "Explicit local preset save, list, preview and restore commands",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "scripts/bimm.py",
+      "issue": "#364"
+    },
+    {
+      "id": "named-presets-ui",
+      "name": "Save and guarded restore of named local mod cohorts in the desktop UI",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_ui.py",
+      "issue": "#364"
     },
     {
       "id": "native-desktop-ui",
