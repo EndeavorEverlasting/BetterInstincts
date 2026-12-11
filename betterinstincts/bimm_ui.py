@@ -256,6 +256,23 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
             status.set(result["status"])
         attempt(op)
 
+    def inspect_repository():
+        def op():
+            selected = selected_id()
+            from betterinstincts.bimm import github_repository_releases
+            report = github_repository_releases(selected)
+            lines = [report["repository"], report["status"],
+                     "No release tag or asset implies Sims patch compatibility."]
+            for release in report["releases"][:15]:
+                artifacts = ", ".join(a["name"] for a in release["assets"][:5]) or "no attached assets"
+                lines.append(f"{release['tag']} · {artifacts}")
+            details.configure(state="normal")
+            details.delete("1.0", "end")
+            details.insert("1.0", "\n".join(lines))
+            details.configure(state="disabled")
+            status.set(f"Inspected {len(report['releases'])} public GitHub releases. No download or mutation.")
+        attempt(op)
+
     def publisher():
         def op():
             row = rows[selected_id()]
@@ -274,7 +291,7 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
         ("Install / switch", install), ("Uninstall", uninstall),
         ("Pin version", pin), ("Auto opt-in", toggle_auto),
         ("Apply pinned", reconcile), ("Recover", recover),
-        ("Publisher site", publisher)):
+        ("Inspect GitHub", inspect_repository), ("Publisher site", publisher)):
         ttk.Button(buttons, text=title, command=callback).pack(side="left", padx=(0, 5), pady=4)
     ttk.Label(shell, textvariable=status, wraplength=960).pack(fill="x", pady=(6, 0))
     # Populate source cards even if no Mods root has been selected.
