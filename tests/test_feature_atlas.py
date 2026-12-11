@@ -109,6 +109,35 @@ class AtlasTests(unittest.TestCase):
             self.assertTrue(protected_paths(["betterinstincts/" + name + ".py"]))
         self.assertFalse(protected_paths(["betterinstincts/example.py"]))
 
+    def test_save_and_structure_admission_owners_require_task_grant(self):
+        # The provider's routine metadata cannot waive existing Sims safety owners.
+        protected_owners = (
+            "save_policy", "build_library_checkpoint", "screen_admit",
+            "queue_supervision", "purchase_dialog", "installed_player_runtime",
+            "installation_profiles", "host_automate", "build_integrity",
+            "room_census", "compatibility", "modlab",
+        )
+        for name in protected_owners:
+            with self.subTest(owner=name):
+                path = "betterinstincts/" + name + ".py"
+                self.assertTrue(protected_paths([path]), path)
+                provider = dict(PROVIDER, changed_paths=[path],
+                                effect_scope="ROUTINE_NON_EFFECT_SOURCE",
+                                task_specific_merge_authorized=False)
+                outcome = classify_merge(CANDIDATE, [BASE], provider,
+                                         trust(BASE, provider, POLICY), {"linux-ci"},
+                                         trusted_main_policy=POLICY)
+                self.assertEqual(outcome["status"], "HOLD", path)
+                self.assertIn("PROTECTED_AUTHORITY", outcome["blockers"], path)
+                self.assertTrue(outcome["protected_scope"], path)
+                authorized = dict(provider, task_specific_merge_authorized=True)
+                qualified = classify_merge(CANDIDATE, [BASE], authorized,
+                                           trust(BASE, authorized, POLICY), {"linux-ci"},
+                                           trusted_main_policy=POLICY)
+                self.assertEqual(qualified["status"],
+                                 "ELIGIBLE_FOR_TRUSTED_PUBLISHER", path)
+        self.assertFalse(protected_paths(["betterinstincts/example.py"]))
+
     def test_stale_review_and_main(self):
         p=dict(PROVIDER,review_head_sha=T)
         self.assertEqual(classify_merge(CANDIDATE,[BASE],p,trust(BASE,p,POLICY),{"linux-ci"},trusted_main_policy=POLICY)["status"],"HOLD")
