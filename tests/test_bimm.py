@@ -193,5 +193,29 @@ class BIMMTests(unittest.TestCase):
         self.assertTrue((self.mods / "BIMM" / "scriptmod__alpha.ts4script").is_file())
 
 
+    def test_repo_release_inspection_is_opt_in_metadata_only(self):
+        import io
+        import json
+        from betterinstincts.bimm import github_repository_releases
+
+        class Response(io.BytesIO):
+            def geturl(self):
+                return "https://api.github.com/repos/EndeavorEverlasting/BetterInstincts/releases?per_page=15"
+
+        payload = [{"tag_name": "v0.2", "published_at": "2026-12-01T00:00:00Z",
+                    "assets": [{"name": "candidate.package", "size": 512,
+                                "digest": "sha256:" + "a" * 64}]}]
+        with patch("urllib.request.urlopen", return_value=Response(json.dumps(payload).encode())) as open_mock:
+            result = github_repository_releases("betterinstincts")
+        self.assertEqual(open_mock.call_count, 1)
+        self.assertEqual(result["releases"][0]["tag"], "v0.2")
+        self.assertIsNone(result["releases"][0]["compatible_game_build"])
+        self.assertFalse(result["releases"][0]["assets"][0]["download_authorized"])
+        self.assertFalse(result["mutation_authorized"])
+        with self.assertRaisesRegex(BIMMError, "NO_REGISTERED_GITHUB_REPOSITORY"):
+            github_repository_releases("mc-command-center")
+
+
+
 if __name__ == "__main__":
     unittest.main()
