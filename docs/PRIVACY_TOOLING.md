@@ -30,3 +30,9 @@ Reject malformed or skipped project hooks, missing `onFailure`, missing tool cov
 ## CI, version and atlas integration
 
 CI runs `python -m scripts.privacy_guard ci-range --base-ref PROVIDER_BASE_SHA` from GitHub's immutable PR/push revision and replays the synthetic source tests. This is a post-upload backstop, never proof of pre-upload prevention. Claude Code must support `onFailure: block` (official support requires v2.1.295+); verify the actual installed version and `/status` on the operator host before claiming enforcement. The existing Feature Atlas work is owned by issue #362 and PR #359; project only this toolkit's verified statuses and next gates into that owner, never personal preferences, raw captures or fabricated host PASS.
+
+## Historical operator-path remediation boundary
+
+The first pathless CI audit identified six legacy tracked source references to an OS-local operator home path (five plan/handoff artifacts and one adversarial test fixture). The current candidate replaces the old location with `${BETTERINSTINCTS_REPO_ROOT}` in planning artifacts and constructs a wholly synthetic runtime-only path in the regression. Resolving the actual local checkout should use `git rev-parse --show-toplevel` on the authorized host, not a remembered user's home path.
+
+These current-tree edits **do not remove earlier Git history, forks, archive refs, or provider caches**. Historical exposure is a separate security-governed remediation requiring an exact scope, recoverable archive, authorization and independent provider verification. Do not republish, quote or copy the original identifying values into a new issue, PR, log, test or model prompt.
