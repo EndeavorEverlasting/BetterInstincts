@@ -1,0 +1,58 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-LIFECYCLE-FEEDBACK-20261211",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Bounded offline projection of lifecycle gap observations into existing Feature Atlas and Strangler issue owners. No effect or publication authority.",
+  "affected_concepts": [
+    "PLAYER_INTENT",
+    "CONTROL_PERMIT",
+    "OUTCOME",
+    "PROOF_RECEIPT",
+    "CLAIM",
+    "INCIDENT"
+  ],
+  "relevant_canonical_owners": [
+    "AGENTS.md",
+    "docs/DOCTRINE.md",
+    "docs/AGENT_OPERATING_RULES.md",
+    "contracts/ontology.v1.json",
+    "contracts/control-discovery.v1.json",
+    "contracts/effect-authority.v1.json"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "OFFLINE_POLICY_NOT_GAME_OR_MERGE_AUTHORITY",
+  "player_save_control_impact": "NONE: no game, host, save, provider writes or autonomous effect dispatch.",
+  "expected_outcome": "Stable recurrence, current feature/issue ownership and source scope; missing or conflicting evidence remains unresolved; holds and unknown effects preserve upstream authority.",
+  "negative_tests": [
+    "replay",
+    "conflicting receipt",
+    "unknown owner",
+    "missing expected step",
+    "infrastructure vs executed failure",
+    "HOLD",
+    "unknown effects"
+  ],
+  "rollback_path": "Revert isolated branch; no host or game changes.",
+  "unresolved_unknowns": [
+    "Atlas PR #359 and Strangler PR #351 not merged; no producer or trusted publisher integration established",
+    "Native full checkout unavailable in this environment; semantic preflight and full CI pending"
+  ],
+  "files_expected": [
+    "scripts/lifecycle_feedback.py",
+    "tests/test_lifecycle_feedback.py",
+    "docs/LIFECYCLE_FEEDBACK.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "source_main_sha": "ec4636f2971e95b0025ba23efbdd45495a66db20"
+}
