@@ -23,6 +23,10 @@ PROTECTED_PRODUCT_OWNERS = frozenset({
     "lot_boundary", "agent_control_runner", "control_discovery", "host_listener",
     "workflow_interop", "scene_intelligence", "save_safety", "operator_boundary",
     "peripheral_boundary", "native_gameplay_authority", "cooperative_screen_queue",
+    "save_policy", "build_library_checkpoint", "screen_admit",
+    "queue_supervision", "purchase_dialog", "installed_player_runtime",
+    "installation_profiles", "host_automate", "build_integrity", "room_census",
+    "compatibility", "modlab",
 })
 
 
