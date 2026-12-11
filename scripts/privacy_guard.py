@@ -125,6 +125,26 @@ def scan_tracked() -> int:
     files = _paths(git("ls-files", "-z"))
     return scan_blobs([(p, git("show", f":{p}")) for p in files])
 
+def diagnose_tracked() -> dict[str, object]:
+    """Bounded, pathless diagnostic for repository tracked-file classification."""
+    paths = _paths(git("ls-files", "-z"))
+    issues: list[dict[str, object]] = []
+    count = 0
+    for ordinal, path in enumerate(paths):
+        if (reason := inspect(path, git("show", f":{path}"))) is not None:
+            count += 1
+            if len(issues) < 32:
+                issues.append({"ordinal": ordinal, "reason": reason})
+    return {
+        "schema": "betterinstincts.privacy-tracked-diagnostic/v1",
+        "result": "BLOCKED" if count else "PASS",
+        "tracked_count": len(paths),
+        "violation_count": count,
+        "violations": issues,
+        "truncated": count > len(issues),
+    }
+
+
 def scan_outgoing(push_lines: str | None = None) -> int:
     refs = []
     if push_lines is None:
@@ -216,11 +236,19 @@ def claude_hook(raw: str) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["staged", "tracked", "outgoing", "pre-push", "claude-hook", "ci-range"])
+    parser.add_argument("mode", choices=["staged", "tracked", "outgoing", "pre-push", "claude-hook", "ci-range", "diagnose-tracked"])
     parser.add_argument("--base-ref", default=None)
     args = parser.parse_args(argv)
     if args.mode == "claude-hook":
         return claude_hook(sys.stdin.read())
+    if args.mode == "diagnose-tracked":
+        try:
+            result = diagnose_tracked()
+            print(json.dumps(result, sort_keys=True, separators=(",", ":")))
+            return 2 if result["violation_count"] else 0
+        except (PrivacyViolation, UnicodeError, TypeError, ValueError, OSError):
+            print("PRIVACY_GUARD_DENY:DIAGNOSTIC_UNAVAILABLE", file=sys.stderr)
+            return 2
     try:
         n = {"staged": scan_staged, "tracked": scan_tracked, "outgoing": scan_outgoing}.get(args.mode)
         if args.mode == "pre-push":
