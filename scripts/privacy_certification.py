@@ -12,6 +12,7 @@ import io
 import json
 from pathlib import Path
 import subprocess
+import time
 import sys
 from typing import Any
 
@@ -149,6 +150,30 @@ def synthetic_canary() -> dict[str, object]:
     }
 
 
+def benchmark(iterations: int = 20) -> dict[str, object]:
+    """Measure only in-process synthetic canaries, not the model or game host."""
+    if type(iterations) is not int or not 1 <= iterations <= 100:
+        raise CertificationError("BENCHMARK_ITERATIONS_INVALID")
+    elapsed = []
+    for _ in range(iterations):
+        started = time.perf_counter_ns()
+        result = synthetic_canary()
+        elapsed.append(max(0, (time.perf_counter_ns() - started) // 1000))
+        if result["result"] != "PASS":
+            raise CertificationError("SYNTHETIC_CANARY_FAILED")
+    samples = sorted(elapsed)
+    def percentile(pct: int) -> int:
+        index = max(0, (len(samples) * pct + 99) // 100 - 1)
+        return samples[index]
+    return {
+        "schema": "betterinstincts.privacy-certification-status/v1",
+        "scope": "SYNTHETIC_CANARY_BENCHMARK",
+        "result": "PASS", "iterations": iterations,
+        "p50_us": percentile(50), "p95_us": percentile(95), "p99_us": percentile(99),
+        "claude_host": "NOT_OBSERVED", "gameplay": "NOT_OBSERVED",
+    }
+
+
 def validate_public_receipt(payload: object) -> dict:
     """Only a controlled schema can cross into public issue/PR/CI outputs."""
     if not isinstance(payload, dict) or set(payload) != set(ALLOWED_RECEIPT_FIELDS):
@@ -173,14 +198,17 @@ def validate_public_receipt(payload: object) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("operation", choices=("doctor", "canary", "publication", "receipt"))
+    p.add_argument("operation", choices=("doctor", "canary", "publication", "receipt", "benchmark"))
     p.add_argument("--receipt-file", default=None)
+    p.add_argument("--iterations", type=int, default=20)
     args = p.parse_args(argv)
     try:
         if args.operation == "doctor":
             result = doctor(Path(__file__).resolve().parents[1])
         elif args.operation == "canary":
             result = synthetic_canary()
+        elif args.operation == "benchmark":
+            result = benchmark(args.iterations)
         elif args.operation == "publication":
             if args.receipt_file:
                 raise CertificationError("UNEXPECTED_RECEIPT_FILE")
