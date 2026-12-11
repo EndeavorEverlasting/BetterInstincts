@@ -23,6 +23,14 @@ def main(argv=None):
     sub.add_parser("gui")
     sub.add_parser("status")
     sub.add_parser("releases")
+    sub.add_parser("preset-list", help="List explicitly saved local BIMM mod cohorts")
+    saved = sub.add_parser("preset-save", help="Save immutable current BIMM-owned cohort")
+    saved.add_argument("--name", required=True)
+    viewed = sub.add_parser("preset-preview", help="Read-only compare with named preset")
+    viewed.add_argument("--name", required=True)
+    restored = sub.add_parser("preset-restore", help="Restore via existing guarded cohort transaction")
+    restored.add_argument("--name", required=True)
+    restored.add_argument("--game-stopped", action="store_true")
     graph = sub.add_parser("graph", help="Read-only dependency graph and cohort impact")
     graph.add_argument("--select", action="append", default=[], help="mod_id=version or mod_id=REMOVE")
     migrate = sub.add_parser("migrate", help="Read-only exact-build patch migration preview")
@@ -96,6 +104,18 @@ def main(argv=None):
             from betterinstincts.bimm_health import inspect_health
             result = inspect_health(manager, external_report=args.external_report,
                                     max_files=args.max_files)
+        elif args.command == "preset-list":
+            from betterinstincts.bimm_presets import list_presets
+            result = {"presets": list_presets(manager), "gameplay_certified": False}
+        elif args.command == "preset-save":
+            from betterinstincts.bimm_presets import create_preset
+            result = create_preset(manager, args.name)
+        elif args.command == "preset-preview":
+            from betterinstincts.bimm_presets import preview_preset
+            result = preview_preset(manager, args.name)
+        elif args.command == "preset-restore":
+            from betterinstincts.bimm_presets import restore_preset
+            result = restore_preset(manager, args.name, game_stopped=args.game_stopped)
         elif args.command == "graph":
             from betterinstincts.bimm_planner import dependency_graph
             chosen = {}
