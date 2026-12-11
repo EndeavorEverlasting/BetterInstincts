@@ -21,6 +21,7 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
     build = tk.StringVar(value=game_build or "")
     platform_var = tk.StringVar(value=platform)
     version = tk.StringVar(value="")
+    enabled_packs = tk.StringVar(value="")
     status = tk.StringVar(value="Select an explicit Mods folder and a separate library; no files changed.")
     sources = publisher_sources()
 
@@ -46,6 +47,9 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
     ttk.Label(paths, text="Exact game build").grid(row=2, column=0, sticky="w")
     ttk.Entry(paths, textvariable=build, width=24).grid(row=2, column=1, sticky="w", padx=8, pady=3)
     ttk.Combobox(paths, textvariable=platform_var, values=("windows", "mac"), state="readonly", width=11).grid(row=2, column=2)
+    ttk.Label(paths, text="Enabled pack IDs").grid(row=3, column=0, sticky="w")
+    ttk.Entry(paths, textvariable=enabled_packs).grid(row=3, column=1, sticky="ew", padx=8, pady=3)
+    ttk.Label(paths, text="User-reported, comma-separated", width=30).grid(row=3, column=2, sticky="w")
     paths.columnconfigure(1, weight=1)
 
     ttk.Label(shell, text="Catalog & installed releases", font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(14, 4))
@@ -73,8 +77,11 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
     installed = {}
 
     def manager():
+        selected_packs = [p.strip().upper() for p in enabled_packs.get().split(",") if p.strip()]
+        if any(not (2 <= len(p) <= 16 and p.replace("-", "").isalnum()) for p in selected_packs):
+            raise BIMMError("INVALID_ENABLED_PACK_ID")
         return BIMM(mods.get().strip(), library.get().strip(),
-                    build.get().strip(), platform_var.get())
+                    build.get().strip(), platform_var.get(), selected_packs)
 
     def selected_id():
         items = table.selection()
