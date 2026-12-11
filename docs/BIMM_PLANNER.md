@@ -46,3 +46,18 @@ python -m scripts.check_native_gameplay_authority --base-ref <exact-stacked-PR-b
 Tests cover preserved saves/foreign Mods, unknown vs incompatible builds, missing/wrong dependencies, reverse impact, cycles, target DLC, ambiguity, exact cached upgrades, aggregate cohort veto, hash tampering, incomplete transactions, CLI wiring and no silent install. **Provider CI and review results must be observed at the exact PR head before claiming passing status.** Windows/macOS Tkinter interaction and Sims 4 installation/game behavior remain host-only evidence.
 
 This follows the existing Strangler pattern: each recurring error is a typed decision + adversarial fixture in the owning codebase; no chat-only exception or parallel registry.
+
+## Named immutable local mod presets
+
+Save a chosen **BIMM-managed** configuration under a stable user-selected name in the separate BIMM library's `profiles/` directory. Each snapshot is an exclusive-create JSON file (no overwrite), binding its selected Mods-root digest, exact game build, platform, enabled pack set, every mod ID/version and the SHA-256 digest of that cached release's manifest. No raw save contents, foreign Mods inventory, telemetry, network request or game hook are stored. This is separate from native Sims save selection.
+
+```sh
+python -m scripts.bimm --mods-root "/selected/Mods" --library-root "/selected/BIMM-Library" --game-build 1.121.342.1030 --pack EP01 preset-save --name my_household_setup
+python -m scripts.bimm --mods-root "/selected/Mods" --library-root "/selected/BIMM-Library" --game-build 1.121.342.1030 --pack EP01 preset-list
+python -m scripts.bimm --mods-root "/selected/Mods" --library-root "/selected/BIMM-Library" --game-build 1.121.342.1030 --pack EP01 preset-preview --name my_household_setup
+python -m scripts.bimm --mods-root "/selected/Mods" --library-root "/selected/BIMM-Library" --game-build 1.121.342.1030 --pack EP01 preset-restore --name my_household_setup --game-stopped
+```
+
+`preset-preview` never writes. `preset-restore` requires affirmative stopped-game acknowledgment and revalidates the entire target cohort and all exact release SHA identities, existing installed-state hash integrity, named snapshot scope, patch/platform/packs, dependencies and unknown claims. It delegates to existing `BIMM.apply_profile` for one recoverable all-or-nothing BIMM-owned folder swap. Mod versions not in the selected preset are removed **only from BIMM's managed folder** after the preview and user confirmation; arbitrary third-party Mods remain intact. Game and publisher compatibility remain unproven. A missing/corrupt preset, symlink, foreign extra profile file, changed manifest, unknown patch, ambiguous dependency or incomplete transaction journal is a HOLD. Immutable named profiles have no delete/overwrite UI and no unattended auto-reapply.
+
+The desktop offers **Save preset** and **Restore preset**, with a human-readable dependency/diff viewer before the game-stopped confirmation. Testing: `python -m unittest discover -s tests -p test_bimm_presets.py -v`. Snapshot writes are explicit local-library work; actual game effects are never inferred.
