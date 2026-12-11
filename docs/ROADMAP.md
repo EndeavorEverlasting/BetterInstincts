@@ -1,3 +1,7 @@
+## 2026-12-11 — BIMM dependency impact and Sims patch migration preview (#364)
+
+The next user-visible feature slice on the existing stacked BIMM branch is a read-only graph of exact dependency requirements, transitive impact, cycles, pack/build claims and proposed cohort changes, plus a future exact-four-field Sims build migration preview with unique cached-release suggestions and explicit ambiguity/unknown holds. Consume existing BIMM local release manifests; do not add another Mods scanner or automatically rewrite a player configuration. Source and tests are tracked in [BIMM planner](BIMM_PLANNER.md). Next gates: exact-head source CI and independent review, dependency-chain PR landing, user-observed desktop UI tests, and actual disposable-game certification under #360. Remote creator attribution/download authority remains #368; the generic Feature Atlas publisher remains #361.
+
 ## 2026-11-29 — Qualify Markov transition evidence
 
 Use the [Markov transition contract](MARKOV_TRANSITION.md) with the existing Bellman/KKT/GP mechanism. Verify a bounded producer using independently observed, disjoint chronological training/holdout counts and scoped current-state evidence; benchmark decision quality and computation before promotion. Preserve all existing history, hard feasibility, player priority and save guards. Native integration and game proof stay under #171 and do not replace BI-002's hunger trial.
