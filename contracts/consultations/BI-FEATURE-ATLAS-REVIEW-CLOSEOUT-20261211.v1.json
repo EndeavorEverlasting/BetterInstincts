@@ -1,0 +1,60 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-FEATURE-ATLAS-REVIEW-CLOSEOUT-20261211",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Issue #358 / PR #359 P1 reviewer repair: prevent trusted provider metadata from treating existing game save/structure/screen admission modules as routine non-effect source eligible for integration without task-specific authority.",
+  "affected_concepts": [
+    "PROOF_RECEIPT",
+    "CLAIM",
+    "PLAYER_INTENT",
+    "SAVE_SLOT",
+    "GAMEPLAY_IMPLEMENTATION_ROUTE"
+  ],
+  "relevant_canonical_owners": [
+    "AGENTS.md",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/DOCTRINE.md",
+    "docs/ONTOLOGY.md",
+    "docs/LEDGER.md",
+    "docs/VALIDATION.md",
+    "contracts/native-gameplay-authority.v1.json",
+    "contracts/native-gameplay-decisions/feature-atlas.v1.json",
+    "betterinstincts/save_policy.py",
+    "betterinstincts/build_library_checkpoint.py",
+    "betterinstincts/screen_admit.py",
+    "betterinstincts/feature_atlas.py",
+    "tests/test_feature_atlas.py"
+  ],
+  "invariants_checked": [
+    "player_first",
+    "save_safe",
+    "build_structure_floor_2",
+    "no_effect_from_source_classifier",
+    "independent_review",
+    "task_specific_protected_merge_authority"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "SOURCE_CLASSIFIER_REGRESSION_ONLY_NOT_GAMEPLAY_OR_MERGE_AUTHORIZATION",
+  "player_save_control_impact": "Read-only classification and negative regressions; no game, save, peripheral, settings or publisher effects.",
+  "expected_outcome": "Exact existing save_policy, build_library_checkpoint and screen_admit modules and known sensitive safety owners always require task_specific_merge_authorized, even under a trusted review, current CI, routine metadata and provider eligibility. Routine unrelated source remains eligible.",
+  "negative_tests": [
+    "protected owner without task-specific authority returns HOLD",
+    "trusted approved review is not protected authority",
+    "each actual safety module protected",
+    "positive task-specific authorization still obeys other gates",
+    "routine unrelated code remains routine"
+  ],
+  "rollback_path": "Revert only this review closeout commit on #359; preserve earlier verified feature-atlas candidate and historical receipts.",
+  "unresolved_unknowns": [
+    "Exact-head independent approval after repair",
+    "Native game-host certification remains separately pending"
+  ],
+  "files_expected": [
+    "betterinstincts/feature_atlas.py",
+    "tests/test_feature_atlas.py"
+  ],
+  "decision": "ADMIT_FOR_NON_GAMEPLAY_REVIEW_REPAIR",
+  "decided_at": "2026-12-11T18:52:00Z",
+  "decided_by": "ChatGPT GitHub connector review reconciliation; no native Walker run claimed"
+}
