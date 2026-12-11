@@ -43,6 +43,17 @@ class PrivacyCertificationTests(unittest.TestCase):
             self.assertEqual(out["claude_host"], "NOT_OBSERVED")
             self.assertNotIn(str(d), json.dumps(out))
 
+    def test_benchmark_is_bounded_and_does_not_claim_host(self):
+        result = cert.benchmark(4)
+        self.assertEqual("PASS", result["result"])
+        self.assertEqual(4, result["iterations"])
+        self.assertLessEqual(result["p50_us"], result["p95_us"])
+        self.assertLessEqual(result["p95_us"], result["p99_us"])
+        self.assertEqual("NOT_OBSERVED", result["claude_host"])
+        for invalid in (0, 101, True, "20"):
+            with self.assertRaises(cert.CertificationError):
+                cert.benchmark(invalid)
+
     def test_receipt_only_enum_and_counts(self):
         good = {"phase": "SOURCE", "outcome": "PASS", "scope": "SYNTHETIC_PRIVACY_CANARY", "privacy": "NO_PERSONAL_DATA_USED", "checked": 6, "passed": 6}
         self.assertEqual(cert.validate_public_receipt(good), good)
