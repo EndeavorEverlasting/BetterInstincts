@@ -268,3 +268,9 @@ composition. For a Shell-wrapper mismatch, prefer fixed argv invocation or
 a scoped authenticated GitHub API commit; do not weaken the OS/save boundary
 or demand the operator submit a form. Preserve the prior instructions and
 this superseding correction in Git history.
+
+## 2026-12-11 — Cross-harness operator-private data publication boundary
+
+Before any agent build, Claude/BIP live certification, walker, learning export, commit, PR/issue/comment publication or handoff, demand-load `docs/PRIVACY_SOVEREIGNTY.md` and `contracts/privacy-sovereignty.v1.json`. Operator identifiers, personal behavior, decisions, preferences, credentials, OS-local host paths, raw captures, agent sessions and individual learning remain in the existing OS-local operator profile; never copy these values into Git, public provider records or remote-model context. Public source can contain generic algorithms, synthetic fixtures and strictly typed, reviewed nonidentifying receipts.
+
+Run `python -m scripts.privacy_certification preflight` on the exact local feature checkout before Git publication; use `python -m scripts.privacy_guard diagnose-tracked` for pathless failures. If local Git hooks are not installed, recover only the repository-local hook configuration without overwriting unrelated hooks or changing global/user settings. Direct GitHub APIs, other IDEs and Claude tools require independently effective privacy admission; source-only CI cannot certify host enforcement. Existing Cursor desktop hook, player-first, save, OS boundary and operator OFF remain mandatory. The compact root `AGENTS.md` remains the unchanged mandatory pointer to these detailed rules.
