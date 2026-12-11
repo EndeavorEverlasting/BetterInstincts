@@ -1,0 +1,4 @@
+#!/bin/sh
+# Local fail-closed staged privacy preflight (Python 3.11+).
+set -eu
+python -m scripts.privacy_guard staged
