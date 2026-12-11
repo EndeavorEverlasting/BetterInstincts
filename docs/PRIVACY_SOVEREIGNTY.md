@@ -21,3 +21,7 @@ Claude Code tools may relay file content to an external model. Never directly lo
 .gitignore does not untrack earlier commits. Remote CI runs after upload, so is a backstop. High-confidence regex/path screening cannot reliably detect all personal preferences, names, user-derived behavioral values or image content; operator-data classification remains mandatory after a green scan. A clean branch cannot prove historical cleanliness. Claude project settings do not certify hook activation on Windows. Other harnesses and direct GitHub/API/cloud tools require their own admission gates. Nothing enables automatic telemetry or model upload.
 
 On detecting a leak, stop publication, preserve forensic context privately, do not echo material into an issue, and follow credential rotation and authorized history remediation as applicable. A later delete does not remove earlier published Git objects.
+
+## Deterministic Eighth Gear agent tooling
+
+Companion source tools and public-safe receipt schema live in `contracts/privacy-certification.v1.json` and `scripts/privacy_certification.py`, with Claude skill `.claude/skills/privacy-certification/SKILL.md`. See `docs/PRIVACY_TOOLING.md` for commands, exact source-vs-host proof, CI commit-history admission and Feature Atlas ownership. This is an extension of this policy, not a second local profile owner.
