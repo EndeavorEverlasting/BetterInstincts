@@ -40,6 +40,10 @@ Use real operator-selected paths and the actual observed build. The following bu
 
 Use --ack-unknown on **manual install** only for an explicitly acknowledged unknown build. A nonmatching declared build is denied even with that acknowledgment. For an interrupted journal, invoke recover --game-stopped to restore the previous archived managed set.
 
+## Read-only Mods map
+
+Press **Map Mods** to enumerate package files and script-module overlap candidates under the explicitly selected Sims Mods directory using the existing bounded Mod Lab scanner, without modifying installations. The CLI equivalent is map --mods-root /your/Mods. This inventory is not a compatibility certificate; candidate conflicts and unknowns remain visibly unverified.
+
 ## Multi-mod bootstrap and repository visibility
 
 The UI also has **Install cohort**. Supply comma-separated ID=version pairs, such as dependency=1.0,dependent=2.0; use ID=REMOVE to remove a managed mod. BIMM validates the entire proposed exact-version dependency graph before swapping the complete BIMM-owned directory as one recoverable transaction. No preexisting dependency ordering or partial intermediate installation is necessary. The CLI accepts profile --select dependency=1.0 --select dependent=2.0 as a dry-run, or add --apply --game-stopped to install. It never runs source-repository build scripts.
