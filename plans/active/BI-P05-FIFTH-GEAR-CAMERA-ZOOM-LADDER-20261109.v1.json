@@ -26,7 +26,7 @@
   },
   "floor": {
     "repo": "EndeavorEverlasting/BetterInstincts",
-    "primary_local_path": "C:/Users/CheeksMcClappeth/dev/BetterInstincts",
+    "primary_local_path": "${BETTERINSTINCTS_REPO_ROOT}",
     "origin_main_sha_at_pack": "377a6deef39e27094c774f43bd90de9461b1bde5",
     "branch": "feat/camera-zoom-ladder-overlay-clear-20261109",
     "consultation": "contracts/consultations/BI-CAMERA-ZOOM-LADDER-OVERLAY-CLEAR-20261109.v1.json",
