@@ -4,7 +4,10 @@ import fnmatch
 from pathlib import PurePosixPath
 import subprocess
 import sys
-from privacy_guard import scan_tracked, PrivacyViolation
+if __package__:
+    from .privacy_guard import scan_tracked, PrivacyViolation
+else:
+    from privacy_guard import scan_tracked, PrivacyViolation
 
 BLOCKED_EXTENSIONS = ("*.save", "*.save.ver*", "*.package", "*.ts4script")
 BLOCKED_DIRS = {"mods", "saves", "tray", "dist", "build"}
