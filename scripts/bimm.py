@@ -15,6 +15,9 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("sources")
     sub.add_parser("map")
+    health = sub.add_parser("health", help="Read-only local Mod Health assessment")
+    health.add_argument("--external-report", help="Explicit normalized local advice JSON (never uploaded)")
+    health.add_argument("--max-files", type=int, default=10_000)
     repos = sub.add_parser("repos")
     repos.add_argument("--mod-id", required=True)
     sub.add_parser("gui")
@@ -84,7 +87,11 @@ def main(argv=None):
     try:
         manager = BIMM(args.mods_root, args.library_root, args.game_build,
                        args.platform, args.pack)
-        if args.command == "status":
+        if args.command == "health":
+            from betterinstincts.bimm_health import inspect_health
+            result = inspect_health(manager, external_report=args.external_report,
+                                    max_files=args.max_files)
+        elif args.command == "status":
             result = {"state": manager._state(), "gameplay_certified": False}
         elif args.command == "releases":
             result = {"releases": manager.list_releases()}
