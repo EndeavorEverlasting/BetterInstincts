@@ -70,7 +70,8 @@
     "contracts/native-gameplay-decisions/bimm.v1.json",
     "contracts/bimm-feature-map.v1.json",
     "docs/BIMM_HEALTH.md",
-    "docs/BIMM.md"
+    "docs/BIMM.md",
+    "contracts/native-gameplay-decisions/bimm-health.v1.json"
   ],
   "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
   "decided_at": "2026-12-11T18:50:00Z",
