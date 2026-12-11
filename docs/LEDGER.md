@@ -2593,3 +2593,7 @@ gameplay, Save As, native-mod ACK or graceful game exit.
 The parent stays active until independent bounded Windows host proof and
 appropriate merge/readback. No save, game or device mutations were made by
 this source-governance correction.
+
+## 2026-12-11 — Lifecycle feedback / Strangler closure (#362)
+
+[Lifecycle feedback](LIFECYCLE_FEEDBACK.md) and [active sprint](../plans/active/BI-LIFECYCLE-FEEDBACK.md) join sanitized observations to existing feature and Strangler owners; report obligations remain independent of effect holds. Initial PR #363 candidate at `297ee4b1ba061ddd70269c1036c25eb45bb89702` passed both CI jobs (run 48846281261). Independent Codex review identified this continuity gap; the revised candidate needs exact-head checks and renewed review. #350/#358/#360/#361 retain ownership of classifier, atlas, native evidence, publisher. No autonomous dispatch, cutover, merge or gameplay proof is asserted. BI-002 remains active.
