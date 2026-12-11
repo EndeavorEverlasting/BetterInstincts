@@ -39,6 +39,7 @@ class PrivacyCertificationTests(unittest.TestCase):
             with patch.object(cert, "_run_git", return_value=None):
                 out = cert.doctor(Path(d))
             self.assertEqual(out["source"], "BLOCKED")
+            self.assertEqual(out["next_gate"], "RECOVER_REQUIRED_SOURCE")
             self.assertEqual(out["claude_host"], "NOT_OBSERVED")
             self.assertNotIn(str(d), json.dumps(out))
 
