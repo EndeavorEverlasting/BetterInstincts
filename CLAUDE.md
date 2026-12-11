@@ -7,4 +7,4 @@ Operator-specific decisions, preferences, credentials, identifiers, behavior tra
 GitHub source cannot certify that Claude project hooks have loaded on the operator's Windows host: verify project settings and demonstrate both synthetic denied and permitted tool actions before BIP live certification. Existing player-first, save, OS, consent and OFF protections still apply. Report SOURCE / HOST / GAMEPLAY independently.
 ## Deterministic BIP privacy certification tools
 
-Before BIP certification or public Git publication, load `.claude/skills/privacy-certification/SKILL.md` and run `python -m scripts.privacy_certification doctor`, `canary`, and `publication`. Use `receipt` for typed public proof. These source canaries are not evidence of the Windows Claude hook or live gameplay.
+Before BIP certification or public Git publication, load `.claude/skills/privacy-certification/SKILL.md` and run `python -m scripts.privacy_certification preflight`, followed by `doctor`, `canary`, `benchmark`, and `publication` when diagnosing or measuring failures. Use `receipt` for typed public proof. These source canaries are not evidence of the Windows Claude hook or live gameplay.
