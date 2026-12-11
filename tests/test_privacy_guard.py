@@ -70,7 +70,7 @@ class PrivacyGuardTests(unittest.TestCase):
         synthetic = b"api" + b"_key = notAPlaceholderLongSyntheticValue12345"
         def fake_git(*args, **_):
             if args[0] == "ls-files":
-                return b"docs/harmless.txt\\0docs/synthetic-sensitive.txt\\0"
+                return b"docs/harmless.txt\0docs/synthetic-sensitive.txt\0"
             if args[0] == "show":
                 return synthetic if "sensitive" in args[1] else b"safe-fixture"
             return b""
