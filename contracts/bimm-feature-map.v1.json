@@ -47,150 +47,10 @@
   "complete_compatibility_claims_reason": "No publisher-authenticated per-release exact-patch evidence has been observed or imported in this sprint.",
   "features": [
     {
-      "id": "catalog-seeds",
-      "name": "Seeded mod discovery with creator links",
-      "status": "IMPLEMENTED_CANDIDATE",
-      "owner": "catalog/bimm-sources.v1.json",
-      "issue": "#364"
-    },
-    {
-      "id": "repo-visibility",
-      "name": "Publisher and known repository links without untrusted clone",
-      "status": "IMPLEMENTED_CANDIDATE",
-      "owner": "betterinstincts/bimm_ui.py",
-      "issue": "#364"
-    },
-    {
-      "id": "source-live-releases",
-      "name": "Authenticated publisher/GitHub release feed adapter",
-      "status": "PENDING_EVIDENCE",
-      "owner": null,
-      "issue": "#361"
-    },
-    {
-      "id": "catalog-coverage",
-      "name": "Unbounded all-Sims-mod completeness",
-      "status": "NOT_CLAIMED",
-      "owner": null,
-      "issue": "#364"
-    },
-    {
-      "id": "local-intake",
-      "name": "Explicit local multi-file package and script release import",
-      "status": "IMPLEMENTED_CANDIDATE",
-      "owner": "betterinstincts/bimm.py",
-      "issue": "#364"
-    },
-    {
-      "id": "sha-release",
-      "name": "SHA-256 identity on imported and installed releases",
-      "status": "IMPLEMENTED_CANDIDATE",
-      "owner": "betterinstincts/bimm.py",
-      "issue": "#364"
-    },
-    {
-      "id": "modlab-scan",
-      "name": "Existing read-only Mods inventory",
-      "status": "EXISTING_PR_CANDIDATE",
-      "owner": "betterinstincts/modlab.py",
-      "issue": "#356"
-    },
-    {
-      "id": "dbpf-tgi",
-      "name": "Existing DBPF resource overlap candidates",
-      "status": "EXISTING_PR_CANDIDATE",
-      "owner": "betterinstincts/dbpf.py",
-      "issue": "#356"
-    },
-    {
-      "id": "script-module-overlap",
-      "name": "Existing archive module conflict candidates",
-      "status": "EXISTING_PR_CANDIDATE",
-      "owner": "betterinstincts/modlab.py",
-      "issue": "#356"
-    },
-    {
-      "id": "publisher-metadata",
-      "name": "Publisher-attributed claims and latest release evidence",
-      "status": "UNVERIFIED_INPUT_ADAPTER",
-      "owner": "betterinstincts/mod_manager.py",
-      "issue": "#356"
-    },
-    {
-      "id": "exact-build",
-      "name": "Four-field Sims game build restrictions",
-      "status": "IMPLEMENTED_CANDIDATE",
-      "owner": "betterinstincts/bimm.py",
-      "issue": "#364"
-    },
-    {
-      "id": "platform-matrix",
-      "name": "Windows/macOS-specific game profiles",
+      "id": "accessibility",
+      "name": "Keyboard navigation, clear UI error/empty states",
       "status": "PARTIAL_CANDIDATE",
-      "owner": "betterinstincts/compatibility.py",
-      "issue": "#364"
-    },
-    {
-      "id": "pack-guards",
-      "name": "Required expansion/stuff pack restrictions",
-      "status": "IMPLEMENTED_CANDIDATE",
-      "owner": "betterinstincts/bimm.py",
-      "issue": "#364"
-    },
-    {
-      "id": "dependency-guards",
-      "name": "Exact mod-version dependent release constraints",
-      "status": "IMPLEMENTED_CANDIDATE",
-      "owner": "betterinstincts/bimm.py",
-      "issue": "#364"
-    },
-    {
-      "id": "coexistence",
-      "name": "Pair and full-set publisher claims",
-      "status": "EXISTING_PR_CANDIDATE",
-      "owner": "betterinstincts/mod_manager.py",
-      "issue": "#356"
-    },
-    {
-      "id": "compatibility-provenance",
-      "name": "Independent publisher/game evidence from claims",
-      "status": "PENDING_EVIDENCE",
-      "owner": null,
-      "issue": "#356"
-    },
-    {
-      "id": "profile-switch",
-      "name": "User-directed version switch with exact hash readback",
-      "status": "IMPLEMENTED_CANDIDATE",
-      "owner": "betterinstincts/bimm.py",
-      "issue": "#364"
-    },
-    {
-      "id": "user-uninstall",
-      "name": "Ownership-checked uninstallation and archived previous state",
-      "status": "IMPLEMENTED_CANDIDATE",
-      "owner": "betterinstincts/bimm.py",
-      "issue": "#364"
-    },
-    {
-      "id": "cross-mod-transaction",
-      "name": "All BIMM-owned files swapped as one version set",
-      "status": "IMPLEMENTED_CANDIDATE",
-      "owner": "betterinstincts/bimm.py",
-      "issue": "#364"
-    },
-    {
-      "id": "journal-recovery",
-      "name": "Interrupted transaction rollback and history",
-      "status": "IMPLEMENTED_CANDIDATE",
-      "owner": "betterinstincts/bimm.py",
-      "issue": "#364"
-    },
-    {
-      "id": "pin-per-build",
-      "name": "Explicit user approved version per exact game build/platform",
-      "status": "IMPLEMENTED_CANDIDATE",
-      "owner": "betterinstincts/bimm.py",
+      "owner": "betterinstincts/bimm_ui.py",
       "issue": "#364"
     },
     {
@@ -208,57 +68,43 @@
       "issue": "#364"
     },
     {
-      "id": "game-process-observer",
-      "name": "Host-certified proof Sims is closed",
-      "status": "PENDING_HOST_CERT",
+      "id": "catalog-coverage",
+      "name": "Unbounded all-Sims-mod completeness",
+      "status": "NOT_CLAIMED",
       "owner": null,
-      "issue": "#360"
+      "issue": "#364"
     },
     {
-      "id": "native-desktop-ui",
-      "name": "Tkinter catalog/import/install/switch/uninstall/pin/rollback",
+      "id": "catalog-seeds",
+      "name": "Seeded mod discovery with creator links",
       "status": "IMPLEMENTED_CANDIDATE",
-      "owner": "betterinstincts/bimm_ui.py",
+      "owner": "catalog/bimm-sources.v1.json",
       "issue": "#364"
     },
     {
-      "id": "repo-bootstrap",
-      "name": "One-click authorized repo release fetch/install",
-      "status": "PENDING_SOURCE_TRUST",
-      "owner": null,
-      "issue": "#361"
+      "id": "coexistence",
+      "name": "Pair and full-set publisher claims",
+      "status": "EXISTING_PR_CANDIDATE",
+      "owner": "betterinstincts/mod_manager.py",
+      "issue": "#356"
     },
     {
-      "id": "remote-download",
-      "name": "Audited publisher download with checksum and license",
-      "status": "PENDING_SOURCE_TRUST",
-      "owner": null,
-      "issue": "#361"
-    },
-    {
-      "id": "signature-verification",
-      "name": "Verified release provenance and file signing",
-      "status": "PENDING_SOURCE_TRUST",
-      "owner": null,
-      "issue": "#361"
-    },
-    {
-      "id": "mod-profiles",
-      "name": "Named user-selectable configuration profiles",
-      "status": "PLANNED",
-      "owner": null,
+      "id": "cohort-bootstrap",
+      "name": "Dependency-coherent all-at-once local release cohort installation",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm.py",
       "issue": "#364"
+    },
+    {
+      "id": "compatibility-provenance",
+      "name": "Independent publisher/game evidence from claims",
+      "status": "PENDING_EVIDENCE",
+      "owner": null,
+      "issue": "#356"
     },
     {
       "id": "conflict-graph",
       "name": "Explainable dependency/conflict visualization",
-      "status": "PLANNED",
-      "owner": null,
-      "issue": "#364"
-    },
-    {
-      "id": "patch-migration",
-      "name": "Patch-specific rollback and compatibility graph",
       "status": "PLANNED",
       "owner": null,
       "issue": "#364"
@@ -271,31 +117,45 @@
       "issue": "#358"
     },
     {
-      "id": "native-game-proof",
-      "name": "Actual Windows or macOS Sims launch/rollback tests",
-      "status": "NOT_LIVE_CERTIFIED",
-      "owner": null,
-      "issue": "#360"
-    },
-    {
-      "id": "licensing",
-      "name": "No third-party redistribution without permission",
-      "status": "ENFORCED_NO_DOWNLOAD",
-      "owner": "catalog/bimm-sources.v1.json",
-      "issue": "#364"
-    },
-    {
-      "id": "privacy",
-      "name": "Local, no telemetry, no game-save modification",
+      "id": "cross-mod-transaction",
+      "name": "All BIMM-owned files swapped as one version set",
       "status": "IMPLEMENTED_CANDIDATE",
       "owner": "betterinstincts/bimm.py",
       "issue": "#364"
     },
     {
-      "id": "accessibility",
-      "name": "Keyboard navigation, clear UI error/empty states",
-      "status": "PARTIAL_CANDIDATE",
-      "owner": "betterinstincts/bimm_ui.py",
+      "id": "dbpf-tgi",
+      "name": "Existing DBPF resource overlap candidates",
+      "status": "EXISTING_PR_CANDIDATE",
+      "owner": "betterinstincts/dbpf.py",
+      "issue": "#356"
+    },
+    {
+      "id": "dependency-guards",
+      "name": "Exact mod-version dependent release constraints",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm.py",
+      "issue": "#364"
+    },
+    {
+      "id": "exact-build",
+      "name": "Four-field Sims game build restrictions",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm.py",
+      "issue": "#364"
+    },
+    {
+      "id": "game-process-observer",
+      "name": "Host-certified proof Sims is closed",
+      "status": "PENDING_HOST_CERT",
+      "owner": null,
+      "issue": "#360"
+    },
+    {
+      "id": "journal-recovery",
+      "name": "Interrupted transaction rollback and history",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm.py",
       "issue": "#364"
     },
     {
@@ -306,11 +166,158 @@
       "issue": "#364"
     },
     {
+      "id": "licensing",
+      "name": "No third-party redistribution without permission",
+      "status": "ENFORCED_NO_DOWNLOAD",
+      "owner": "catalog/bimm-sources.v1.json",
+      "issue": "#364"
+    },
+    {
+      "id": "local-intake",
+      "name": "Explicit local multi-file package and script release import",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm.py",
+      "issue": "#364"
+    },
+    {
+      "id": "mod-profiles",
+      "name": "Named user-selectable configuration profiles",
+      "status": "PARTIAL_CANDIDATE",
+      "owner": "betterinstincts/bimm.py",
+      "issue": "#364"
+    },
+    {
+      "id": "modlab-scan",
+      "name": "Existing read-only Mods inventory",
+      "status": "EXISTING_PR_CANDIDATE",
+      "owner": "betterinstincts/modlab.py",
+      "issue": "#356"
+    },
+    {
+      "id": "native-desktop-ui",
+      "name": "Tkinter catalog/import/install/switch/uninstall/pin/rollback",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_ui.py",
+      "issue": "#364"
+    },
+    {
+      "id": "native-game-proof",
+      "name": "Actual Windows or macOS Sims launch/rollback tests",
+      "status": "NOT_LIVE_CERTIFIED",
+      "owner": null,
+      "issue": "#360"
+    },
+    {
+      "id": "pack-guards",
+      "name": "Required expansion/stuff pack restrictions",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm.py",
+      "issue": "#364"
+    },
+    {
+      "id": "patch-migration",
+      "name": "Patch-specific rollback and compatibility graph",
+      "status": "PLANNED",
+      "owner": null,
+      "issue": "#364"
+    },
+    {
+      "id": "pin-per-build",
+      "name": "Explicit user approved version per exact game build/platform",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm.py",
+      "issue": "#364"
+    },
+    {
+      "id": "platform-matrix",
+      "name": "Windows/macOS-specific game profiles",
+      "status": "PARTIAL_CANDIDATE",
+      "owner": "betterinstincts/compatibility.py",
+      "issue": "#364"
+    },
+    {
+      "id": "privacy",
+      "name": "Local, no telemetry, no game-save modification",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm.py",
+      "issue": "#364"
+    },
+    {
+      "id": "profile-switch",
+      "name": "User-directed version switch with exact hash readback",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm.py",
+      "issue": "#364"
+    },
+    {
+      "id": "publisher-metadata",
+      "name": "Publisher-attributed claims and latest release evidence",
+      "status": "UNVERIFIED_INPUT_ADAPTER",
+      "owner": "betterinstincts/mod_manager.py",
+      "issue": "#356"
+    },
+    {
+      "id": "remote-download",
+      "name": "Audited publisher download with checksum and license",
+      "status": "PENDING_SOURCE_TRUST",
+      "owner": null,
+      "issue": "#361"
+    },
+    {
+      "id": "repo-bootstrap",
+      "name": "One-click authorized repo release fetch/install",
+      "status": "PENDING_SOURCE_TRUST",
+      "owner": null,
+      "issue": "#361"
+    },
+    {
+      "id": "repo-visibility",
+      "name": "Publisher and known repository links without untrusted clone",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_ui.py",
+      "issue": "#364"
+    },
+    {
+      "id": "script-module-overlap",
+      "name": "Existing archive module conflict candidates",
+      "status": "EXISTING_PR_CANDIDATE",
+      "owner": "betterinstincts/modlab.py",
+      "issue": "#356"
+    },
+    {
+      "id": "sha-release",
+      "name": "SHA-256 identity on imported and installed releases",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm.py",
+      "issue": "#364"
+    },
+    {
+      "id": "signature-verification",
+      "name": "Verified release provenance and file signing",
+      "status": "PENDING_SOURCE_TRUST",
+      "owner": null,
+      "issue": "#361"
+    },
+    {
+      "id": "source-live-releases",
+      "name": "Authenticated publisher/GitHub release feed adapter",
+      "status": "READ_ONLY_IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm.py",
+      "issue": "#361"
+    },
+    {
       "id": "strangler-gates",
       "name": "Turn field failures into code/test/Atlas receipts",
       "status": "PARTIAL_CANDIDATE",
       "owner": "tests/test_bimm.py",
       "issue": "#362"
+    },
+    {
+      "id": "user-uninstall",
+      "name": "Ownership-checked uninstallation and archived previous state",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm.py",
+      "issue": "#364"
     }
   ],
   "evidence_layers": [
