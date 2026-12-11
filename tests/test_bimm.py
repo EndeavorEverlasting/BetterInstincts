@@ -47,6 +47,8 @@ class BIMMTests(unittest.TestCase):
             BIMM(self.mods, self.mods / "lib", BUILD)
         with self.assertRaisesRegex(BIMMError, "EXACT_FOUR_FIELD"):
             BIMM(self.mods, self.library, "latest")
+        with self.assertRaisesRegex(BIMMError, "ABSOLUTE_PATH_REQUIRED"):
+            BIMM("Mods", self.library, BUILD)
         linked = self.mods.parent / "LinkedMods"
         try:
             linked.symlink_to(self.mods, target_is_directory=True)
