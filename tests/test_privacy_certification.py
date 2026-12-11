@@ -57,10 +57,10 @@ class PrivacyCertificationTests(unittest.TestCase):
     def test_composed_preflight_requires_installed_git_hooks_and_feature_branch(self):
         good = {"source": "PASS", "git_hooks": "GIT_HOOKS_CONFIGURED_NOT_EXECUTED",
                 "branch": "FEATURE", "next_gate": "RUN_SYNTHETIC_CANARY_AND_OBSERVE_HOST"}
-        with patch.object(cert, "doctor", return_value={**good, "git_hooks": "GIT_HOOKS_NOT_INSTALLED"}):
+        with patch.object(cert, "doctor", return_value={**good, "git_hooks": "GIT_HOOKS_NOT_INSTALLED", "next_gate": "INSTALL_LOCAL_GIT_HOOKS"}):
             result = cert.preflight(Path("."))
         self.assertEqual("BLOCKED", result["result"])
-        self.assertEqual("RUN_SYNTHETIC_CANARY_AND_OBSERVE_HOST", result["next_gate"])
+        self.assertEqual("INSTALL_LOCAL_GIT_HOOKS", result["next_gate"])
         with patch.object(cert, "doctor", return_value=good), \
              patch.object(guard, "scan_tracked", return_value=5), \
              patch.object(guard, "scan_staged", return_value=2), \
