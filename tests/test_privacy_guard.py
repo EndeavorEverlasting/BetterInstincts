@@ -1,0 +1,82 @@
+"""Synthetic privacy-boundary regressions. No actual credentials or identities."""
+import contextlib
+import io
+import json
+import unittest
+from unittest.mock import patch
+
+from scripts import privacy_guard as guard
+
+
+class PrivacyGuardTests(unittest.TestCase):
+    def test_sensitive_paths(self):
+        for item in [".env", ".env.local", "settings.v1.json", ".claude/settings.local.json",
+                     ".claude/projects/recent.jsonl", "saves/example.save", "local-profiles/preferences.json",
+                     "operator-data/activity.json", "api.key", "profiles/secrets/token.json"]:
+            with self.subTest(item=item):
+                self.assertIsNotNone(guard.path_problem(item))
+
+    def test_public_code_and_schema_allowed(self):
+        for item in ["contracts/installation-profiles.v1.json", "tests/test_agent_context.py", ".claude/settings.json", "docs/PRIVACY_SOVEREIGNTY.md"]:
+            with self.subTest(item=item):
+                self.assertIsNone(guard.path_problem(item))
+        self.assertIsNone(guard.content_problem(b'"api_key": "YOUR_TEST_TOKEN"'))
+
+    def test_credential_values_blocked_without_leaking(self):
+        cases = [
+            b"-----BEGIN " + b"PRIVATE KEY-----\nEXAMPLE\n",
+            b"token = " + b"ghp_" + b"A" * 24,
+            b"api" + b"_key = '" + b"notAPlaceholderLookingLongSecret123'",
+            b"C:\\Users\\SampleOperator\\AppData\\Local\\Example\\",
+        ]
+        for payload in cases:
+            with self.subTest(payload_type=len(payload)):
+                self.assertIsNotNone(guard.content_problem(payload))
+                with self.assertRaises(guard.PrivacyViolation) as cm:
+                    guard.scan_blobs([("docs/notes.txt", payload)])
+                self.assertNotIn("SampleOperator", str(cm.exception))
+
+    def test_staged_blob_rejected(self):
+        def fake_git(*args, **_):
+            return b"settings.v1.json\0" if args[0] == "diff" else b'{"preferred_households":{"x":"y"}}'
+        with patch.object(guard, "git", side_effect=fake_git):
+            with self.assertRaises(guard.PrivacyViolation):
+                guard.scan_staged()
+
+    def test_outgoing_earlier_leak_even_when_later_deleted(self):
+        def fake_git(*args, **_):
+            if args[0] == "rev-list": return b"a1\na2\n"
+            if args[0] == "diff-tree": return b"notes.txt\0" if args[-1] == "a1" else b""
+            if args[0] == "show": return b"api" + b"_key = veryLongSyntheticSecretValue123"
+            return b""
+        with patch.object(guard, "git", side_effect=fake_git):
+            with self.assertRaises(guard.PrivacyViolation):
+                guard.scan_outgoing("refs/heads/topic a2 refs/heads/topic 00000000")
+
+    def test_claude_write_and_shell_denial(self):
+        for event in [
+            {"tool_name":"Write","tool_input":{"file_path":".env","content":"sample"}},
+            {"tool_name":"Bash","tool_input":{"command":"gh issue create --title sample"}},
+            {"tool_name":"Write","tool_input":{"file_path":"/outside/settings.json","content":"safe"},"cwd":"/project"},
+            {"tool_name":"Edit","tool_input":{"file_path":"src/x.py","new_string":"password" + " = abcdefghijklmn"}},
+        ]:
+            with self.subTest(tool=event["tool_name"]):
+                out=io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(0,guard.claude_hook(json.dumps(event)))
+                self.assertIn('"permissionDecision": "deny"',out.getvalue())
+        out=io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(0,guard.claude_hook(json.dumps({"tool_name":"Write","tool_input":{"file_path":"src/mod.py","content":"print('safe')"}})))
+        self.assertEqual("",out.getvalue())
+
+    def test_failed_git_preflight_denies(self):
+        with patch.object(guard,"scan_outgoing",side_effect=guard.PrivacyViolation("SECRET_VALUE_IN_SOURCE")):
+            output=io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(0,guard.claude_hook(json.dumps({"tool_name":"Bash","tool_input":{"command":"git push origin branch"}})))
+            self.assertIn("PRIVACY_GUARD_DENY",output.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()
