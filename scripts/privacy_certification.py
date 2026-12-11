@@ -174,6 +174,39 @@ def benchmark(iterations: int = 20) -> dict[str, object]:
     }
 
 
+def preflight(root: Path) -> dict[str, object]:
+    """One read-only agent entrypoint. Not a substitute for live host proof."""
+    health = doctor(root)
+    if health["source"] != "PASS" or health["git_hooks"] != "GIT_HOOKS_CONFIGURED_NOT_EXECUTED" or health["branch"] != "FEATURE":
+        return {
+            "schema": "betterinstincts.privacy-certification-status/v1",
+            "result": "BLOCKED", "next_gate": health["next_gate"],
+            "claude_host": "NOT_OBSERVED", "gameplay": "NOT_OBSERVED",
+        }
+    canary = synthetic_canary()
+    if canary["result"] != "PASS":
+        return {
+            "schema": "betterinstincts.privacy-certification-status/v1",
+            "result": "BLOCKED", "next_gate": "REPAIR_SYNTHETIC_GUARD",
+            "claude_host": "NOT_OBSERVED", "gameplay": "NOT_OBSERVED",
+        }
+    try:
+        scanned = guard.scan_tracked() + guard.scan_staged() + guard.scan_outgoing()
+    except (guard.PrivacyViolation, OSError, ValueError, UnicodeError):
+        return {
+            "schema": "betterinstincts.privacy-certification-status/v1",
+            "result": "BLOCKED", "next_gate": "REVIEW_PRIVATE_PUBLICATION_BLOCK",
+            "claude_host": "NOT_OBSERVED", "gameplay": "NOT_OBSERVED",
+        }
+    return {
+        "schema": "betterinstincts.privacy-certification-status/v1",
+        "result": "PASS", "scope": "SOURCE_PREPUBLICATION",
+        "checked": scanned + canary["checked"],
+        "next_gate": "VERIFY_ACTUAL_CLAUDE_HOOK_AND_HOST",
+        "claude_host": "NOT_OBSERVED", "gameplay": "NOT_OBSERVED",
+    }
+
+
 def validate_public_receipt(payload: object) -> dict:
     """Only a controlled schema can cross into public issue/PR/CI outputs."""
     if not isinstance(payload, dict) or set(payload) != set(ALLOWED_RECEIPT_FIELDS):
@@ -198,7 +231,7 @@ def validate_public_receipt(payload: object) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("operation", choices=("doctor", "canary", "publication", "receipt", "benchmark"))
+    p.add_argument("operation", choices=("doctor", "canary", "publication", "receipt", "benchmark", "preflight"))
     p.add_argument("--receipt-file", default=None)
     p.add_argument("--iterations", type=int, default=20)
     args = p.parse_args(argv)
@@ -209,6 +242,8 @@ def main(argv: list[str] | None = None) -> int:
             result = synthetic_canary()
         elif args.operation == "benchmark":
             result = benchmark(args.iterations)
+        elif args.operation == "preflight":
+            result = preflight(Path(__file__).resolve().parents[1])
         elif args.operation == "publication":
             if args.receipt_file:
                 raise CertificationError("UNEXPECTED_RECEIPT_FILE")
