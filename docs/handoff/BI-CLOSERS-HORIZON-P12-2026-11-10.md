@@ -1,7 +1,7 @@
 # P12 — Closers handoff (Horizon-aware) — 2026-11-10
 
 **Repo:** EndeavorEverlasting/BetterInstincts  
-**Path:** `C:/Users/CheeksMcClappeth/dev/BetterInstincts`  
+**Path:** `${BETTERINSTINCTS_REPO_ROOT}` (resolve from the active checkout with `git rev-parse --show-toplevel`)
 **Branch:** `main` @ `a94f114` (dirty; matches `origin/main` tip; uncommitted floor-map/camera/placement work)  
 **Horizon gate:** **BI-002** (`ACTIVE_GAME_UNPROVEN`). `check_horizon` topology PASS; `game_certification=NOT_PROVED`.  
 **Durable execution owner:** `plans/active/BI-HORIZON-EXECUTION-WIDE-20261110.v1.json` (repo-wide stages H0→H1→MAP→BI-002→Horizon).  

@@ -1,0 +1,72 @@
+{
+  "schema": "betterinstincts.privacy-sovereignty/v1",
+  "owner": "scripts/privacy_guard.py",
+  "policy": "PUBLIC_SOURCE_PRIVATE_OPERATOR",
+  "public_repository": [
+    "reusable implementation",
+    "generic contracts",
+    "bounded sanitized proof",
+    "synthetic fixtures",
+    "provenance with opaque nonidentifying refs"
+  ],
+  "local_only": [
+    "credentials and secrets",
+    "identifiers and account details",
+    "preferences and personal decisions",
+    "behavior and tendency history",
+    "individual learning state",
+    "game saves and household state",
+    "host paths and session transcripts",
+    "raw captures and logs"
+  ],
+  "local_store": "Existing installation-profiles.v1.json contract: Windows LOCALAPPDATA/BetterInstincts or Linux XDG_CONFIG_HOME/betterinstincts; no new store",
+  "publish": {
+    "default": "DENY_IF_UNINSPECTED_OR_PERSONAL",
+    "minimum": "explicit allowlisted semantic summary with no identifying free text, raw screenshot or personal input value",
+    "no_automatic_upload": true,
+    "protected_surfaces": [
+      "tracked Git",
+      "all newly pushed commit objects",
+      "PR descriptions",
+      "issues/comments",
+      "CI logs and artifacts",
+      "agent handoffs",
+      "model and community exports"
+    ],
+    "tests": "synthetic fixtures only",
+    "on_deny": "stop publication, retain local data, return reason code only"
+  },
+  "walkers": {
+    "PREPARE": "read only needed local evidence under existing authority; never copy source data to repo",
+    "CLASSIFY": "check every candidate output for operator-private values and paths",
+    "MINIMIZE": "publish only generic algorithms, safe aggregate counts, or opaque nonidentifying refs",
+    "STAGE": "run scripts.privacy_guard staged; deny on failure",
+    "COMMIT": "use Git pre-commit hook; do not bypass hooks",
+    "PUSH": "use pre-push to inspect every outgoing commit, including earlier deleted values",
+    "PROVIDER": "CI tracked scanner is a backstop; provider protection/review must be checked independently",
+    "CERTIFY": "test positive and hostile canaries on the actual Claude host; never infer runtime enforcement from source",
+    "READ": "Deny direct access to OS-local profile, raw game observation and session dumps from remote-model tools; use approved local-only evaluator outputs."
+  },
+  "independent_gates": [
+    "player first",
+    "protected save",
+    "OS-peripheral boundary",
+    "opt-in learning",
+    "operator OFF",
+    "review and branch policy"
+  ],
+  "host_activation": "Required: Claude Code project hooks loaded, git core.hooksPath=.githooks installed in exact checkout, smoke denial observed; source state alone is not activation",
+  "limits": [
+    "Not a complete secret or personal-identifier classifier",
+    "Cannot intercept direct GitHub APIs or arbitrary network clients",
+    "CI starts after source reached GitHub",
+    "Cannot prove historical Git data had no leaks",
+    "No host-level enforcement attested by GitHub changes alone"
+  ],
+  "inference_boundary": {
+    "operator_private_values_in_remote_model_context": "DENY",
+    "direct_personal_profile_reads_by_claude": "DENY",
+    "local_safety_evaluators": "operate inside operator profile; return only approved generic or explicitly reviewed, minimal semantic projections",
+    "cloud_transmission": "separately authorized and purpose-bound, never inferred from general source-development authority"
+  }
+}

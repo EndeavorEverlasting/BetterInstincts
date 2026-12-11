@@ -1,0 +1,54 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-CROSS-HARNESS-PRIVACY-AGENT-ROUTING-20261211",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Route every BetterInstincts agent and live-certification walker through the existing privacy sovereignty preflight by appending to the mandatory detailed docs/AGENT_OPERATING_RULES.md owner, while keeping the compact root AGENTS.md exactly unchanged at its 3600-character budget.",
+  "parent_objective": "Prevent future cross-harness drift where Claude knows the privacy boundary but Cursor, Codex, repository agents or delegated builders miss the local-only operator profile contract.",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "PLAYER_INTENT",
+    "PROOF_RECEIPT",
+    "AGENT_EFFECT_PERIMETER"
+  ],
+  "relevant_canonical_owners": [
+    "AGENTS.md",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/PRIVACY_SOVEREIGNTY.md",
+    "contracts/privacy-sovereignty.v1.json",
+    "contracts/operator-desktop-boundary.v1.json"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "REPOSITORY_ROUTING_SOURCE_ONLY",
+  "player_save_control_impact": "Pure documentation/agent-routing addition; no external Windows settings, Sims save, controller or active Claude account changes. Existing Cursor hook and operator OFF remain intact.",
+  "expected_outcome": "Every harness reading the unchanged root AGENTS entrypoint loads the mandatory detailed rules with a discoverable privacy contract and deterministic preflight. Existing Cursor desktop hooks and operator OFF remain unchanged.",
+  "negative_tests": [
+    "The root AGENTS prefix remains byte-for-byte unchanged before additive clause",
+    "No other harness hook is claimed installed by documentation",
+    "The root guide points to exactly one existing privacy owner and CLI, not another competing data store",
+    "No user preference, identifier, actual home path or raw session value appears in the added clause"
+  ],
+  "rollback_path": "Revert only the additive detailed-rule clause if needed; preserve the exact protected root AGENTS.md, all privacy guards and operator values outside Git.",
+  "unresolved_unknowns": [
+    "Local host activation remains unobservable remotely",
+    "Direct provider API publication still requires separate egress admission",
+    "Existing Cursor project configuration is not mutated by this routing change"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-CROSS-HARNESS-PRIVACY-AGENT-ROUTING-20261211.v1.json",
+    "AGENTS.md",
+    "docs/PRIVACY_TOOLING.md",
+    "docs/AGENT_OPERATING_RULES.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE"
+}

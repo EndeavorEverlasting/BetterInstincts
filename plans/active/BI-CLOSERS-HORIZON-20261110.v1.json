@@ -12,7 +12,7 @@
     "handoff_doc": "docs/handoff/BI-CLOSERS-HORIZON-P12-2026-11-10.md"
   },
   "repo": "EndeavorEverlasting/BetterInstincts",
-  "primary_local_path": "C:/Users/CheeksMcClappeth/dev/BetterInstincts",
+  "primary_local_path": "${BETTERINSTINCTS_REPO_ROOT}",
   "verified_floor": {
     "branch": "main",
     "head": "a94f114",

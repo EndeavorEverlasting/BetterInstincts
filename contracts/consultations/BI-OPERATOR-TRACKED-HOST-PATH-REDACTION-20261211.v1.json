@@ -1,0 +1,56 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-OPERATOR-TRACKED-HOST-PATH-REDACTION-20261211",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Replace actual operator-specific Windows home paths already tracked in historical BetterInstincts plans/handoffs with portable repository-root references; keep one negative regression fixture semantically identical using a synthetic runtime-constructed path.",
+  "parent_objective": "Apply privacy sovereignty to the current tracked repository tree without leaking, reciting or copying personal host identifiers into new Git artifacts; maintain existing game governance, context and regression semantics.",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "PLAYER_INTENT",
+    "PROOF_RECEIPT",
+    "AGENT_EFFECT_PERIMETER"
+  ],
+  "relevant_canonical_owners": [
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/PRIVACY_SOVEREIGNTY.md",
+    "scripts/privacy_guard.py",
+    "docs/ONTOLOGY.md"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "REPOSITORY_CURRENT_TREE_REDACTION_ONLY",
+  "player_save_control_impact": "No Sims game, save, user profile, Windows setting or external account mutation; redaction applies only to repository source metadata. Local checkout discovery continues via git rev-parse --show-toplevel without embedding the operator's home path.",
+  "expected_outcome": "Five previous documentation/JSON plan paths are replaced by portable profile-local repository references, one test literal becomes synthetic-only, and tracked-tree privacy scan no longer flags personal host paths. Historical Git records remain an independent privacy incident requiring operator-controlled remediation.",
+  "negative_tests": [
+    "Scanner rejects operator-home-shaped paths in any newly tracked source",
+    "Legacy plan references retain schema keys and other operational values while only host-specific path values are replaced",
+    "Synthetic path negative test remains adversarial but contains no original personal identifier",
+    "Unknown historical exposure is not claimed erased by a current-tree commit"
+  ],
+  "rollback_path": "Revert only non-sensitive implementation logic if needed; never republish the redacted personal host values. Historical Git objects already exist and need separate security-governed remediation.",
+  "unresolved_unknowns": [
+    "Historical Git refs and already-public mainline snapshots may preserve identifiers; no history rewrite is authorized or claimed",
+    "Exact local profile location is intentionally not read or written"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-OPERATOR-TRACKED-HOST-PATH-REDACTION-20261211.v1.json",
+    "docs/handoff/BI-CLOSERS-HORIZON-P12-2026-11-10.md",
+    "plans/active/BI-CLOSERS-HORIZON-20261110.v1.json",
+    "plans/active/BI-P05-FIFTH-GEAR-CAMERA-ZOOM-LADDER-20261109.v1.json",
+    "plans/active/BI-P05-FIFTH-GEAR-HOUSEHOLD-SKILL-RR-20261109.v1.json",
+    "plans/active/BI-P05-FIFTH-GEAR-SKILLS-N4-SEQUENTIAL-20261109.v1.json",
+    "tests/test_judgment_learning.py",
+    "docs/PRIVACY_TOOLING.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE"
+}

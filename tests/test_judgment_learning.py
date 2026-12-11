@@ -99,7 +99,7 @@ class JudgmentLearningTests(unittest.TestCase):
             {**example(1), "operator_reviewed": False},
             {**example(1), "opt_in": False},
             {**example(1), "user_name": "do-not-store"},
-            {**example(1), "observation_ref": "C:/Users/private/save"},
+            {**example(1), "observation_ref": "C:" + chr(92) + "Users" + chr(92) + "SyntheticFixture" + chr(92) + "save"},
         ):
             with self.subTest(bad=bad):
                 with self.assertRaises(JudgmentLearningError):

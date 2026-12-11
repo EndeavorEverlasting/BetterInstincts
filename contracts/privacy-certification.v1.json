@@ -1,0 +1,126 @@
+{
+  "schema": "betterinstincts.privacy-certification/v1",
+  "owner": "scripts/privacy_certification.py",
+  "parent": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/377",
+  "intent": "Give Claude and other agents a finite, deterministic, synthetic-only preflight instead of reading personal operator data or asking the operator to reproduce testing decisions.",
+  "tools": {
+    "doctor": {
+      "command": "python -m scripts.privacy_certification doctor",
+      "side_effects": "NONE",
+      "output": "BOUNDED_ENUM_STATUS",
+      "host_attestation": "NOT_OBSERVED"
+    },
+    "canary": {
+      "command": "python -m scripts.privacy_certification canary",
+      "side_effects": "NONE",
+      "fixtures": "GENERATED_SYNTHETIC_ONLY",
+      "host_attestation": "NOT_OBSERVED"
+    },
+    "publication": {
+      "command": "python -m scripts.privacy_certification publication",
+      "side_effects": "NONE",
+      "inspects": [
+        "TRACKED_BLOBS",
+        "STAGED_BLOBS",
+        "OUTGOING_COMMIT_HISTORY"
+      ],
+      "require": "PASS_BEFORE_GIT_PUBLICATION"
+    },
+    "receipt": {
+      "command": "python -m scripts.privacy_certification receipt --receipt-file LOCAL_JSON",
+      "side_effects": "NONE",
+      "accepts": "STRICT_ENUM_AND_INTEGER_FIELDS_ONLY",
+      "require": "NO_FREE_TEXT"
+    },
+    "benchmark": {
+      "command": "python -m scripts.privacy_certification benchmark --iterations 20",
+      "side_effects": "NONE",
+      "fixtures": "GENERATED_SYNTHETIC_ONLY",
+      "metrics": [
+        "p50_us",
+        "p95_us",
+        "p99_us"
+      ],
+      "host_attestation": "NOT_OBSERVED"
+    },
+    "preflight": {
+      "command": "python -m scripts.privacy_certification preflight",
+      "side_effects": "NONE",
+      "composition": [
+        "DOCTOR",
+        "SYNTHETIC_CANARY",
+        "TRACKED_STAGED_OUTGOING_SCAN"
+      ],
+      "required": [
+        "FEATURE_BRANCH",
+        "LOCAL_GIT_HOOKS_CONFIGURED",
+        "CLAUDE_HOOK_SOURCE_VALID"
+      ],
+      "next": "VERIFY_ACTUAL_CLAUDE_HOOK_AND_HOST",
+      "host_attestation": "NOT_OBSERVED"
+    },
+    "diagnose_tracked": {
+      "command": "python -m scripts.privacy_guard diagnose-tracked",
+      "side_effects": "NONE",
+      "emits": [
+        "TRACKED_ORDINAL",
+        "VIOLATION_ENUM",
+        "COUNT",
+        "TRUNCATED"
+      ],
+      "max_violation_items": 32,
+      "excludes": [
+        "PATH",
+        "CONTENT",
+        "VALUE",
+        "OS_USERNAME",
+        "RAW_MATCH"
+      ]
+    }
+  },
+  "decision_model": {
+    "states": [
+      "SOURCE_READY",
+      "SOURCE_BLOCKED",
+      "HOST_UNOBSERVED",
+      "HOST_VERIFIED_INDEPENDENTLY",
+      "GAMEPLAY_UNOBSERVED"
+    ],
+    "unknown": "BLOCKED",
+    "no_agent_self_attestation": true,
+    "no_auto_live_settings_mutation": true,
+    "no_remote_upload": true,
+    "no_operator_profile_read": true,
+    "public_receipt": {
+      "fields": [
+        "phase",
+        "outcome",
+        "scope",
+        "privacy",
+        "checked",
+        "passed"
+      ],
+      "no_identifiers": true,
+      "no_free_text": true,
+      "no_host_or_gameplay_pass_without_independent_evidence": true
+    }
+  },
+  "stage_order": [
+    "READ_ROOT_AND_LOCAL_PRIVACY_GOVERNANCE",
+    "DOCTOR",
+    "SYNTHETIC_CANARY",
+    "BOUNDED_SYNTHETIC_TOOL_BENCHMARK",
+    "SCOPED_ONTOLOGY_CONSULTATION",
+    "REPOSITORY_BUILD_AND_REGRESSION",
+    "TRACKED_STAGED_OUTGOING_PUBLICATION_SCAN",
+    "REVIEW_PR_AND_PUBLIC_SURFACES",
+    "HOST_CLAUDE_SETTINGS_AND_HOOK_CANARIES",
+    "NATIVE_DISPOSABLE_GAME_TRIAL_ONLY_WHEN_ADMITTED"
+  ],
+  "limits": [
+    "Source doctor cannot prove hooks loaded by Claude on the actual host.",
+    "Regex classifiers cannot recognize all personal data or model input exports.",
+    "Direct provider APIs and local OS processes need independent permissions.",
+    "A clean working tree does not prove historic remote Git objects were safe."
+  ]
+}

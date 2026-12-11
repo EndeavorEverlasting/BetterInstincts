@@ -13,7 +13,7 @@
   },
   "floor": {
     "repo": "EndeavorEverlasting/BetterInstincts",
-    "primary_local_path": "C:/Users/CheeksMcClappeth/dev/BetterInstincts",
+    "primary_local_path": "${BETTERINSTINCTS_REPO_ROOT}",
     "observed_n": 4,
     "roster_keys": [
       "EVIL_P0",
