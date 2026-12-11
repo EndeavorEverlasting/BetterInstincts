@@ -61,6 +61,7 @@ class BIMMHealthTests(unittest.TestCase):
         report = inspect_health(self.app)
         self.assertIn("ARCHIVE_IN_MODS", self.codes(report))
         self.assertIn("MODLAB_INVALID_PACKAGE_MAGIC", self.codes(report))
+        self.assertTrue(any(f["code"] == "MODLAB_INVALID_PACKAGE_MAGIC" and f["severity"] == "error" for f in report["local"]["findings"]))
         self.assertEqual(archive.read_bytes(), b"still compressed")
         self.assertEqual(bad.read_bytes(), b"not-dbpf")
 
@@ -152,6 +153,10 @@ class BIMMHealthTests(unittest.TestCase):
         row = {"status": "outdated", "source_url": "https://user:password@example.org/"}
         with self.assertRaisesRegex(ModHealthError, "INVALID_EXTERNAL_SOURCE_URL"):
             import_external_health_report(self.external([row]), today=date(2026, 12, 11))
+        for unsafe in (".", "mods//file.package", "mods/./file.package"):
+            with self.subTest(unsafe=unsafe):
+                with self.assertRaisesRegex(ModHealthError, "INVALID_EXTERNAL_RELATIVE_PATH"):
+                    import_external_health_report(self.external([{"status": "unknown", "path": unsafe}]), today=date(2026, 12, 11))
 
     def test_external_stale_advice_does_not_certify(self):
         file = self.external([{"status": "up_to_date", "game_build": BUILD}],
