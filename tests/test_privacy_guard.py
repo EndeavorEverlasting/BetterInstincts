@@ -36,6 +36,27 @@ class PrivacyGuardTests(unittest.TestCase):
                     guard.scan_blobs([("docs/notes.txt", payload)])
                 self.assertNotIn("SampleOperator", str(cm.exception))
 
+    def test_binary_requires_reviewed_immutable_fixture(self):
+        for name, data in [
+            ("docs/notes.txt", b"\x00binary"),
+            ("tests/fixtures/scenery_focus/kingdom-x-region.png", b"\x89PNG\r\n\x1a\n\x00tampered"),
+            ("assets/new.png", b"\x89PNG\r\n\x1a\n\x00unknown"),
+        ]:
+            with self.subTest(category=len(name)):
+                self.assertEqual("UNINSPECTED_BINARY", guard.inspect(name, data))
+
+    def test_outgoing_commit_message_checked_without_echo(self):
+        def fake_git(*args, **_):
+            if args[0] == "rev-list":
+                return b"a1\n"
+            if args[0] == "log":
+                return b"api" + b"_key = notAPlaceholderLongSyntheticValue123456"
+            return b""
+        with patch.object(guard, "git", side_effect=fake_git):
+            with self.assertRaises(guard.PrivacyViolation) as cm:
+                guard.scan_outgoing("refs/heads/topic a1 refs/heads/topic 0000000000000000")
+        self.assertEqual("COMMIT_MESSAGE_PRIVATE_CONTENT", str(cm.exception))
+
     def test_staged_blob_rejected(self):
         def fake_git(*args, **_):
             return b"settings.v1.json\0" if args[0] == "diff" else b'{"preferred_households":{"x":"y"}}'
