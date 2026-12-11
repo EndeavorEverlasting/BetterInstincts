@@ -54,6 +54,33 @@ class PrivacyCertificationTests(unittest.TestCase):
             with self.assertRaises(cert.CertificationError):
                 cert.benchmark(invalid)
 
+    def test_composed_preflight_requires_installed_git_hooks_and_feature_branch(self):
+        good = {"source": "PASS", "git_hooks": "GIT_HOOKS_CONFIGURED_NOT_EXECUTED",
+                "branch": "FEATURE", "next_gate": "RUN_SYNTHETIC_CANARY_AND_OBSERVE_HOST"}
+        with patch.object(cert, "doctor", return_value={**good, "git_hooks": "GIT_HOOKS_NOT_INSTALLED"}):
+            result = cert.preflight(Path("."))
+        self.assertEqual("BLOCKED", result["result"])
+        self.assertEqual("RUN_SYNTHETIC_CANARY_AND_OBSERVE_HOST", result["next_gate"])
+        with patch.object(cert, "doctor", return_value=good), \
+             patch.object(guard, "scan_tracked", return_value=5), \
+             patch.object(guard, "scan_staged", return_value=2), \
+             patch.object(guard, "scan_outgoing", return_value=1):
+            result = cert.preflight(Path("."))
+        self.assertEqual("PASS", result["result"])
+        self.assertEqual(14, result["checked"])
+        self.assertEqual("NOT_OBSERVED", result["claude_host"])
+        self.assertEqual("VERIFY_ACTUAL_CLAUDE_HOOK_AND_HOST", result["next_gate"])
+
+    def test_composed_preflight_does_not_publish_failed_scanner_details(self):
+        good = {"source": "PASS", "git_hooks": "GIT_HOOKS_CONFIGURED_NOT_EXECUTED",
+                "branch": "FEATURE", "next_gate": "RUN_SYNTHETIC_CANARY_AND_OBSERVE_HOST"}
+        with patch.object(cert, "doctor", return_value=good), \
+             patch.object(guard, "scan_tracked", side_effect=guard.PrivacyViolation("SYNTHETIC_SECRET_EXAMPLE")):
+            result = cert.preflight(Path("."))
+        self.assertEqual("BLOCKED", result["result"])
+        self.assertNotIn("SYNTHETIC_SECRET_EXAMPLE", json.dumps(result))
+        self.assertEqual("REVIEW_PRIVATE_PUBLICATION_BLOCK", result["next_gate"])
+
     def test_receipt_only_enum_and_counts(self):
         good = {"phase": "SOURCE", "outcome": "PASS", "scope": "SYNTHETIC_PRIVACY_CANARY", "privacy": "NO_PERSONAL_DATA_USED", "checked": 6, "passed": 6}
         self.assertEqual(cert.validate_public_receipt(good), good)
