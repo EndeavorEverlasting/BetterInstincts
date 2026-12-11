@@ -1,0 +1,73 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-OPERATOR-PRIVACY-SOVEREIGNTY-20261211",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Prevent operator-local identity, credential, preference, behavior and session values from crossing into tracked Git, published CI and GitHub artifacts while keeping reusable source and synthetic contracts public. Supply deterministic CLI doctor/canary/publication/receipt tools, Claude skill, no-free-text receipt model, reviewed binary-fixture allowlist and outgoing commit-message checks.",
+  "parent_objective": "Before Claude live certification, establish fail-closed privacy publication guards for every BetterInstincts agent and walker, protect local profiles, and retain existing player control and source verification.",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "PLAYER_INTENT",
+    "PROOF_RECEIPT",
+    "AGENT_EFFECT_PERIMETER"
+  ],
+  "relevant_canonical_owners": [
+    "docs/AGENT_OPERATING_RULES.md",
+    "scripts/check_tracked_assets.py",
+    "contracts/installation-profiles.v1.json",
+    "docs/LIVE_CERT.md",
+    "docs/VALIDATION.md"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "SOURCE_POLICY_ONLY_NOT_LOCAL_CLAUDE_OR_GAME_PROOF",
+  "player_save_control_impact": "No game actuation or save reads. Operator preferences remain in the existing OS-local profile owner. Publication and agent tool operations fail closed on protected material. No new telemetry or account setting changes.",
+  "expected_outcome": "Sensitive paths/content are denied before stage, commit, push and Claude tool writes; CI rejects tracked violations. Public artifacts contain only minimized safe contracts and synthetic examples.",
+  "negative_tests": [
+    "Sensitive .env, private key, local Claude sessions, profile settings and save paths blocked",
+    "Credential-like content and concrete OS home-directory paths denied without printing values",
+    "A secret added and then removed in a commit series blocks push",
+    "Malformed hook input fails closed",
+    "Unrecognized outbound shell publication tool is not granted automatically",
+    "Host source configuration missing failure-block behavior is rejected",
+    "Uninspected binary and tampered previously-reviewed binary fixtures are blocked",
+    "Private content in outgoing commit messages denied",
+    "Typed public receipts reject free text and forged live host/gameplay status"
+  ],
+  "rollback_path": "Revert scoped feature-branch changes after independent review, preserving baseline AGENTS, operator profiles and game-host state; do not delete operator data.",
+  "unresolved_unknowns": [
+    "Local Claude Code settings, Git hooks and Windows runner activation unavailable via authenticated GitHub remote",
+    "Public Git history requires independent full historical review for past exposure",
+    "Direct GitHub API uploads are outside local hook interception",
+    "Superseded feature branch consultation contained an incorrect ontology blob identifier; new independent branch preserves original history without rewriting it"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-OPERATOR-PRIVACY-SOVEREIGNTY-20261211.v1.json",
+    "contracts/privacy-sovereignty.v1.json",
+    "scripts/privacy_guard.py",
+    "scripts/check_tracked_assets.py",
+    "tests/test_privacy_guard.py",
+    ".gitignore",
+    ".claude/settings.json",
+    ".claude/hooks/privacy_guard.py",
+    ".githooks/pre-commit",
+    ".githooks/pre-push",
+    "docs/PRIVACY_SOVEREIGNTY.md",
+    "CLAUDE.md",
+    "scripts/privacy_certification.py",
+    "tests/test_privacy_certification.py",
+    "contracts/privacy-certification.v1.json",
+    ".claude/skills/privacy-certification/SKILL.md",
+    "docs/PRIVACY_TOOLING.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE"
+}
