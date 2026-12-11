@@ -28,9 +28,11 @@ Intake is 1 MB and 1000 entries maximum, rejects link files, traversal or absolu
     python -m scripts.bimm --mods-root '/actual/Mods' --library-root '/actual/BIMM-Library' --game-build 1.121.342.1030 health --external-report '/my/normalized-report.json'
 
 ## Remaining competitive gaps
-PlumbBuddy-like live Mod Hound API cooperation, cache cleaning, save Archivist, manifest editor, languages/translation, optional runtime UI bridge and launcher pack switching are NOT included. Native publisher binary fetch and independent source provenance are #361; Windows/macOS host and Sims actual gameplay are #360. Only source/CI/review/merge proof can advance their own cells, not gameplay by inference.
+PlumbBuddy-like live Mod Hound API cooperation, cache cleaning, save Archivist, manifest editor, languages/translation, optional runtime UI bridge and launcher pack switching are NOT included. Native publisher binary fetch and independent source provenance are #368; Windows/macOS host and Sims actual gameplay are #360. Only source/CI/review/merge proof can advance their own cells, not gameplay by inference.
 
 ## Tests and governance
     python -m unittest discover -s tests -p test_bimm_health.py -v
     python -m unittest discover -s tests -v
 No game execution, saves, local OS setting changes or network calls by health scanner. Existing player-first/safety, previous install/rollback states and last-known-good contracts are retained. New misclassifications must produce regression tests through Strangler feedback #362. Parent #364 and parity issue #366.
+
+**Provider-owner correction:** #361 is the Feature Atlas GitHub publisher, not a third-party mod release fetcher. Actual authenticated ecosystem APIs and legally authorized mod asset retrieval belong to #368. No direct Mod Hound/PlumbBuddy API is claimed in this candidate.
