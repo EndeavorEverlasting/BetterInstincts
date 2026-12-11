@@ -1,0 +1,285 @@
+"""Desktop BIMM: explicit opt-in player controls. Tkinter, stdlib, no hidden watcher."""
+from __future__ import annotations
+
+import json
+import webbrowser
+
+from betterinstincts.bimm import BIMM, BIMMError, publisher_sources
+
+
+def launch(*, mods_root=None, library_root=None, game_build=None, platform="windows"):
+    import tkinter as tk
+    from tkinter import filedialog, messagebox, simpledialog, ttk
+
+    window = tk.Tk()
+    window.title("BetterInstincts Mod Manager · BIMM")
+    window.geometry("1030x740")
+    window.minsize(800, 570)
+
+    mods = tk.StringVar(value=mods_root or "")
+    library = tk.StringVar(value=library_root or "")
+    build = tk.StringVar(value=game_build or "")
+    platform_var = tk.StringVar(value=platform)
+    version = tk.StringVar(value="")
+    status = tk.StringVar(value="Select an explicit Mods folder and a separate library; no files changed.")
+    sources = publisher_sources()
+
+    shell = ttk.Frame(window, padding=16)
+    shell.pack(fill="both", expand=True)
+    ttk.Label(shell, text="BetterInstincts · Mod Manager", font=("Segoe UI", 19, "bold")).pack(anchor="w")
+    ttk.Label(shell, text="Exact-build releases · Reversible changes · Player-controlled installs").pack(anchor="w", pady=(0, 12))
+
+    paths = ttk.Frame(shell)
+    paths.pack(fill="x")
+
+    def choose_path(var):
+        selected = filedialog.askdirectory(title="Select explicit folder")
+        if selected:
+            var.set(selected)
+
+    ttk.Label(paths, text="Sims Mods").grid(row=0, column=0, sticky="w")
+    ttk.Entry(paths, textvariable=mods).grid(row=0, column=1, sticky="ew", padx=8, pady=3)
+    ttk.Button(paths, text="Browse", command=lambda: choose_path(mods)).grid(row=0, column=2)
+    ttk.Label(paths, text="BIMM library").grid(row=1, column=0, sticky="w")
+    ttk.Entry(paths, textvariable=library).grid(row=1, column=1, sticky="ew", padx=8, pady=3)
+    ttk.Button(paths, text="Browse", command=lambda: choose_path(library)).grid(row=1, column=2)
+    ttk.Label(paths, text="Exact game build").grid(row=2, column=0, sticky="w")
+    ttk.Entry(paths, textvariable=build, width=24).grid(row=2, column=1, sticky="w", padx=8, pady=3)
+    ttk.Combobox(paths, textvariable=platform_var, values=("windows", "mac"), state="readonly", width=11).grid(row=2, column=2)
+    paths.columnconfigure(1, weight=1)
+
+    ttk.Label(shell, text="Catalog & installed releases", font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(14, 4))
+    table = ttk.Treeview(shell, columns=("creator", "kind", "evidence", "installed"), show="headings", height=12)
+    for col, label, width in (
+        ("creator", "Publisher", 170), ("kind", "Mod / purpose", 310),
+        ("evidence", "Release evidence", 190), ("installed", "Installed", 110)):
+        table.heading(col, text=label)
+        table.column(col, width=width, stretch=True)
+    table.pack(fill="both", expand=True)
+    details = tk.Text(shell, height=5, wrap="word")
+    details.pack(fill="x", pady=(7, 4))
+    details.insert("1.0", "Select a catalog entry to view its publisher link and local releases.\n"
+                            "Source listings alone do not establish compatible downloadable versions.")
+    details.configure(state="disabled")
+
+    controls = ttk.Frame(shell)
+    controls.pack(fill="x", pady=8)
+    ttk.Label(controls, text="Cached version").pack(side="left")
+    versions = ttk.Combobox(controls, textvariable=version, state="readonly", width=23)
+    versions.pack(side="left", padx=8)
+
+    rows = {}
+    cached = {}
+    installed = {}
+
+    def manager():
+        return BIMM(mods.get().strip(), library.get().strip(),
+                    build.get().strip(), platform_var.get())
+
+    def selected_id():
+        items = table.selection()
+        if not items:
+            raise BIMMError("SELECT_MOD_FIRST")
+        return items[0]
+
+    def attempt(action):
+        try:
+            return action()
+        except (BIMMError, OSError, ValueError, KeyError, TypeError) as exc:
+            status.set("Blocked: " + str(exc))
+            messagebox.showerror("BIMM · no changes made", str(exc))
+            return None
+
+    def update_details(_event=None):
+        try:
+            selected = selected_id()
+        except BIMMError:
+            return
+        row = rows[selected]
+        choices = sorted(cached.get(selected, {}).keys())
+        versions["values"] = choices
+        version.set(choices[-1] if choices else "")
+        lines = [
+            row.get("name", selected) + " · " + row.get("creator", "Local import"),
+            row.get("publisher_url") or "Local version library only",
+            "Source status: " + row.get("release_status", "USER_IMPORTED_NOT_PUBLISHER_VERIFIED"),
+            "Cached: " + (", ".join(choices) if choices else "none — import a local release first"),
+            "Compatibility claims are user-supplied, not game certification."
+        ]
+        details.configure(state="normal")
+        details.delete("1.0", "end")
+        details.insert("1.0", "\n".join(lines))
+        details.configure(state="disabled")
+
+    def refresh():
+        nonlocal rows, cached, installed
+        prior = table.selection()[0] if table.selection() else None
+        result = attempt(lambda: (manager().list_releases(), manager()._state()))
+        if result is None:
+            return
+        releases, state = result
+        cached = {}
+        for item in releases:
+            cached.setdefault(item["mod_id"], {})[item["version"]] = item
+        installed = state["installed"]
+        rows = {row["id"]: row for row in sources}
+        for mod_id in cached:
+            rows.setdefault(mod_id, {"name": mod_id, "creator": "Local import",
+                                      "release_status": "USER_IMPORTED_LOCAL_FILES"})
+        for item in table.get_children():
+            table.delete(item)
+        for mod_id, row in sorted(rows.items()):
+            table.insert("", "end", iid=mod_id, values=(
+                row.get("creator", "—"), row.get("name", mod_id),
+                row.get("release_status", "LOCAL_CACHED"),
+                installed.get(mod_id, {}).get("version", "—")))
+        if prior in rows:
+            table.selection_set(prior)
+        update_details()
+        status.set("Catalog updated. Nothing installed or altered by refresh.")
+
+    def import_local():
+        def op():
+            selected = selected_id()
+            paths_selected = filedialog.askopenfilenames(
+                title="Choose exact local .package / .ts4script files",
+                filetypes=[("Sims mod files", "*.package *.ts4script")])
+            if not paths_selected:
+                return
+            chosen_version = simpledialog.askstring("Release", "Exact publisher release version to label:")
+            if not chosen_version:
+                return
+            known = simpledialog.askstring(
+                "Compatibility evidence",
+                "Verified exact Sims builds, comma-separated (blank = unknown; never guessed):")
+            if known is None:
+                return
+            builds = [x.strip() for x in known.split(",") if x.strip()]
+            result = manager().import_release(selected, chosen_version, paths_selected, builds=builds)
+            refresh()
+            status.set("Imported local files into BIMM library (not into the game).")
+            messagebox.showinfo("BIMM · imported", f"{result['mod_id']} {result['version']} cached; not installed.")
+        attempt(op)
+
+    def admit_game_stopped():
+        return messagebox.askyesno(
+            "Game must be stopped",
+            "Have you completely closed The Sims 4 (including mod loaders)?\n"
+            "BIMM cannot certify that from this portable GUI.\n"
+            "Continue with a recoverable change to BIMM-owned files only?")
+
+    def install():
+        def op():
+            selected, chosen = selected_id(), version.get()
+            if not chosen:
+                raise BIMMError("CACHE_A_LOCAL_RELEASE_FIRST")
+            app = manager()
+            entry = cached[selected][chosen]
+            unknown = app.build not in entry["builds"]
+            allow_unknown = False
+            if unknown:
+                allow_unknown = messagebox.askyesno(
+                    "Unverified exact build",
+                    "There is no verified compatibility claim for this exact build.\n"
+                    "Install manually anyway? Auto-switching cannot select this version.")
+                if not allow_unknown:
+                    return
+            preview = app.preview(selected, chosen, allow_unknown=allow_unknown)
+            if not messagebox.askyesno("Preview version change",
+                    json.dumps({k: preview[k] for k in ("game_build", "current", "proposed")}, indent=2)):
+                return
+            if not admit_game_stopped():
+                return
+            outcome = app.install(selected, chosen, game_stopped=True, allow_unknown=allow_unknown)
+            refresh()
+            status.set(outcome["status"] + " · Game certification not claimed.")
+        attempt(op)
+
+    def uninstall():
+        def op():
+            selected = selected_id()
+            if not messagebox.askyesno("Remove BIMM-managed release",
+                                       "Uninstall " + selected + " from BIMM's managed folder?\n"
+                                       "An archived copy remains in the separate BIMM library."):
+                return
+            if not admit_game_stopped():
+                return
+            result = manager().uninstall(selected, game_stopped=True)
+            refresh()
+            status.set(result["status"] + " · Foreign mod files and saves untouched.")
+        attempt(op)
+
+    def pin():
+        def op():
+            chosen = version.get()
+            if not chosen:
+                raise BIMMError("SELECT_CACHED_VERSION_TO_PIN")
+            selected = selected_id()
+            if not messagebox.askyesno("Pin exact build",
+                                       f"Approve cached {selected} {chosen} for {build.get()}?\n"
+                                       "This does not enable automatic changes."):
+                return
+            manager().pin(selected, chosen)
+            status.set(f"Pinned {selected} {chosen} for exact build; no install performed.")
+        attempt(op)
+
+    def toggle_auto():
+        def op():
+            current = manager()._state()["auto_enabled"]
+            if not messagebox.askyesno("Change auto reconciliation",
+                    "Enable user-initiated automatic reconciliation of exact approved pins?\n"
+                    "No background service, auto-download or unverified versions." if not current
+                    else "Disable approved-pin reconciliation?"):
+                return
+            outcome = manager().set_auto(not current)
+            status.set("Reconciliation opt-in: " + ("ON" if outcome["enabled"] else "OFF"))
+        attempt(op)
+
+    def reconcile():
+        def op():
+            if not messagebox.askyesno("Apply approved version matrix",
+                    "Apply only explicitly pinned local releases for this exact game build?"):
+                return
+            if not admit_game_stopped():
+                return
+            result = manager().reconcile(game_stopped=True)
+            refresh()
+            status.set(result["status"] + " · Pinned versions only.")
+        attempt(op)
+
+    def recover():
+        def op():
+            if not admit_game_stopped():
+                return
+            result = manager().recover(game_stopped=True)
+            refresh()
+            status.set(result["status"])
+        attempt(op)
+
+    def publisher():
+        def op():
+            row = rows[selected_id()]
+            url = row.get("publisher_url")
+            if not url:
+                raise BIMMError("NO_PUBLISHER_URL")
+            webbrowser.open(url, new=2)
+            status.set("Publisher opened. BIMM did not download or run anything.")
+        attempt(op)
+
+    table.bind("<<TreeviewSelect>>", update_details)
+    buttons = ttk.Frame(shell)
+    buttons.pack(fill="x")
+    for title, callback in (
+        ("Refresh", refresh), ("Import local mod", import_local),
+        ("Install / switch", install), ("Uninstall", uninstall),
+        ("Pin version", pin), ("Auto opt-in", toggle_auto),
+        ("Apply pinned", reconcile), ("Recover", recover),
+        ("Publisher site", publisher)):
+        ttk.Button(buttons, text=title, command=callback).pack(side="left", padx=(0, 5), pady=4)
+    ttk.Label(shell, textvariable=status, wraplength=960).pack(fill="x", pady=(6, 0))
+    # Populate source cards even if no Mods root has been selected.
+    for row in sources:
+        rows[row["id"]] = row
+        table.insert("", "end", iid=row["id"], values=(
+            row["creator"], row["name"], row["release_status"], "—"))
+    window.mainloop()
