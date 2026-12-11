@@ -1,6 +1,8 @@
 import unittest
 from datetime import datetime, timezone
-from betterinstincts.feature_atlas import fingerprint, qualify_source, classify_merge, project, audit_inventory
+from betterinstincts.feature_atlas import fingerprint, qualify_source, classify_merge, project, audit_inventory, protected_paths
+from unittest.mock import patch
+from scripts import feature_atlas as atlas_cli
 
 S = "a"*40
 T = "b"*40
@@ -64,6 +66,12 @@ class AtlasTests(unittest.TestCase):
     def test_applicable_failure_veto(self):
         self.assertEqual(qualify(BASE,dict(BASE,runtime_id="host-a",passed=False,tests=dict(executed=2,passed=1,failed=1,skipped=0)))["status"],"FAILED_APPLICABLE_CHECK")
 
+    def test_failed_counts_veto_even_when_top_level_claims_pass(self):
+        for flag in (True, None):
+            failed = dict(BASE, runtime_id="host-a", passed=flag,
+                          tests=dict(executed=2, passed=1, failed=1, skipped=0))
+            self.assertEqual(qualify(BASE, failed)["status"], "FAILED_APPLICABLE_CHECK")
+
     def test_unexecuted_or_wrong_test_does_not_veto(self):
         zero=dict(BASE,passed=False,tests=dict(executed=0,passed=0,failed=0,skipped=0))
         wrong=dict(BASE,passed=False,test_sha=S,tests=dict(executed=2,passed=1,failed=1,skipped=0))
@@ -85,9 +93,21 @@ class AtlasTests(unittest.TestCase):
 
     def test_review_fallback_not_approval(self):
         p=dict(PROVIDER,review="NOT_REVIEWED")
-        self.assertEqual(classify_merge(CANDIDATE,[BASE],p,trust(BASE,p,POLICY),{"linux-ci"},trusted_main_policy=POLICY)["review"],"REVIEW_DEFERRED_NOT_APPROVED")
-        p=dict(p,changed_paths=["contracts/feature-atlas.v1.json"])
         self.assertEqual(classify_merge(CANDIDATE,[BASE],p,trust(BASE,p,POLICY),{"linux-ci"},trusted_main_policy=POLICY)["status"],"HOLD")
+        debt = dict(kind="INDEPENDENT_REVIEW", status="OUTSTANDING", candidate_sha=S, evidence_ref=REF)
+        p=dict(p,outstanding_review_receipt=debt)
+        self.assertEqual(classify_merge(CANDIDATE,[BASE],p,trust(BASE,p,POLICY),{"linux-ci"},trusted_main_policy=POLICY)["status"],"HOLD")
+        self.assertEqual(classify_merge(CANDIDATE,[BASE],p,trust(BASE,p,POLICY,debt),{"linux-ci"},trusted_main_policy=POLICY)["review"],"REVIEW_DEFERRED_NOT_APPROVED")
+        stale=dict(debt,candidate_sha=T)
+        q=dict(p,outstanding_review_receipt=stale)
+        self.assertEqual(classify_merge(CANDIDATE,[BASE],q,trust(BASE,q,POLICY,stale),{"linux-ci"},trusted_main_policy=POLICY)["status"],"HOLD")
+        p=dict(p,changed_paths=["contracts/feature-atlas.v1.json"])
+        self.assertEqual(classify_merge(CANDIDATE,[BASE],p,trust(BASE,p,POLICY,debt),{"linux-ci"},trusted_main_policy=POLICY)["status"],"HOLD")
+
+    def test_sensitive_product_owners_are_protected(self):
+        for name in ("effect_authority", "control_handoff", "player_presence", "lot_boundary", "host_listener"):
+            self.assertTrue(protected_paths(["betterinstincts/" + name + ".py"]))
+        self.assertFalse(protected_paths(["betterinstincts/example.py"]))
 
     def test_stale_review_and_main(self):
         p=dict(PROVIDER,review_head_sha=T)
@@ -140,6 +160,24 @@ class AtlasTests(unittest.TestCase):
         r=view([HOST],[LIVE,bad],source=source)
         self.assertEqual(r["coverage"][0]["live_certified"],0)
         self.assertEqual(r["features"][0]["source_state"],"MERGED_READBACK")
+
+    def test_unverified_or_stale_adverse_cannot_restore_certification(self):
+        bad=dict(LIVE,stage="FAILED",observed_at="2026-12-09T13:00:00Z")
+        untrusted=dict(bad,observed_at="2026-12-09T14:00:00Z")
+        stale=dict(bad,observed_at="2026-12-09T15:00:00Z",source_sha=T)
+        for newer, verified in ((untrusted, trust(HOST,LIVE,bad)), (stale, trust(HOST,LIVE,bad,stale))):
+            r=view([HOST],[LIVE,bad,newer],verified=verified)
+            self.assertEqual(r["coverage"][0]["live_certified"],0)
+            self.assertEqual(r["features"][0]["hosts"][0]["stages"]["LIVE_CERTIFIED"],"SUPERSEDED_BY_FAILED")
+        repaired=dict(LIVE,observed_at="2026-12-09T16:00:00Z")
+        self.assertEqual(view([HOST],[LIVE,bad,repaired])["coverage"][0]["live_certified"],1)
+
+    def test_audit_ignores_inherited_git_location(self):
+        with patch.dict("os.environ", {"GIT_DIR": "/bad", "GIT_WORK_TREE": "/bad", "GIT_INDEX_FILE": "/bad", "GIT_COMMON_DIR": "/bad", "ATLAS_KEEP": "yes"}), patch.object(atlas_cli, "read", return_value=REG), patch.object(atlas_cli.subprocess, "check_output", return_value="betterinstincts/hunger.py\0") as call:
+            self.assertEqual(atlas_cli.main(["--audit-repo"]),0)
+            env=call.call_args.kwargs["env"]
+            self.assertEqual(env["ATLAS_KEEP"],"yes")
+            self.assertFalse(any(k in env for k in ("GIT_DIR","GIT_WORK_TREE","GIT_INDEX_FILE","GIT_COMMON_DIR")))
 
     def test_projection_recomputes_source_eligibility(self):
         data={"schema":"betterinstincts.feature-atlas.input/v1","hosts":[],"observations":[],
