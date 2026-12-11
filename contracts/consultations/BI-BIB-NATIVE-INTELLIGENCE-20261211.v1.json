@@ -1,0 +1,71 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-BIB-NATIVE-INTELLIGENCE-20261211",
+  "base_commit": "ec4636f2971e95b0025ba23efbdd45495a66db20",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Issue #376: Extend the existing read-only tuning audit with typed bounded native mechanism discovery metadata. Preserve existing hunger candidates and do not infer a callable API, game effect or exact build from labels. This consultation admits only the first offline source intake slice, not script execution, game sampling or native mutation.",
+  "affected_concepts": [
+    "GAME_BUILD",
+    "DOMAIN_CAPABILITY",
+    "MECHANIC_PATH",
+    "GAMEPLAY_IMPLEMENTATION_ROUTE",
+    "NATIVE_MECHANIC_EVIDENCE",
+    "OBSERVATION",
+    "PROOF_RECEIPT",
+    "ACTION_PROPOSAL",
+    "OUTCOME",
+    "LEARNING_MODEL"
+  ],
+  "relevant_canonical_owners": [
+    "scripts/tuning_audit.py",
+    "tests/test_tuning_audit.py",
+    "betterinstincts/ea_geometry_intake.py",
+    "betterinstincts/mechanics_registry.py",
+    "contracts/mechanics-registry.v1.json",
+    "contracts/native-gameplay-authority.v1.json",
+    "scripts/native_ecology_bundle.py",
+    "betterinstincts/queue_supervision.py",
+    "betterinstincts/need_services.py"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-024",
+    "BI-ONT-029",
+    "BI-ONT-031",
+    "BI-ONT-042",
+    "BI-ONT-043",
+    "BI-ONT-044",
+    "BI-ONT-045",
+    "BI-ONT-052"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "READ_ONLY_SOURCE_METADATA_CANDIDATE_NOT_SIGNATURE_PROOF_OR_GAME_EFFECT",
+  "player_save_control_impact": "None. Explicit synthetic XML or selected exported tuning only; no game/source original mutation, game calls, saved state access, native bytecode execution, OS effects or authority change.",
+  "expected_outcome": "Existing tuning_audit CLI preserves legacy hunger metadata and emits compact bounded discovery categories for interaction completion/hygiene/fun, compensation, skill gain and household relocation. Resource labels and matching hints are only candidates; no source content, private path or false verified signature is published.",
+  "negative_tests": [
+    "Reject malformed or oversized XML, DTD/entity declarations, symlink and non-XML input.",
+    "Bound result sizes, distinguish unknown/no matching candidates from verified absence, never infer actual API or installed pack from labels.",
+    "Preserve current hunger candidate keys/meaning, detect non-hunger domains independently, avoid raw source content and avoid private path leakage.",
+    "No code execution or gameplay effect; unknown version or source binding cannot admit native action."
+  ],
+  "rollback_path": "Revert only isolated source commits; preserve existing tuning audit behavior and unrelated branches. No installed artifacts or private data are changed.",
+  "unresolved_unknowns": [
+    "Exact installed game build and embedded runtime, pack inventory, TGI identity, actual native signatures and game-thread completion/cleanup semantics are unavailable in ChatGPT.",
+    "Bath completion, relocation, pay and skill effects need separately consulted exact-build native adapters and authorized disposable lab baseline/modified/rollback trials.",
+    "Local checkout preflight and full repository suite are not yet executed."
+  ],
+  "files_expected": [
+    "scripts/tuning_audit.py",
+    "tests/test_tuning_audit.py"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE"
+}
