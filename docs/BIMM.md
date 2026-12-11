@@ -1,0 +1,71 @@
+# BetterInstincts Mod Manager (BIMM) — Eighth Gear candidate
+
+**Proof state:** Offline/local desktop application candidate stacked on PR #357, not a playable Sims mod or live-certification. Patch/build compatibility for the entire ecosystem is NOT claimed.
+
+## Delivered candidate
+
+- **Seeded catalog:** six publisher/mod/community cards with official creator/source/repository links. No invented download versions, release hashes or patch support. All default cards are discover-only.
+- **Local release library:** operator-selected separate directory, immutable per-ID/version file sets and SHA-256 digests; validate .package DBPF header and .ts4script ZIP central directory without executing mods.
+- **Exact patch matrix:** four-part Sims 4 build, Windows/macOS, required packs and exact dependency versions. Unknown patch evidence requires an explicit manual override and is NEVER auto-selected.
+- **UI:** Python Tkinter catalog, root selection, browse official source, import local release, pick version, preview, install/switch, uninstall, pin, opt-in reconcile, apply and recover.
+- **Reversible lifecycle:** BIMM owns only Mods/BIMM; other Mods files, saves and settings remain untouched. Each transaction stages outside Mods, archives old managed files and state, uses same-filesystem directory renames, verifies hashes and keeps an interrupted-transaction journal.
+- **Approved-pin reconciliation:** user pins an exact release identity to an exact build/platform and separately opts in. Reconcile is initiated explicitly and requires an affirmative game-stopped attestation. It is not a daemon or unattended patch monitor.
+- **Complete product feature map:** contracts/bimm-feature-map.v1.json covers 38 capabilities and their implemented-candidate, existing-owner, partial, unknown and pending gates, with exact issue owners.
+
+## Run the desktop UI
+
+From a Python 3.11+ repository checkout:
+
+    python -m scripts.bimm gui
+
+Curated discovery cards appear without local folder access. Select the actual Sims 4 Mods folder, and a different BIMM library root **on the same filesystem**. Type the game's observed exact four-field version and platform. Import publisher-provided local .package/.ts4script files, label the actual release version and only verified supported game builds; blank means unknown. Select a cached version and use the preview/install controls. BIMM asks you to attest that Sims is stopped. It cannot verify the game process from this portable environment.
+
+## Command-line example
+
+Use real operator-selected paths and the actual observed build. The following build is a *format example only*, not the latest or certified patch:
+
+    python -m scripts.bimm --mods-root "/chosen/Mods" --library-root "/chosen/BIMM-Library" --game-build 1.121.342.1030 sources
+
+    python -m scripts.bimm --mods-root "/chosen/Mods" --library-root "/chosen/BIMM-Library" --game-build 1.121.342.1030 import --mod-id sample --version 2.0 --file "/chosen/sample.package" --supports-build 1.121.342.1030
+
+    python -m scripts.bimm --mods-root "/chosen/Mods" --library-root "/chosen/BIMM-Library" --game-build 1.121.342.1030 preview --mod-id sample --version 2.0
+
+    python -m scripts.bimm --mods-root "/chosen/Mods" --library-root "/chosen/BIMM-Library" --game-build 1.121.342.1030 install --mod-id sample --version 2.0 --game-stopped
+
+    python -m scripts.bimm --mods-root "/chosen/Mods" --library-root "/chosen/BIMM-Library" --game-build 1.121.342.1030 pin --mod-id sample --version 2.0
+
+    python -m scripts.bimm --mods-root "/chosen/Mods" --library-root "/chosen/BIMM-Library" --game-build 1.121.342.1030 auto on
+
+    python -m scripts.bimm --mods-root "/chosen/Mods" --library-root "/chosen/BIMM-Library" --game-build 1.121.342.1030 reconcile --game-stopped
+
+Use --ack-unknown on **manual install** only for an explicitly acknowledged unknown build. A nonmatching declared build is denied even with that acknowledgment. For an interrupted journal, invoke recover --game-stopped to restore the previous archived managed set.
+
+## Source trust / product limitations
+
+Local imports are user-supplied, not authenticated publisher releases. No static scan certifies gameplay, and one compatible mod does not certify a combination. The Mod Lab/Mod Manager in #356 and PR #357 owns hash-bound inventory, dependency and coexistence reports; BIMM's installed version selection does not replace those authorities.
+
+The application does not download third-party binaries or clone/untrusted execute Git repositories. Publisher-specific adapters, independent version/license provenance and safe remote release ingestion remain #361. Background autonomous game-build detection and unattended installer are **not implemented**; approved-pin reconciliation happens only when the player clicks or invokes it. The current source cards intentionally have no installable binary before a local import.
+
+A selected library and Mods root must reside on the same filesystem so the managed directory can be atomically moved. Previous files and state remain in the library's immutable history directory. After a crash, never launch the game until an unfinished BIMM transaction has been recovered with the game stopped; the manager fails closed on its journal. Do not purge history or foreign files. No app can establish Sims compatibility by extrapolating a file name.
+
+## Verification
+
+    python -m unittest discover -s tests -p test_bimm.py -v
+    python -m unittest discover -s tests -p test_mod_manager.py -v
+    python -m unittest discover -s tests -v
+    python -m scripts.semantic_preflight --consultation contracts/consultations/BI-BIMM-20261211.v1.json --operation repo_mutation --file betterinstincts/bimm.py --file betterinstincts/bimm_ui.py --file tests/test_bimm.py
+    python -m scripts.check_native_gameplay_authority --base-ref <actual-pr-base-sha>
+
+The repository CI, independent code review, host UI test, installed-game Sims A/B and rollback certification are distinct gates. No CI result substitutes for a host/game certification.
+
+## Owners
+
+- #364 — BIMM Eighth Gear parent and installed mod lifecycle
+- #356/PR #357 — release identity, Mod Lab and coexistence evidence
+- #358/PR #359 — cross-host Feature Atlas
+- #360 — authenticated local Sims host/live certification
+- #361 — trusted remote publisher / release adapter
+- #362/PR #363 — Strangler feedback, durable deterministic recurrence tests
+- BI-002/#171 — native gameplay and protected player saves
+
+Preserve all prior functionality and verify each implementation against its own evidence class before integration.
