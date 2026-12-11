@@ -385,6 +385,60 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
                        " · no changes made.")
         attempt(op)
 
+    def save_named_preset():
+        def op():
+            from betterinstincts.bimm_presets import create_preset
+            chosen = simpledialog.askstring(
+                "Save named BIMM setup", "Choose a unique short profile ID (lowercase letters, numbers, - or _).\\n"
+                "This only writes an immutable snapshot to the selected BIMM library.",
+                parent=window)
+            if not chosen:
+                return
+            app = manager()
+            count = len(app._state()["installed"])
+            if not messagebox.askyesno(
+                    "Save local preset only",
+                    f"Record {count} BIMM-managed mod versions as '{chosen}'?\\n"
+                    "This cannot overwrite a preset; foreign Mods and saves are untouched."):
+                return
+            outcome = create_preset(app, chosen.strip())
+            status.set(f"Saved named local preset {outcome['name']} ({outcome['mods']} mods).")
+        attempt(op)
+
+    def restore_named_preset():
+        def op():
+            from betterinstincts.bimm_presets import (
+                list_presets, preview_preset, restore_preset
+            )
+            app = manager()
+            names = [p["name"] for p in list_presets(app)]
+            if not names:
+                raise BIMMError("SAVE_A_NAMED_PRESET_FIRST")
+            chosen = simpledialog.askstring(
+                "Restore named BIMM setup",
+                "Choose a saved setup ID:\\n" + ", ".join(names[:30]) +
+                "\\nRestoration reverts only BIMM-owned Mods, with recoverable history.",
+                parent=window)
+            if chosen is None:
+                return
+            if chosen.strip() not in names:
+                raise BIMMError("PRESET_NOT_SELECTED")
+            plan = preview_preset(app, chosen.strip())
+            show_planning_report(plan["graph"], title="Preset · " + chosen.strip())
+            diff = plan["graph"]["changes"]
+            message = ("Restore preset '" + chosen.strip() +
+                       "' using one recoverable BIMM-owned cohort transaction?\\n"
+                       + json.dumps(diff, indent=2) +
+                       "\\nForeign Mods and protected saves remain untouched.")
+            if not messagebox.askyesno("Review the exact preset changes", message):
+                return
+            if not admit_game_stopped():
+                return
+            outcome = restore_preset(app, chosen.strip(), game_stopped=True)
+            refresh()
+            status.set(outcome["status"] + " · Named preset restored; game proof not claimed.")
+        attempt(op)
+
     def import_local():
         def op():
             selected = selected_id()
@@ -579,6 +633,7 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
     for index, (title, callback) in enumerate((
         ("Refresh", refresh), ("Map Mods", map_installed_mods), ("Health scan", health_view),
         ("Dependency graph", explain_dependencies), ("Patch forecast", forecast_patch),
+        ("Save preset", save_named_preset), ("Restore preset", restore_named_preset),
         ("Import advice", import_health_advice), ("Import local mod", import_local),
         ("Install / switch", install), ("Install cohort", install_cohort), ("Uninstall", uninstall),
         ("Pin version", pin), ("Auto opt-in", toggle_auto),
