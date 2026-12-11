@@ -1,0 +1,17 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "files": [
+    {
+      "path": "betterinstincts/bimm.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "Local file and release management GUI backend; never imports Sims runtime, changes a save or claims native game behavior.",
+      "game_effect_claim": "NONE"
+    },
+    {
+      "path": "betterinstincts/bimm_ui.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "Player-driven Tkinter mod catalog and local lifecycle UI, with no Sims gameplay, queue, camera or player-control effects.",
+      "game_effect_claim": "NONE"
+    }
+  ]
+}
