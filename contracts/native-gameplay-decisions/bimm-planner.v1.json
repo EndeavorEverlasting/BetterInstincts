@@ -1,0 +1,11 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "files": [
+    {
+      "path": "betterinstincts/bimm_planner.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "Read-only release dependency and future patch analysis; produces advisory projections only, with no native Sims runtime effect, OS settings edit, player save access or Mods mutation.",
+      "game_effect_claim": "NONE"
+    }
+  ]
+}
