@@ -51,7 +51,7 @@ def _relative_path(value) -> str:
     if not isinstance(value, str) or len(value) > 400 or not value or "\\" in value or ":" in value:
         raise ModHealthError("INVALID_EXTERNAL_RELATIVE_PATH")
     parts = PurePosixPath(value)
-    if parts.is_absolute() or any(p in {"..", ".", ""} for p in parts.parts):
+    if not parts.parts or parts.is_absolute() or str(parts) != value or any(p in {"..", ".", ""} for p in parts.parts):
         raise ModHealthError("INVALID_EXTERNAL_RELATIVE_PATH")
     return str(parts)
 
@@ -195,8 +195,10 @@ def inspect_health(app: BIMM, *, external_report: str | Path | None = None,
                 detail="Cannot establish stable file identity within bounded read-only scan.",
                 action="Re-scan after checking unreadable files or file-size limits."))
         for code in sorted(set(item.get("issues", []))):
+            severity = "error" if code in {"INVALID_PACKAGE_MAGIC", "INVALID_SCRIPT_ARCHIVE",
+                                           "INVALID_PACKAGE_INDEX"} else "warning"
             findings.append(_finding(
-                "MODLAB_" + str(code), "warning", "file", path,
+                "MODLAB_" + str(code), severity, "file", path,
                 detail="Canonical Mod Lab parser or script-placement finding.",
                 action="Inspect this file and its original publisher installation instructions."))
             if code in {"INVALID_PACKAGE_MAGIC", "INVALID_SCRIPT_ARCHIVE", "ZIP_ENTRY_BUDGET_EXCEEDED",
@@ -366,5 +368,6 @@ def inspect_health(app: BIMM, *, external_report: str | Path | None = None,
         },
         "external": external,
         "proof_ceiling": "BOUNDED_READ_ONLY_LOCAL_CANDIDATES_AND_UNVERIFIED_EXTERNAL_ADVICE",
+        "scan_atomic": False,
         "gameplay_certified": False, "mutation_authorized": False,
     }
