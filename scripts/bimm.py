@@ -1,0 +1,132 @@
+"""BIMM local CLI/GUI. All mod mutations are explicit; no background agents."""
+import argparse
+import json
+
+from betterinstincts.bimm import BIMM, BIMMError, publisher_sources, github_repository_releases
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mods-root")
+    parser.add_argument("--library-root")
+    parser.add_argument("--game-build")
+    parser.add_argument("--platform", choices=["windows", "mac"], default="windows")
+    parser.add_argument("--pack", action="append", default=[])
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("sources")
+    sub.add_parser("map")
+    repos = sub.add_parser("repos")
+    repos.add_argument("--mod-id", required=True)
+    sub.add_parser("gui")
+    sub.add_parser("status")
+    sub.add_parser("releases")
+    imp = sub.add_parser("import")
+    imp.add_argument("--mod-id", required=True)
+    imp.add_argument("--version", required=True)
+    imp.add_argument("--file", action="append", required=True)
+    imp.add_argument("--supports-build", action="append", default=[])
+    imp.add_argument("--requires-pack", action="append", default=[])
+    install = sub.add_parser("install")
+    install.add_argument("--mod-id", required=True)
+    install.add_argument("--version", required=True)
+    install.add_argument("--game-stopped", action="store_true")
+    install.add_argument("--ack-unknown", action="store_true")
+    uninst = sub.add_parser("uninstall")
+    uninst.add_argument("--mod-id", required=True)
+    uninst.add_argument("--game-stopped", action="store_true")
+    preview = sub.add_parser("preview")
+    preview.add_argument("--mod-id", required=True)
+    preview.add_argument("--version")
+    preview.add_argument("--ack-unknown", action="store_true")
+    cohort = sub.add_parser("profile")
+    cohort.add_argument("--select", action="append", required=True, help="mod_id=version; mod_id=REMOVE to uninstall")
+    cohort.add_argument("--apply", action="store_true")
+    cohort.add_argument("--game-stopped", action="store_true")
+    cohort.add_argument("--ack-unknown", action="store_true")
+    pin = sub.add_parser("pin")
+    pin.add_argument("--mod-id", required=True)
+    pin.add_argument("--version", required=True)
+    enable = sub.add_parser("auto")
+    enable.add_argument("choice", choices=["on", "off"])
+    reconcile = sub.add_parser("reconcile")
+    reconcile.add_argument("--game-stopped", action="store_true")
+    recovery = sub.add_parser("recover")
+    recovery.add_argument("--game-stopped", action="store_true")
+    args = parser.parse_args(argv)
+    if args.command == "map":
+        from betterinstincts.modlab import inspect_mods_root
+        if not args.mods_root:
+            parser.error("map requires the selected --mods-root.")
+        try:
+            result = inspect_mods_root(args.mods_root)
+            print(json.dumps(result, indent=2))
+            return 0
+        except (ValueError, OSError) as exc:
+            print(json.dumps({"status": "BLOCKED", "code": str(exc)}))
+            return 2
+    if args.command == "sources":
+        print(json.dumps({"sources": publisher_sources()}, indent=2))
+        return 0
+    if args.command == "repos":
+        try:
+            print(json.dumps(github_repository_releases(args.mod_id), indent=2))
+            return 0
+        except (BIMMError, OSError) as exc:
+            print(json.dumps({"status": "BLOCKED", "code": str(exc)}))
+            return 2
+    if args.command == "gui":
+        from betterinstincts.bimm_ui import launch
+        launch(mods_root=args.mods_root, library_root=args.library_root,
+               game_build=args.game_build, platform=args.platform)
+        return 0
+    if not args.mods_root or not args.library_root or not args.game_build:
+        parser.error("For mod operations specify --mods-root, --library-root and --game-build.")
+    try:
+        manager = BIMM(args.mods_root, args.library_root, args.game_build,
+                       args.platform, args.pack)
+        if args.command == "status":
+            result = {"state": manager._state(), "gameplay_certified": False}
+        elif args.command == "releases":
+            result = {"releases": manager.list_releases()}
+        elif args.command == "import":
+            result = manager.import_release(args.mod_id, args.version, args.file,
+                                            builds=args.supports_build,
+                                            packs=args.requires_pack)
+        elif args.command == "install":
+            result = manager.install(args.mod_id, args.version,
+                                     game_stopped=args.game_stopped,
+                                     allow_unknown=args.ack_unknown)
+        elif args.command == "uninstall":
+            result = manager.uninstall(args.mod_id, game_stopped=args.game_stopped)
+        elif args.command == "preview":
+            result = manager.preview(args.mod_id, args.version,
+                                     allow_unknown=args.ack_unknown)
+        elif args.command == "profile":
+            choices = {}
+            for selector in args.select:
+                if "=" not in selector:
+                    raise BIMMError("INVALID_PROFILE_SELECTOR")
+                mod_id, release = selector.split("=", 1)
+                if mod_id in choices or not release:
+                    raise BIMMError("DUPLICATE_OR_EMPTY_SELECTOR")
+                choices[mod_id] = None if release == "REMOVE" else release
+            result = (manager.apply_profile(choices, game_stopped=args.game_stopped,
+                                            allow_unknown=args.ack_unknown) if args.apply
+                      else manager.plan_profile(choices, allow_unknown=args.ack_unknown))
+        elif args.command == "pin":
+            result = manager.pin(args.mod_id, args.version)
+        elif args.command == "auto":
+            result = manager.set_auto(args.choice == "on")
+        elif args.command == "reconcile":
+            result = manager.reconcile(game_stopped=args.game_stopped)
+        else:
+            result = manager.recover(game_stopped=args.game_stopped)
+    except (BIMMError, OSError, KeyError, TypeError, ValueError) as exc:
+        print(json.dumps({"status": "BLOCKED", "code": str(exc)}))
+        return 2
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

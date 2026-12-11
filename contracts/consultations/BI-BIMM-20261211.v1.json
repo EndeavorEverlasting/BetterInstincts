@@ -1,0 +1,75 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-BIMM-20261211",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Issue #364: BIMM version-aware, player-directed reversible local mod install, manual switch, opt-in pinned reconcile, curated sources and Tkinter GUI layered on mod_manager #357.",
+  "affected_concepts": [
+    "GAME_BUILD",
+    "OBSERVATION",
+    "CLAIM",
+    "PROOF_RECEIPT",
+    "GAMEPLAY_IMPLEMENTATION_ROUTE",
+    "PLAYER_INTENT",
+    "SAVE_SLOT"
+  ],
+  "relevant_canonical_owners": [
+    "AGENTS.md",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/ONTOLOGY.md",
+    "docs/DOCTRINE.md",
+    "docs/VALIDATION.md",
+    "docs/COMPATIBILITY.md",
+    "docs/MOD_MANAGER.md",
+    "betterinstincts/modlab.py",
+    "betterinstincts/mod_manager.py",
+    "betterinstincts/compatibility.py",
+    "contracts/save-policy.v1.json",
+    "contracts/native-gameplay-authority.v1.json"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012",
+    "BI-ONT-013"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "LOCAL_APP_FILE_LIFECYCLE_UNIT_TESTS_ONLY_NO_SIMS_OR_PUBLISHER_CERTIFICATION",
+  "player_save_control_impact": "User-selected Mods root only; manage BIMM-owned contents, preserve foreign files and every save; no EA/game/OS action; game stopped user attestation for admitted operations.",
+  "expected_outcome": "Curated discover-only starter catalog; exact-build library versions; guarded local import and reversible install/uninstall/switch with hash readback; opt-in pinned auto reconcile; usable Tkinter GUI.",
+  "negative_tests": [
+    "no unverified automatic selection",
+    "wrong or unknown game patch",
+    "path traversal/symlinks/junctions",
+    "foreign file untouched",
+    "hash drift/tamper",
+    "rollback on partial operations",
+    "no game/save mutations",
+    "duplicate release",
+    "malformed metadata"
+  ],
+  "rollback_path": "Git revert for application source; before game-folder operations preserve hash-verified BIMM-managed prior state and restore it on failure; no deletes of foreign saves/files.",
+  "unresolved_unknowns": [
+    "Authentic publisher-specific download manifests and distribution permissions",
+    "Actual player Sims 4 installation/build and Windows/Mac native GUI/game certification",
+    "Trustworthy third-party license/compatibility evidence"
+  ],
+  "files_expected": [
+    "betterinstincts/bimm.py",
+    "betterinstincts/bimm_ui.py",
+    "scripts/bimm.py",
+    "tests/test_bimm.py",
+    "catalog/bimm-sources.v1.json",
+    "contracts/bimm-feature-map.v1.json",
+    "contracts/native-gameplay-decisions/bimm.v1.json",
+    "docs/BIMM.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decided_at": "2026-12-11T18:28:00Z",
+  "decided_by": "ChatGPT Eighth Gear, GitHub connector; no host or gameplay permit"
+}
