@@ -1,0 +1,66 @@
+{
+  "schema": "betterinstincts.bimm.sources/v1",
+  "purpose": "Curated discovery only. URLs are publisher/community entrypoints, not independently verified binary artifacts, versions, licenses or patch compatibility. No auto-download.",
+  "sources": [
+    {
+      "id": "betterinstincts",
+      "name": "BetterInstincts",
+      "creator": "EndeavorEverlasting",
+      "category": "Autonomy / experimental",
+      "publisher_url": "https://github.com/EndeavorEverlasting/BetterInstincts",
+      "repo_url": "https://github.com/EndeavorEverlasting/BetterInstincts",
+      "release_status": "PRE_ALPHA_NOT_PLAYABLE",
+      "download_authorized": false
+    },
+    {
+      "id": "mc-command-center",
+      "name": "MC Command Center",
+      "creator": "Deaderpool",
+      "category": "Gameplay / story progression",
+      "publisher_url": "https://deaderpool-mccc.com/downloads",
+      "repo_url": null,
+      "release_status": "PUBLISHER_LINK_ONLY",
+      "download_authorized": false
+    },
+    {
+      "id": "better-exceptions",
+      "name": "Better Exceptions",
+      "creator": "TwistedMexi",
+      "category": "Troubleshooting",
+      "publisher_url": "https://twistedmexi.com/",
+      "repo_url": null,
+      "release_status": "PUBLISHER_LINK_ONLY",
+      "download_authorized": false
+    },
+    {
+      "id": "ui-cheats-extension",
+      "name": "UI Cheats Extension",
+      "creator": "weerbesu",
+      "category": "Interface",
+      "publisher_url": "https://www.patreon.com/cw/weerbesu",
+      "repo_url": null,
+      "release_status": "PUBLISHER_LINK_ONLY",
+      "download_authorized": false
+    },
+    {
+      "id": "lot51-core-library",
+      "name": "Lot 51 Core Library",
+      "creator": "Lot 51",
+      "category": "Mod dependencies",
+      "publisher_url": "https://lot51.cc/mods/core-library",
+      "repo_url": "https://github.com/lot51/core-library",
+      "release_status": "PUBLISHER_LINK_ONLY",
+      "download_authorized": false
+    },
+    {
+      "id": "sims4-community-library",
+      "name": "Sims 4 Community Library",
+      "creator": "ColonolNutty",
+      "category": "Mod dependencies",
+      "publisher_url": "https://github.com/ColonolNutty/Sims4CommunityLibrary",
+      "repo_url": "https://github.com/ColonolNutty/Sims4CommunityLibrary",
+      "release_status": "REPOSITORY_LINK_ONLY",
+      "download_authorized": false
+    }
+  ]
+}
