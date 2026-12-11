@@ -261,3 +261,28 @@ or a merge/gameplay proof. Machine owners remain
 `contracts/production-certification-lifecycle.v1.json` and
 `contracts/operator-desktop-boundary.v1.json`; this interpretation adds
 no desktop effect authority.
+
+## 2026-12-03 — P94 bounded rapid spawn-storm watcher (source candidate)
+
+The earlier containment path discovered storms *after* a synchronous Windows
+native launch could block. New canonical `scripts/storm_watchdog.py` is wired
+around launch **and** the supervised agent session. It prefers native read-only Win32 ToolHelp32
+snapshots at a nominal 250 ms cadence, with bounded tasklist fallback
+(two-second timeout) if native census fails;
+actual Windows detection latency must be measured, not inferred from cadence.
+A 2+ Sims-image count or game PID churn triggers the durable `SPAWN_STORM`
+stop latch. At 4+ images across two fresh snapshots, an owned run that began
+with **zero Sims images** may trigger the already-approved Sims-only quiesce.
+An existing player Sims session is monitored for stop, but is **never**
+automatically terminated by the watcher.
+
+Storm cleanup uses bounded groups of at most 32 inventoried Sims PIDs in
+`taskkill /PID ... /F`, never `/T`. Quiesce revalidates the storm latch before
+each group, never relaunches or clears STOPPED, and reports partial/unknown
+outcomes separately. A bounded five-second containment tail handles storms
+that grow just after an early production hold. The watcher does not install
+an always-on service, seize the desktop, modify saves, or claim native-mod ACK.
+Synthetic counts 2, 3, 4, 33, 100, 337 and sensor/fault paths are owned by
+`tests/test_storm_watchdog.py` and `tests/test_storm_quiesce.py`. Native
+Windows response time, autonomous host activation, Save As and graceful
+exit remain separate certification gates under issue #343.

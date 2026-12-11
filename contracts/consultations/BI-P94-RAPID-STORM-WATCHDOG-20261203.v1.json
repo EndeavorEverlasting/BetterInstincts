@@ -1,0 +1,73 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-P94-RAPID-STORM-WATCHDOG-20261203",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "parent_objective": "Detect a fast-growing Sims 4 process storm during the already authorized Windows production certification without waiting for the synchronous launcher; immediately engage existing durable STOPPED latch and, only for positively observed severe storm under a verified zero-Sims initial baseline, automatically trigger Sims-only storm quiesce with bounded receipts and no recursive relaunch.",
+  "proposed_capability": "Add a bounded concurrent Windows monitor with fast read-only tasklist sampling during the entire production run. At 2+ Sims identities latch SPAWN_STORM and block agents; at 4+ in two consecutive snapshots and only with an initially empty Sims baseline, invoke existing approved storm-only quiesce. Optimize existing quiesce for bounded batches, retain STOPPED, preserve no kills on non-storm/operator-stop and cannot run unbounded background work.",
+  "affected_concepts": [
+    "HOST_SESSION",
+    "GAME_PROCESS_INSTANCE",
+    "CONTROL_PERMIT",
+    "OBSERVATION",
+    "PROOF_RECEIPT"
+  ],
+  "relevant_canonical_owners": [
+    "scripts/storm_watchdog.py",
+    "scripts/storm_quiesce.py",
+    "scripts/production_hour_certification.py",
+    "scripts/activity_control.py",
+    "contracts/production-certification-lifecycle.v1.json",
+    "docs/incidents/BI-PRODUCTION-SPAWN-STORM-20261203.md"
+  ],
+  "game_build_scope": "EXACT_GAME_BUILD:1.121.361.1020",
+  "player_save_control_impact": "Only an explicitly owned certification starting from zero Sims processes can auto-quiesce after two severe-storm samples; all Sims game process effects require the existing SPAWN_STORM latch. Never touch saves/HID/OS settings. An already-running game is never automatically killed by the observer.",
+  "expected_outcome": "Detect and stop at two unexpected Sims processes; verify severe storm in two samples; automatically quiesce storm-only Sims PIDs while production launcher and job are active, observe success/partial/unknown separately, leave STOPPED and no retry. Raise no human gate; do not kill an existing player game or touch original saves, HID or device settings.",
+  "negative_tests": [
+    "1 process never latches or quiesces; player game already present prevents automated quiesce",
+    "2/3 processes latch but never kill; 4+ confirmed across two fresh snapshots permits storm-only quiesce",
+    "33/100+/337 processes use bounded batches, no /T or unrelated PID kill",
+    "Inventory failure latches PROCESS_INVENTORY_UNTRUSTWORTHY but never kills; post-stop operator request prevents auto-quiesce",
+    "Quiesce failure/partial cannot be reported as host healthy; stop remains latched",
+    "After PID churn or one storm action there is no recursive launch/repeated quiesce",
+    "Poll max runtime bounded, failure of watchdog must block gameplay qualification; no Windows settings or save file writes"
+  ],
+  "rollback_path": "Revert the bounded monitoring module and production dispatch wiring; retain existing emergency stop, existing storm-only quiesce and original saves unchanged.",
+  "unresolved_unknowns": [
+    "Actual Windows monitor sampling/response latency, native mod ACK, full game launch Save As and graceful exit are not host certified in this GitHub session"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-P94-RAPID-STORM-WATCHDOG-20261203.v1.json",
+    "scripts/storm_watchdog.py",
+    "scripts/storm_quiesce.py",
+    "scripts/production_hour_certification.py",
+    "tests/test_storm_watchdog.py",
+    "tests/test_storm_quiesce.py",
+    "tests/test_production_hour_certification.py",
+    "contracts/production-certification-lifecycle.v1.json",
+    "docs/LEDGER.md",
+    "docs/incidents/BI-PRODUCTION-SPAWN-STORM-20261203.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-004",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-007",
+    "BI-ONT-008",
+    "BI-ONT-009",
+    "BI-ONT-010",
+    "BI-ONT-011",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-014",
+    "BI-ONT-015",
+    "BI-ONT-016",
+    "BI-ONT-017",
+    "BI-ONT-018"
+  ],
+  "evidence_ceiling": "OFFLINE_REGRESSION_AND_GITHUB_CI_ONLY_HOST_POLL_LATENCY_NOT_PROVED"
+}

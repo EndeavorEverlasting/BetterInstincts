@@ -4,6 +4,7 @@ from contextlib import nullcontext, redirect_stdout
 from io import StringIO
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import subprocess
 import tempfile
 import unittest
@@ -32,6 +33,14 @@ class ProductionHourCertificationTests(unittest.TestCase):
         task.write_text(
             "PRODUCTION most-recently-played save; Save As NEW then shutdown. "
             "No newest-to-oldest fallthrough.\n", encoding="utf-8")
+        # Offline dispatch fixtures replace the real Windows runtime watcher.
+        # Dedicated storm watchdog tests exercise its actual admission logic.
+        watchdog = patch.object(
+            hour, "StormWatchdog",
+            return_value=nullcontext(SimpleNamespace(state="TEST_WATCHDOG", events=[], note_owned_launch=lambda: None)),
+        )
+        watchdog.start()
+        self.addCleanup(watchdog.stop)
 
     def test_runtime_proof_scope_is_capability_specific_not_linux_veto(self):
         contract = json.loads((
@@ -162,8 +171,11 @@ class ProductionHourCertificationTests(unittest.TestCase):
                          return_value=subprocess.CompletedProcess(
                              ["play"], 0, stdout='{"status":"ok"}', stderr="")) as launch,
         ):
-            result = hour._prepare_game_outside_agent_job(self.root)
+            owned_dispatch = __import__("unittest.mock", fromlist=["Mock"]).Mock()
+            result = hour._prepare_game_outside_agent_job(
+                self.root, on_native_dispatch=owned_dispatch)
         self.assertEqual(result["pid"], 321)
+        owned_dispatch.assert_called_once_with()
         launch.assert_called_once()
         args = launch.call_args.args[0]
         self.assertIn("--native-start", args)
@@ -315,6 +327,63 @@ class ProductionHourCertificationTests(unittest.TestCase):
             self.assertEqual(hour.main(), 0)
         self.assertIn("DRY_INSPECTION_ONLY", output.getvalue())
         dispatch.assert_not_called()
+
+
+    def test_watchdog_wraps_launch_agent_and_shutdown_without_new_operator_gate(self):
+        from scripts import activity_control
+        calls = []
+        class Watch:
+            state = "WATCHING_OWNED_LAUNCH"
+            events = []
+            def note_owned_launch(self):
+                calls.append("OWNED_LAUNCH_ADMITTED")
+            def __enter__(self):
+                calls.append("WATCH_START")
+                return self
+            def __exit__(self, *_args):
+                calls.append("WATCH_END")
+
+        with (
+            patch.object(hour.sys, "platform", "win32"),
+            patch.object(hour, "evidence_checkout", return_value=self.root),
+            patch.object(hour, "_ensure_production_profile", return_value={"launch": {"mode": "production"}}),
+            patch.object(hour, "installed_codex", return_value=self.root / "codex.cmd"),
+            patch.object(hour, "checkout_dispatch", return_value=nullcontext()),
+            patch.object(hour, "StormWatchdog", side_effect=lambda root, **kwargs: Watch()),
+            patch.object(hour, "_prepare_game_outside_agent_job",
+                         side_effect=lambda root, **kwargs: calls.append("GAME_PREPARED")),
+            patch.object(hour, "build_handoff", return_value="bounded production test"),
+            patch.object(hour, "run_agent_job",
+                         side_effect=lambda *args: (calls.append("AGENT_RUNNING") or AgentRun(0, False, True))),
+            patch.object(hour, "_reconcile_shutdown",
+                         side_effect=lambda *args: (calls.append("SHUTDOWN_CHECKED") or
+                                                    {"game_process_exited": False, "independent_new_save_proven": False})),
+        ):
+            self.assertEqual(hour.dispatch(self.root), 2)
+        self.assertEqual(calls, [
+            "WATCH_START", "GAME_PREPARED", "AGENT_RUNNING", "SHUTDOWN_CHECKED", "WATCH_END"
+        ])
+        self.assertEqual(activity_control.status(self.root)["state"], "RUN_PERMITTED")
+
+    def test_runtime_storm_stop_skips_any_poststorm_game_exit_attempt(self):
+        from scripts import activity_control
+        def latch_in_job(*_args):
+            activity_control.request_stop(self.root, "SPAWN_STORM")
+            return AgentRun(125, False, True)
+        with (
+            patch.object(hour.sys, "platform", "win32"),
+            patch.object(hour, "evidence_checkout", return_value=self.root),
+            patch.object(hour, "_ensure_production_profile", return_value={"launch": {"mode": "production"}}),
+            patch.object(hour, "installed_codex", return_value=self.root / "codex.cmd"),
+            patch.object(hour, "checkout_dispatch", return_value=nullcontext()),
+            patch.object(hour, "_prepare_game_outside_agent_job", return_value={}),
+            patch.object(hour, "build_handoff", return_value="bounded production test"),
+            patch.object(hour, "run_agent_job", side_effect=latch_in_job),
+            patch.object(hour, "_reconcile_shutdown") as unsafe_exit,
+        ):
+            self.assertEqual(hour.dispatch(self.root), 125)
+        unsafe_exit.assert_not_called()
+        self.assertEqual(activity_control.status(self.root)["reason"], "SPAWN_STORM")
 
 
 if __name__ == "__main__":
