@@ -37,6 +37,11 @@ def main(argv=None):
     preview.add_argument("--mod-id", required=True)
     preview.add_argument("--version")
     preview.add_argument("--ack-unknown", action="store_true")
+    cohort = sub.add_parser("profile")
+    cohort.add_argument("--select", action="append", required=True, help="mod_id=version; mod_id=REMOVE to uninstall")
+    cohort.add_argument("--apply", action="store_true")
+    cohort.add_argument("--game-stopped", action="store_true")
+    cohort.add_argument("--ack-unknown", action="store_true")
     pin = sub.add_parser("pin")
     pin.add_argument("--mod-id", required=True)
     pin.add_argument("--version", required=True)
@@ -84,6 +89,18 @@ def main(argv=None):
         elif args.command == "preview":
             result = manager.preview(args.mod_id, args.version,
                                      allow_unknown=args.ack_unknown)
+        elif args.command == "profile":
+            choices = {}
+            for selector in args.select:
+                if "=" not in selector:
+                    raise BIMMError("INVALID_PROFILE_SELECTOR")
+                mod_id, release = selector.split("=", 1)
+                if mod_id in choices or not release:
+                    raise BIMMError("DUPLICATE_OR_EMPTY_SELECTOR")
+                choices[mod_id] = None if release == "REMOVE" else release
+            result = (manager.apply_profile(choices, game_stopped=args.game_stopped,
+                                            allow_unknown=args.ack_unknown) if args.apply
+                      else manager.plan_profile(choices, allow_unknown=args.ack_unknown))
         elif args.command == "pin":
             result = manager.pin(args.mod_id, args.version)
         elif args.command == "auto":
