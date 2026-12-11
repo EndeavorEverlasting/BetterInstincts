@@ -153,6 +153,12 @@ def scan_outgoing(push_lines: str | None = None) -> int:
             checked += scan_blobs([(p, git("show", f"{commit}:{p}")) for p in changed])
     return checked
 
+def scan_ci_range(base_sha: str | None) -> int:
+    if not isinstance(base_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", base_sha) or set(base_sha) == {"0"}:
+        raise PrivacyViolation("CI_BASE_SHA_INVALID")
+    return scan_outgoing(f"refs/heads/ci HEAD refs/heads/base {base_sha}")
+
+
 def _deny(reason: str) -> int:
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse",
@@ -210,13 +216,19 @@ def claude_hook(raw: str) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["staged", "tracked", "outgoing", "pre-push", "claude-hook"])
+    parser.add_argument("mode", choices=["staged", "tracked", "outgoing", "pre-push", "claude-hook", "ci-range"])
+    parser.add_argument("--base-ref", default=None)
     args = parser.parse_args(argv)
     if args.mode == "claude-hook":
         return claude_hook(sys.stdin.read())
     try:
         n = {"staged": scan_staged, "tracked": scan_tracked, "outgoing": scan_outgoing}.get(args.mode)
-        checked = scan_outgoing(sys.stdin.read()) if args.mode == "pre-push" else n()
+        if args.mode == "pre-push":
+            checked = scan_outgoing(sys.stdin.read())
+        elif args.mode == "ci-range":
+            checked = scan_ci_range(args.base_ref)
+        else:
+            checked = n()
         print(f"PRIVACY_GUARD_PASS blobs={checked}")
         return 0
     except (PrivacyViolation, UnicodeError, TypeError, ValueError, OSError) as exc:
