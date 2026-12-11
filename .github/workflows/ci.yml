@@ -156,6 +156,7 @@ jobs:
           set -euo pipefail
           python -m unittest tests.test_privacy_guard tests.test_privacy_certification -v
           python -m scripts.privacy_certification canary
+          python -m scripts.privacy_guard diagnose-tracked
           python -m scripts.privacy_guard tracked
           if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
             BASE="$PR_BASE_SHA"
