@@ -19,7 +19,8 @@
           {
             "type": "command",
             "command": "python -m scripts.privacy_guard claude-hook",
-            "timeout": 10
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }
