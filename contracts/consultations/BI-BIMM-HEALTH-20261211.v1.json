@@ -1,0 +1,78 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-BIMM-HEALTH-20261211",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Issue #366: safety-bounded read-only Mod Health diagnostics, differentiated static evidence, local normalized third-party ecosystem report adapter, CLI and GUI health views. Extend stacked BIMM PR #365 without another mod inventory authority.",
+  "affected_concepts": [
+    "GAME_BUILD",
+    "OBSERVATION",
+    "CLAIM",
+    "PROOF_RECEIPT",
+    "GAMEPLAY_IMPLEMENTATION_ROUTE",
+    "PLAYER_INTENT",
+    "SAVE_SLOT"
+  ],
+  "relevant_canonical_owners": [
+    "AGENTS.md",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/ONTOLOGY.md",
+    "docs/DOCTRINE.md",
+    "docs/LEDGER.md",
+    "docs/PROMPT_INVOCATIONS.md",
+    "docs/COMPATIBILITY.md",
+    "docs/MOD_MANAGER.md",
+    "docs/BIMM.md",
+    "betterinstincts/modlab.py",
+    "betterinstincts/mod_manager.py",
+    "betterinstincts/bimm.py",
+    "contracts/native-gameplay-authority.v1.json",
+    "contracts/save-policy.v1.json"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012",
+    "BI-ONT-013"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "READ_ONLY_FILESYSTEM_METADATA_HASHES_AND_UNTRUSTED_EXTERNAL_ADVICE_ONLY_NO_GAMEPLAY_CERTIFICATION",
+  "player_save_control_impact": "Explicit selected Mods root; read-only, bounded; report paths are relative. No game launch, saves, changes to Mods, Windows settings, upload, unknown external API invocation or automatic effect.",
+  "expected_outcome": "Explanatory Mod Health report with bounded deterministic findings (bad package/archive, duplicate hashes, overlaps, script nesting, partial scans, managed drift, patch/dependency issues) and optional normalized local ecosystem advice with epistemic separation, integrated UI/CLI and tests.",
+  "negative_tests": [
+    "link/junction skip rather than traverse",
+    "wrong or absent root",
+    "large/budgeted scan",
+    "duplicate binary content",
+    "archive left installed",
+    "corrupt package and script",
+    "nested script warning",
+    "malformed/contradictory external claims",
+    "foreign files/saves unmodified",
+    "no offline scan equated with actual game compatibility"
+  ],
+  "rollback_path": "Revert source-only branch; diagnostic has no filesystem writes; preserve the existing install/rollback last-known-good state.",
+  "unresolved_unknowns": [
+    "Original Mod Hound and PlumbBuddy export schemas, licenses/API permissions",
+    "Actual Sims build, pack configuration, game options and local environment",
+    "Independent Windows/macOS application and Sims game proof"
+  ],
+  "files_expected": [
+    "betterinstincts/bimm_health.py",
+    "scripts/bimm.py",
+    "betterinstincts/bimm_ui.py",
+    "tests/test_bimm_health.py",
+    "contracts/native-gameplay-decisions/bimm.v1.json",
+    "contracts/bimm-feature-map.v1.json",
+    "docs/BIMM_HEALTH.md",
+    "docs/BIMM.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decided_at": "2026-12-11T18:50:00Z",
+  "decided_by": "ChatGPT connector Eighth Gear product sprint, repository evidence"
+}
