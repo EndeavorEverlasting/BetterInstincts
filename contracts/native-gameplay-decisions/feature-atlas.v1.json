@@ -1,0 +1,11 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "files": [
+    {
+      "path": "betterinstincts/feature_atlas.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "Pure evidence projection and advisory source eligibility with no live game effect or provider mutation.",
+      "game_effect_claim": "NONE"
+    }
+  ]
+}

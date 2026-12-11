@@ -1,5 +1,9 @@
 # Local gameplay certification evidence loop — contract v1
 
+## Cross-host Feature Atlas (#358)
+
+Existing feature-specific original evidence and accepted profiles remain authoritative. `docs/FEATURE_ATLAS.md` projects verified native observations separately by host, source, build and configuration; a successful source merge never certifies a host. Preserve original evidence and independently verify any certificate before atlas admission.
+
 ## 2026-11-11 — replay-safe observation references (P141 → Fifth Gear)
 
 Each `observation_ref` is a **distinct opaque evidence reference within one run**, including across baseline, modified and rollback stages. Reusing the same reference under a different stage or trial ID is `DUPLICATE_OBSERVATION_REF`: `record` rejects it before appending, and `status`/`evaluate` fail closed on legacy or tampered persisted rows. Two independently observed trials need different evidence references; stage/trial numbers alone do not establish independence. Test fixtures use explicitly synthetic, unique references.
