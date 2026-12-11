@@ -394,6 +394,30 @@ class BIMM:
         journal.unlink()
         return {"status": "PREVIOUS_MANAGED_STATE_RESTORED", "installed": prior}
 
+    def plan_profile(self, changes: dict, *, allow_unknown=False) -> dict:
+        """Assess a multi-mod cohort before any install/uninstall operation."""
+        if not isinstance(changes, dict) or not changes or len(changes) > 100:
+            raise BIMMError("INVALID_PROFILE_CHANGESET")
+        state = self._state()
+        desired = {k: v["version"] for k, v in state["installed"].items()}
+        for mod_id, version in changes.items():
+            _validate_id(mod_id, MOD_ID, "INVALID_MOD_ID")
+            if version is None:
+                desired.pop(mod_id, None)
+            else:
+                _validate_id(version, RELEASE_ID, "INVALID_RELEASE_VERSION")
+                desired[mod_id] = version
+        self._admit(desired, automatic=False, allow_unknown=allow_unknown)
+        return {"status": "COHORT_PREVIEW_ONLY", "game_build": self.build,
+                "before": {k: v["version"] for k, v in state["installed"].items()},
+                "after": desired, "files": self._expected(desired)}
+
+    def apply_profile(self, changes: dict, *, game_stopped=False, allow_unknown=False):
+        """Install a dependency-coherent set in one reversible directory swap."""
+        plan = self.plan_profile(changes, allow_unknown=allow_unknown)
+        return self._apply(plan["after"], game_stopped=game_stopped,
+                           allow_unknown=allow_unknown)
+
     def install(self, mod_id, version, *, game_stopped=False, allow_unknown=False):
         _validate_id(mod_id, MOD_ID, "INVALID_MOD_ID")
         _validate_id(version, RELEASE_ID, "INVALID_RELEASE_VERSION")
