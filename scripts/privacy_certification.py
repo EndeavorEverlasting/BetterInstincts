@@ -220,6 +220,8 @@ def validate_public_receipt(payload: object) -> dict:
             raise CertificationError("RECEIPT_VALUE_NOT_ALLOWLISTED")
     if payload["passed"] > payload["checked"]:
         raise CertificationError("RECEIPT_COUNT_INCONSISTENT")
+    if payload["outcome"] == "PASS" and payload["checked"] == 0:
+        raise CertificationError("RECEIPT_EMPTY_PASS")
     if payload["outcome"] == "PASS" and payload["checked"] != payload["passed"]:
         raise CertificationError("RECEIPT_PASS_WITH_FAILURES")
     if payload["phase"] == "HOST" and payload["outcome"] == "PASS":
