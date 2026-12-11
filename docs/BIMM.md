@@ -10,7 +10,7 @@
 - **UI:** Python Tkinter catalog, root selection, browse official source, import local release, pick version, preview, install/switch, uninstall, pin, opt-in reconcile, apply and recover.
 - **Reversible lifecycle:** BIMM owns only Mods/BIMM; other Mods files, saves and settings remain untouched. Each transaction stages outside Mods, archives old managed files and state, uses same-filesystem directory renames, verifies hashes and keeps an interrupted-transaction journal.
 - **Approved-pin reconciliation:** user pins an exact release identity to an exact build/platform and separately opts in. Reconcile is initiated explicitly and requires an affirmative game-stopped attestation. It is not a daemon or unattended patch monitor.
-- **Complete product feature map:** contracts/bimm-feature-map.v1.json covers 38 capabilities and their implemented-candidate, existing-owner, partial, unknown and pending gates, with exact issue owners.
+- **Complete product feature map:** contracts/bimm-feature-map.v1.json covers 39 capabilities and their implemented-candidate, existing-owner, partial, unknown and pending gates, with exact issue owners.
 
 ## Run the desktop UI
 
@@ -40,11 +40,17 @@ Use real operator-selected paths and the actual observed build. The following bu
 
 Use --ack-unknown on **manual install** only for an explicitly acknowledged unknown build. A nonmatching declared build is denied even with that acknowledgment. For an interrupted journal, invoke recover --game-stopped to restore the previous archived managed set.
 
+## Multi-mod bootstrap and repository visibility
+
+The UI also has **Install cohort**. Supply comma-separated ID=version pairs, such as dependency=1.0,dependent=2.0; use ID=REMOVE to remove a managed mod. BIMM validates the entire proposed exact-version dependency graph before swapping the complete BIMM-owned directory as one recoverable transaction. No preexisting dependency ordering or partial intermediate installation is necessary. The CLI accepts profile --select dependency=1.0 --select dependent=2.0 as a dry-run, or add --apply --game-stopped to install. It never runs source-repository build scripts.
+
+Choose **Inspect GitHub** on a catalog card with a GitHub repo link, or use the repos command, to read a bounded page of public publisher release tags/assets; the result is purely advisory. The operator still imports actual publisher-provided binaries with verified patches locally. This ensures several real project/repo choices are visible from first launch without fabricating installable versions.
+
 ## Source trust / product limitations
 
 Local imports are user-supplied, not authenticated publisher releases. No static scan certifies gameplay, and one compatible mod does not certify a combination. The Mod Lab/Mod Manager in #356 and PR #357 owns hash-bound inventory, dependency and coexistence reports; BIMM's installed version selection does not replace those authorities.
 
-The application does not download third-party binaries or clone/untrusted execute Git repositories. Publisher-specific adapters, independent version/license provenance and safe remote release ingestion remain #361. Background autonomous game-build detection and unattended installer are **not implemented**; approved-pin reconciliation happens only when the player clicks or invokes it. The current source cards intentionally have no installable binary before a local import.
+The application includes opt-in, read-only public GitHub release-tag/asset inspection for the curated repositories. A GitHub tag or asset checksum does not establish Sims build compatibility, a license or permission to download; the returned metadata cannot trigger an install. The application does not download third-party binaries or clone/untrusted execute Git repositories. Publisher-specific adapters, independent version/license provenance and safe remote release ingestion remain #361. Background autonomous game-build detection and unattended installer are **not implemented**; approved-pin reconciliation happens only when the player clicks or invokes it. The current source cards intentionally have no installable binary before a local import.
 
 A selected library and Mods root must reside on the same filesystem so the managed directory can be atomically moved. Previous files and state remain in the library's immutable history directory. After a crash, never launch the game until an unfinished BIMM transaction has been recovered with the game stopped; the manager fails closed on its journal. Do not purge history or foreign files. No app can establish Sims compatibility by extrapolating a file name.
 
