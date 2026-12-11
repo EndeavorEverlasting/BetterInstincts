@@ -79,3 +79,9 @@ The repository CI, independent code review, host UI test, installed-game Sims A/
 - BI-002/#171 — native gameplay and protected player saves
 
 Preserve all prior functionality and verify each implementation against its own evidence class before integration.
+
+## Eighth Gear follow-on: Mod Health and ecosystem interoperability (#366)
+
+The candidate adds bounded, read-only Mod Health reporting, including archives in Mods, broken/unreadable packages or scripts, duplicate SHA-256 contents, script-depth and resource/module collision *candidates*, exact build/pack/dependency warnings, managed-folder integrity, and explicit unknown/partial coverage. The UI exposes **Health scan** and **Import advice** (local normalized JSON only); CLI exposes `health` with optional `--external-report`. Observed local findings and untrusted third-party advice are separate. No cache deletion, file fixing, external report upload, official Mod Hound/PlumbBuddy API adapter or game/saves mutation is included. This advances selected health parity but does not claim full PlumbBuddy feature equivalence. See [BIMM Mod Health and competitive gap register](BIMM_HEALTH.md) and the 60-feature [machine Atlas](../contracts/bimm-feature-map.v1.json). Native integration/host certifications remain #360/#361.
+
+**Issue ownership correction (2026-12-11):** #361 is the trusted Feature Atlas GitHub publisher and coverage owner. Mod creator/download provider authentication, approved binary acquisition and third-party ecosystem API integration belong to #368. The local normalized report reader in #366 is NOT a native integration.
