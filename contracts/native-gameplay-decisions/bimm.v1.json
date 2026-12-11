@@ -12,6 +12,12 @@
       "route": "NON_GAMEPLAY",
       "reason": "Player-driven Tkinter mod catalog and local lifecycle UI, with no Sims gameplay, queue, camera or player-control effects.",
       "game_effect_claim": "NONE"
+    },
+    {
+      "path": "betterinstincts/bimm_health.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "Bounded read-only filesystem Mods diagnostic and user-supplied offline advice parser, without Sims native actions, saves or background game effects.",
+      "game_effect_claim": "NONE"
     }
   ]
 }
