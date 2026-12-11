@@ -5,6 +5,16 @@ An experimental, community-oriented autonomy mod project for **The Sims 4**. Mak
 
 > **Status: pre-alpha, not a playable mod.** The current Python decision-policy prototype is an offline experiment; it is **not connected to the game**, and no `.package` or `.ts4script` release has been validated.
 
+## BIMM — local Mod Manager (pre-alpha source candidate)
+
+BIMM is a separate, player-controlled Sims 4 mod-management interface. Its [current feature map](contracts/bimm-feature-map.v1.json) tracks 65 candidate, existing, partial and pending capabilities, including local release import, reversible BIMM-owned install/switch/uninstall, read-only Mod Health, dependency-impact graphs, exact-patch migration previews and immutable named mod setups.
+
+```sh
+python -m scripts.bimm gui
+```
+
+Select your Mods folder, a separate local BIMM library and the **observed** exact Sims game build. The interface does not secretly scan, download, install or change your saves; planning features are read-only. Local compatibility claims are not publisher-authenticated or game-tested, and BIMM is **not yet a Sims 4 mod release**. See [Mod Manager instructions](docs/BIMM.md), [Mod Health](docs/BIMM_HEALTH.md) and [dependency / patch planner](docs/BIMM_PLANNER.md). Candidate PRs and host proofs remain separate.
+
 ## Play from the command line
 
 On the Windows PC where you already play The Sims 4, start Docker in Linux

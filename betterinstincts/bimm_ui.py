@@ -269,6 +269,176 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
         if selected:
             health_view(external_report=selected)
 
+    def show_planning_report(report, *, title):
+        """Separate descriptive evidence from user-authorized install actions."""
+        popup = tk.Toplevel(window)
+        popup.title("BIMM · " + title + " · preview only")
+        popup.geometry("980x650")
+        popup.minsize(680, 450)
+        frame = ttk.Frame(popup, padding=14)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text=title, font=("Segoe UI", 14, "bold")).pack(anchor="w")
+        ttk.Label(frame, text=("READ ONLY · Locally cached claims and SHA-verified bytes, "
+                               "not publisher-authenticated Sims compatibility. "
+                               "No installs, removals or automatic switching."),
+                  wraplength=920).pack(anchor="w", pady=(5, 12))
+        ttk.Label(frame, text="Assessment: " + report["status"],
+                  font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(0, 8))
+        tabs = ttk.Notebook(frame)
+        tabs.pack(fill="both", expand=True)
+
+        def table_tab(name, columns, rows):
+            pane = ttk.Frame(tabs, padding=7)
+            tabs.add(pane, text=name)
+            if not rows:
+                ttk.Label(pane, text="No entries in this category.").pack(anchor="w")
+                return
+            tree = ttk.Treeview(pane, columns=columns, show="headings", height=12)
+            for column in columns:
+                tree.heading(column, text=column.replace("_", " ").title())
+                tree.column(column, width=max(115, 760 // len(columns)), stretch=True)
+            for item in rows[:200]:
+                tree.insert("", "end", values=tuple(
+                    ", ".join(str(x) for x in item.get(col, []))
+                    if isinstance(item.get(col), list) else str(item.get(col, "—"))
+                    for col in columns))
+            scrollbar = ttk.Scrollbar(pane, orient="vertical", command=tree.yview)
+            tree.configure(yscrollcommand=scrollbar.set)
+            tree.pack(side="left", fill="both", expand=True)
+            scrollbar.pack(side="right", fill="y")
+
+        if "nodes" in report:
+            table_tab("Mods / patch", ("mod_id", "version", "patch_evidence", "missing_packs"),
+                      report["nodes"])
+            table_tab("Dependencies", ("from", "to", "selected_version", "status"),
+                      report["dependencies"])
+            table_tab("Proposed changes", ("mod_id", "action", "from", "to"),
+                      report["changes"])
+        else:
+            table_tab("Migration candidates",
+                      ("mod_id", "current_version", "suggested_version", "status"),
+                      report["actions"])
+            graph = report["cohort_graph"]
+            table_tab("Cohort dependencies", ("from", "to", "selected_version", "status"),
+                      graph["dependencies"])
+            table_tab("Version changes", ("mod_id", "action", "from", "to"),
+                      graph["changes"])
+        from tkinter.scrolledtext import ScrolledText
+        evidence = ScrolledText(frame, height=9, wrap="word")
+        evidence.pack(fill="both", expand=False, pady=(10, 0))
+        details = (report if "nodes" in report else report["cohort_graph"])
+        evidence.insert("1.0", json.dumps({
+            "blockers": details["blockers"], "warnings": details["warnings"],
+            "cycles": details["cycles"],
+            "reverse_dependents": details["reverse_dependents"],
+            "proof_ceiling": report["proof_ceiling"],
+            "automatic_switch_authorized": report.get("automatic_switch_authorized", False),
+        }, indent=2, sort_keys=True))
+        evidence.configure(state="disabled")
+
+    def explain_dependencies():
+        def op():
+            from betterinstincts.bimm_planner import dependency_graph
+            raw = simpledialog.askstring(
+                "Dependency & impact graph",
+                "Optional what-if changes, comma-separated mod_id=version or mod_id=REMOVE.\n"
+                "Leave blank for currently installed releases. Nothing is applied.",
+                parent=window)
+            if raw is None:
+                return
+            changes = {}
+            for entry in raw.split(",") if raw.strip() else ():
+                parts = entry.strip().split("=", 1)
+                if len(parts) != 2 or not parts[0].strip() or not parts[1].strip():
+                    raise BIMMError("INVALID_GRAPH_SELECTION")
+                mod_id, proposed = (v.strip() for v in parts)
+                if mod_id in changes:
+                    raise BIMMError("DUPLICATE_GRAPH_SELECTION")
+                changes[mod_id] = None if proposed.upper() == "REMOVE" else proposed
+            report = dependency_graph(manager(), selections=changes)
+            show_planning_report(report, title="Dependency & impact graph")
+            status.set("Dependency analysis only · " + report["status"] +
+                       " · no changes made.")
+        attempt(op)
+
+    def forecast_patch():
+        def op():
+            from betterinstincts.bimm_planner import patch_migration
+            target = simpledialog.askstring(
+                "Patch migration preview",
+                "Target exact four-field Sims game build:",
+                initialvalue=build.get(), parent=window)
+            if not target:
+                return
+            chosen_packs = simpledialog.askstring(
+                "Target pack set",
+                "Enabled target pack IDs, comma-separated (blank = no packs).\n"
+                "These are player-supplied claims, not detected DLC.",
+                initialvalue=enabled_packs.get(), parent=window)
+            if chosen_packs is None:
+                return
+            report = patch_migration(
+                manager(), target_build=target.strip(),
+                target_packs=[p.strip().upper() for p in chosen_packs.split(",") if p.strip()])
+            show_planning_report(report, title="Patch migration · " + report["target_game_build"])
+            status.set("Patch migration forecast only · " + report["status"] +
+                       " · no changes made.")
+        attempt(op)
+
+    def save_named_preset():
+        def op():
+            from betterinstincts.bimm_presets import create_preset
+            chosen = simpledialog.askstring(
+                "Save named BIMM setup", "Choose a unique short profile ID (lowercase letters, numbers, - or _).\n"
+                "This only writes an immutable snapshot to the selected BIMM library.",
+                parent=window)
+            if not chosen:
+                return
+            app = manager()
+            count = len(app._state()["installed"])
+            if not messagebox.askyesno(
+                    "Save local preset only",
+                    f"Record {count} BIMM-managed mod versions as '{chosen}'?\n"
+                    "This cannot overwrite a preset; foreign Mods and saves are untouched."):
+                return
+            outcome = create_preset(app, chosen.strip())
+            status.set(f"Saved named local preset {outcome['name']} ({outcome['mods']} mods).")
+        attempt(op)
+
+    def restore_named_preset():
+        def op():
+            from betterinstincts.bimm_presets import (
+                list_presets, preview_preset, restore_preset
+            )
+            app = manager()
+            names = [p["name"] for p in list_presets(app)]
+            if not names:
+                raise BIMMError("SAVE_A_NAMED_PRESET_FIRST")
+            chosen = simpledialog.askstring(
+                "Restore named BIMM setup",
+                "Choose a saved setup ID:\n" + ", ".join(names[:30]) +
+                "\nRestoration reverts only BIMM-owned Mods, with recoverable history.",
+                parent=window)
+            if chosen is None:
+                return
+            if chosen.strip() not in names:
+                raise BIMMError("PRESET_NOT_SELECTED")
+            plan = preview_preset(app, chosen.strip())
+            show_planning_report(plan["graph"], title="Preset · " + chosen.strip())
+            diff = plan["graph"]["changes"]
+            message = ("Restore preset '" + chosen.strip() +
+                       "' using one recoverable BIMM-owned cohort transaction?\n"
+                       + json.dumps(diff, indent=2) +
+                       "\nForeign Mods and protected saves remain untouched.")
+            if not messagebox.askyesno("Review the exact preset changes", message):
+                return
+            if not admit_game_stopped():
+                return
+            outcome = restore_preset(app, chosen.strip(), game_stopped=True)
+            refresh()
+            status.set(outcome["status"] + " · Named preset restored; game proof not claimed.")
+        attempt(op)
+
     def import_local():
         def op():
             selected = selected_id()
@@ -462,6 +632,8 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
     buttons.pack(fill="x")
     for index, (title, callback) in enumerate((
         ("Refresh", refresh), ("Map Mods", map_installed_mods), ("Health scan", health_view),
+        ("Dependency graph", explain_dependencies), ("Patch forecast", forecast_patch),
+        ("Save preset", save_named_preset), ("Restore preset", restore_named_preset),
         ("Import advice", import_health_advice), ("Import local mod", import_local),
         ("Install / switch", install), ("Install cohort", install_cohort), ("Uninstall", uninstall),
         ("Pin version", pin), ("Auto opt-in", toggle_auto),

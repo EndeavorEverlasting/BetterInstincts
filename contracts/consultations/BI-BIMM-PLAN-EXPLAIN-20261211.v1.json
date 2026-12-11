@@ -1,0 +1,79 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-BIMM-PLAN-EXPLAIN-20261211",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "#364 additional features on existing BIMM: explainable selected-cohort dependency graph and patch-migration preview using existing immutable release manifests and local installed state, with GUI/CLI consumers; no duplicate Mod Lab inventory, unattended switch, or game changes.",
+  "affected_concepts": [
+    "GAME_BUILD",
+    "OBSERVATION",
+    "CLAIM",
+    "PROOF_RECEIPT",
+    "PLAYER_INTENT",
+    "SAVE_SLOT",
+    "GAMEPLAY_IMPLEMENTATION_ROUTE"
+  ],
+  "relevant_canonical_owners": [
+    "AGENTS.md",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/ONTOLOGY.md",
+    "docs/DOCTRINE.md",
+    "docs/LEDGER.md",
+    "docs/ROADMAP.md",
+    "docs/PROMPT_INVOCATIONS.md",
+    "docs/BIMM.md",
+    "contracts/bimm-feature-map.v1.json",
+    "betterinstincts/bimm.py",
+    "betterinstincts/bimm_ui.py",
+    "betterinstincts/mod_manager.py",
+    "contracts/native-gameplay-authority.v1.json",
+    "contracts/save-policy.v1.json"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012",
+    "BI-ONT-013"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "LOCAL_RELEASE_MANIFEST_AND_EXACT_BUILD_DECLARATION_ONLY_NOT_PUBLISHER_AUTHENTICATION_OR_GAMEPLAY",
+  "player_save_control_impact": "BIMM read-only planning only; no import, install, uninstall, auto patching, game process, user save, game files, third-party Mods, network, telemetry or settings change.",
+  "expected_outcome": "User-visible graph and patch migration matrix with exact cached release requirements, blockers, reverse dependents, cycles, install/no-op/switch diff, and explicit hold for ambiguous/unknown compatibility; deterministic bounded tests and 60-feature registry continuity.",
+  "negative_tests": [
+    "missing dependency and wrong version",
+    "dependency cycle and reverse dependent",
+    "exact patch and installed pack mismatch",
+    "multiple matching release versions no auto-selection",
+    "unknown or missing build claim never cleanly eligible",
+    "tampered installed manifest and archive denied",
+    "symlinked or foreign content rejection",
+    "no state/Mods/saves mutation",
+    "invalid selection/future build input"
+  ],
+  "rollback_path": "Revert isolated stacked PR; planning itself is read-only and existing release install history intact.",
+  "unresolved_unknowns": [
+    "No authenticated publisher patch claims",
+    "No exact Windows/Mac Sims host certification",
+    "Parent PR #367/#365/#357 review and merge status"
+  ],
+  "files_expected": [
+    "betterinstincts/bimm_planner.py",
+    "tests/test_bimm_planner.py",
+    "scripts/bimm.py",
+    "betterinstincts/bimm_ui.py",
+    "contracts/native-gameplay-decisions/bimm-planner.v1.json",
+    "contracts/bimm-feature-map.v1.json",
+    "docs/BIMM_PLANNER.md",
+    "docs/BIMM.md",
+    "docs/LEDGER.md",
+    "docs/ROADMAP.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decided_at": "2026-12-11T19:10:00Z",
+  "decided_by": "ChatGPT GitHub connector; Eighth Gear planning source-only"
+}
