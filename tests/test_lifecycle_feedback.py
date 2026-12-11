@@ -73,6 +73,24 @@ class FeedbackTests(unittest.TestCase):
         self.row["required_report"] = True
         self.assertEqual(self.route(), "DELIVER_REQUIRED_REPORT")
 
+    def test_report_survives_primary_hold_and_unknown_effect(self):
+        self.row.update(required_report=True, authority="HOLD")
+        finding = self.result()["findings"][0]
+        self.assertEqual(finding["route"], "HOLD")
+        self.assertTrue(finding["required_report_pending"])
+        self.row.update(authority="ADMITTED", effect="UNKNOWN")
+        finding = self.result()["findings"][0]
+        self.assertEqual(finding["route"], "RECONCILE_EFFECT")
+        self.assertTrue(finding["required_report_pending"])
+
+    def test_feature_owner_distinct_from_next_routing_owner(self):
+        self.row["gap"] = "HOST_PROOF_MISSING"
+        finding = self.result()["findings"][0]
+        self.assertEqual((finding["owner_issue"], finding["routing_issue"]), (358, 360))
+        self.row["gap"] = "REGRESSION"
+        finding = self.result()["findings"][0]
+        self.assertEqual((finding["owner_issue"], finding["routing_issue"]), (358, 350))
+
     def test_recurrence_stable_across_revisions(self):
         first = self.result()["findings"][0]
         self.run.update(run_id="run-2", source_sha="b"*40)
