@@ -51,15 +51,20 @@ def classify(*, authority, evidence, effect, signal, ready_parent,
     elif required_report:
         disposition = "DELIVER_REQUIRED_REPORT"
     elif signal == "KNOWN_RECIPE":
-        disposition = "ROUTE_EXISTING_OWNER"
+        disposition = ("ADVANCE_PARENT_CAPTURE_OPPORTUNITY" if ready_parent
+                       else "ROUTE_EXISTING_OWNER")
     elif signal == "NOVEL_WORK":
         disposition = "ADVANCE_PARENT" if ready_parent else "DISCOVER_BOUNDED"
     elif ready_parent:
         disposition = "ADVANCE_PARENT_CAPTURE_OPPORTUNITY"
     else:
         disposition = "GRADUATION_CANDIDATE"
-    return {"disposition": disposition, "effect_authority": "NONE",
-            "proof_ceiling": "ADVISORY_UPSTREAM_INPUTS_NOT_AUTHENTICATED"}
+    result = {"disposition": disposition, "effect_authority": "NONE",
+              "proof_ceiling": "ADVISORY_UPSTREAM_INPUTS_NOT_AUTHENTICATED"}
+    if required_report:
+        # Preserve a reporting obligation independently of the primary effect gate.
+        result["required_report_pending"] = True
+    return result
 
 
 def _trial(row):
