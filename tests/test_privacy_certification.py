@@ -84,7 +84,7 @@ class PrivacyCertificationTests(unittest.TestCase):
     def test_receipt_only_enum_and_counts(self):
         good = {"phase": "SOURCE", "outcome": "PASS", "scope": "SYNTHETIC_PRIVACY_CANARY", "privacy": "NO_PERSONAL_DATA_USED", "checked": 6, "passed": 6}
         self.assertEqual(cert.validate_public_receipt(good), good)
-        for changes in [{"operator": "SENSITIVE_VALUE"}, {"passed": 7}, {"checked": True}, {"outcome": "UNKNOWN_DATA"}, {"phase": "HOST"}]:
+        for changes in [{"operator": "SENSITIVE_VALUE"}, {"passed": 7}, {"checked": True}, {"checked": 0, "passed": 0}, {"outcome": "UNKNOWN_DATA"}, {"phase": "HOST"}]:
             attempt = dict(good, **changes)
             with self.subTest(changes=changes):
                 with self.assertRaises(cert.CertificationError):
