@@ -1,6 +1,7 @@
 """Local privacy boundary for Claude and Git publication; logs reason codes only."""
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -33,6 +34,24 @@ SECRET_PATTERNS = (
 )
 PLACEHOLDER = re.compile(rb"(?i)^(?:YOUR_|TEST_|EXAMPLE_|DUMMY_|REDACTED|PLACEHOLDER|CHANGEME|FAKE_|MOCK_|SYNTHETIC)")
 MAX_TEXT_BYTES = 2_000_000
+# Immutable Git blob IDs of already-tracked reviewed binary test fixtures.
+# New or altered binary payloads require separate content review.
+REVIEWED_BINARY_FIXTURES = {
+    "tests/fixtures/scenery_focus/kingdom-x-region.png": "4c68849a0e3587259073e72967c525ff096db091",
+    "tests/fixtures/scenery_focus/printwindow-black-synthetic.png": "320c3449e5f07848665bfa3dcbaaa8891a85e6eb",
+    "tests/fixtures/scenery_focus/printwindow-white-synthetic.png": "280923e0133afd9cac47e35d384341817af8b7e3",
+    "tests/fixtures/scenery_focus/sulani-travel-banner.png": "97d43c33c06d376f9ff7a5c96ed80a5a99d16712",
+    "tests/fixtures/scenery_focus/travel-dialog-x-crop.png": "5bcc4df3e1e2913cf494c31d98cc23d5a8d94698",
+}
+
+def _reviewed_binary_fixture(path: str, data: bytes) -> bool:
+    expected = REVIEWED_BINARY_FIXTURES.get(path)
+    if expected is None or not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return False
+    blob = b"blob " + str(len(data)).encode("ascii") + b"\x00" + data
+    return hashlib.sha1(blob).hexdigest() == expected
+
+
 PROTECTED_GUARD_FILES = {
     ".claude/settings.json", "scripts/privacy_guard.py",
     "scripts/check_tracked_assets.py", "contracts/privacy-sovereignty.v1.json",
@@ -58,8 +77,8 @@ def path_problem(path: str) -> str | None:
 def content_problem(data: bytes) -> str | None:
     if len(data) > MAX_TEXT_BYTES:
         return "UNINSPECTED_OVERSIZE"
-    if b"\x00" in data:
-        return None  # Non-text content requires separate review.
+    if b"\x00" in data or data.startswith((b"\x89PNG", b"PK\x03\x04", b"%PDF-", b"\x1f\x8b")):
+        return "UNINSPECTED_BINARY"
     for index, pattern in enumerate(SECRET_PATTERNS):
         match = pattern.search(data)
         if match:
@@ -71,7 +90,12 @@ def content_problem(data: bytes) -> str | None:
     return None
 
 def inspect(path: str, data: bytes) -> str | None:
-    return path_problem(path) or content_problem(data)
+    problem = path_problem(path)
+    if problem is not None:
+        return problem
+    if _reviewed_binary_fixture(path, data):
+        return None
+    return content_problem(data)
 
 def git(*args: str) -> bytes:
     cp = subprocess.run(["git", *args], capture_output=True, check=False)
@@ -123,6 +147,8 @@ def scan_outgoing(push_lines: str | None = None) -> int:
             if commit in seen:
                 continue
             seen.add(commit)
+            if content_problem(git("log", "-1", "--format=%B", commit)) is not None:
+                raise PrivacyViolation("COMMIT_MESSAGE_PRIVATE_CONTENT")
             changed = _paths(git("diff-tree", "--root", "--no-commit-id", "--diff-filter=ACMRT", "--name-only", "-r", "-z", commit))
             checked += scan_blobs([(p, git("show", f"{commit}:{p}")) for p in changed])
     return checked
