@@ -11,6 +11,7 @@ Owned by [issue #377](https://github.com/EndeavorEverlasting/BetterInstincts/iss
 | `python -m scripts.privacy_certification canary` | Synthetic-only, no host read | Bounded synthetic denials/permits, never live hook invocation |
 | `python -m scripts.privacy_certification benchmark --iterations 20` | Synthetic-only, bounded in-process evaluation | Tool canary p50/p95/p99 microsecond latency, not Claude/Windows latency |
 | `python -m unittest tests.test_privacy_certification tests.test_privacy_guard -v` | Repository tests | Guard regressions only |
+| `python -m scripts.privacy_guard diagnose-tracked` | Read-only source diagnostic | Bounded tracked-file ordinal, failure category and count; never filename or matched data |
 | `python -m scripts.privacy_certification publication` | Git read-only | Scans tracked/staged blobs and outgoing commits; no provider API protection claim |
 | `python -m scripts.privacy_certification receipt --receipt-file LOCAL_JSON` | Read-only | Rejects unknown/public free-text metadata |
 
