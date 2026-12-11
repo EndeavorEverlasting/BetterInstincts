@@ -20,12 +20,16 @@
     },
     {
       "issue": 361,
-      "kind": "Trusted publisher integrations"
+      "kind": "Trusted GitHub source publisher for Feature Atlas and issue-linked coverage (NOT mod downloads)"
     },
     {
       "issue": 362,
       "pr": 363,
       "kind": "Strangler feedback and runtime recovery"
+    },
+    {
+      "issue": 368,
+      "kind": "Authenticated external mod creators, licensed binaries and integration APIs"
     }
   ],
   "compatibility_dimensions": [
@@ -282,7 +286,7 @@
       "name": "Official Mod Hound API and authenticated report integration",
       "status": "PENDING_PROVIDER_ACCESS",
       "owner": null,
-      "issue": "#361"
+      "issue": "#368"
     },
     {
       "id": "mod-profiles",
@@ -359,7 +363,7 @@
       "name": "Actual PlumbBuddy export/import or runtime API integration",
       "status": "PENDING_PROVIDER_ACCESS",
       "owner": null,
-      "issue": "#361"
+      "issue": "#368"
     },
     {
       "id": "privacy",
@@ -387,14 +391,14 @@
       "name": "Audited publisher download with checksum and license",
       "status": "PENDING_SOURCE_TRUST",
       "owner": null,
-      "issue": "#361"
+      "issue": "#368"
     },
     {
       "id": "repo-bootstrap",
       "name": "One-click authorized repo release fetch/install",
       "status": "PENDING_SOURCE_TRUST",
       "owner": null,
-      "issue": "#361"
+      "issue": "#368"
     },
     {
       "id": "repo-visibility",
@@ -436,7 +440,7 @@
       "name": "Verified release provenance and file signing",
       "status": "PENDING_SOURCE_TRUST",
       "owner": null,
-      "issue": "#361"
+      "issue": "#368"
     },
     {
       "id": "source-live-releases",
@@ -531,6 +535,8 @@
         "proof": "NOT_LIVE_SIMS_CERTIFIED"
       }
     ],
-    "competitive_winner_asserted": false
+    "competitive_winner_asserted": false,
+    "provider_adapter_issue": 368,
+    "atlas_publisher_issue": 361
   }
 }
