@@ -68,6 +68,13 @@
       "issue": "#364"
     },
     {
+      "id": "cache-health",
+      "name": "Observe cache health, explicit user-reviewed cache action",
+      "status": "PLANNED",
+      "owner": null,
+      "issue": "#366"
+    },
+    {
       "id": "catalog-coverage",
       "name": "Unbounded all-Sims-mod completeness",
       "status": "NOT_CLAIMED",
@@ -138,6 +145,13 @@
       "issue": "#364"
     },
     {
+      "id": "ecosystem-local-advice",
+      "name": "Validated, normalized local ecosystem advice with provenance, no upload",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_health.py",
+      "issue": "#366"
+    },
+    {
       "id": "exact-build",
       "name": "Four-field Sims game build restrictions",
       "status": "IMPLEMENTED_CANDIDATE",
@@ -150,6 +164,83 @@
       "status": "PENDING_HOST_CERT",
       "owner": null,
       "issue": "#360"
+    },
+    {
+      "id": "health-bad-package",
+      "name": "Corrupt DBPF, script archive and parser issue detection",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_health.py",
+      "issue": "#366"
+    },
+    {
+      "id": "health-cli",
+      "name": "Read-only health CLI for explicit Roots and bounded scan",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "scripts/bimm.py",
+      "issue": "#366"
+    },
+    {
+      "id": "health-core",
+      "name": "Read-only normalized Mod Health report using canonical Mod Lab",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_health.py",
+      "issue": "#366"
+    },
+    {
+      "id": "health-coverage",
+      "name": "Explicit incomplete/unknown scan coverage and resource budgets",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_health.py",
+      "issue": "#366"
+    },
+    {
+      "id": "health-dependency",
+      "name": "Installed exact game patch, packs and dependent mod version checks",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_health.py",
+      "issue": "#366"
+    },
+    {
+      "id": "health-depth",
+      "name": "Explain script and possible package nesting depth issues",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_health.py",
+      "issue": "#366"
+    },
+    {
+      "id": "health-duplicate-bytes",
+      "name": "SHA-256-equal duplicate candidate warning",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_health.py",
+      "issue": "#366"
+    },
+    {
+      "id": "health-extra-archives",
+      "name": "Find leftover archive downloads inside selected Mods root",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_health.py",
+      "issue": "#366"
+    },
+    {
+      "id": "health-managed-drift",
+      "name": "Managed hash drift and incomplete transaction warning",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_health.py",
+      "issue": "#366"
+    },
+    {
+      "id": "health-tgi-module",
+      "name": "DBPF TGI and script module overlap candidates",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_health.py",
+      "issue": "#366"
+    },
+    {
+      "id": "health-ui",
+      "name": "Mod Health UI local findings and external advice by evidence class",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_ui.py",
+      "issue": "#366"
     },
     {
       "id": "journal-recovery",
@@ -178,6 +269,20 @@
       "status": "IMPLEMENTED_CANDIDATE",
       "owner": "betterinstincts/bimm.py",
       "issue": "#364"
+    },
+    {
+      "id": "manifest-editor",
+      "name": "Author/edit creator manifest including pack and dependency metadata",
+      "status": "PLANNED",
+      "owner": null,
+      "issue": "#366"
+    },
+    {
+      "id": "mod-hound-direct",
+      "name": "Official Mod Hound API and authenticated report integration",
+      "status": "PENDING_PROVIDER_ACCESS",
+      "owner": null,
+      "issue": "#361"
     },
     {
       "id": "mod-profiles",
@@ -215,11 +320,25 @@
       "issue": "#364"
     },
     {
+      "id": "pack-selector",
+      "name": "Reversible game launcher pack-selection integration",
+      "status": "PROTECTED_HOST_GATE",
+      "owner": null,
+      "issue": "#360"
+    },
+    {
       "id": "patch-migration",
       "name": "Patch-specific rollback and compatibility graph",
       "status": "PLANNED",
       "owner": null,
       "issue": "#364"
+    },
+    {
+      "id": "personal-notes",
+      "name": "Searchable mod-file notes pinned to content identity",
+      "status": "PLANNED",
+      "owner": null,
+      "issue": "#366"
     },
     {
       "id": "pin-per-build",
@@ -234,6 +353,13 @@
       "status": "PARTIAL_CANDIDATE",
       "owner": "betterinstincts/compatibility.py",
       "issue": "#364"
+    },
+    {
+      "id": "plumbbuddy-native-interop",
+      "name": "Actual PlumbBuddy export/import or runtime API integration",
+      "status": "PENDING_PROVIDER_ACCESS",
+      "owner": null,
+      "issue": "#361"
     },
     {
       "id": "privacy",
@@ -278,6 +404,20 @@
       "issue": "#364"
     },
     {
+      "id": "runtime-ui-bridge",
+      "name": "Sandboxed in-game mod to desktop UI bridge",
+      "status": "PROTECTED_GAME_RUNTIME_GATE",
+      "owner": null,
+      "issue": "#360"
+    },
+    {
+      "id": "save-archivist",
+      "name": "Opt-in bounded save backup and restore with owner approval",
+      "status": "PROTECTED_SAVE_GATE",
+      "owner": null,
+      "issue": "#360"
+    },
+    {
       "id": "script-module-overlap",
       "name": "Existing archive module conflict candidates",
       "status": "EXISTING_PR_CANDIDATE",
@@ -313,6 +453,13 @@
       "issue": "#362"
     },
     {
+      "id": "translation-editor",
+      "name": "Mod localization/parlay type editor",
+      "status": "PLANNED",
+      "owner": null,
+      "issue": "#366"
+    },
+    {
       "id": "user-uninstall",
       "name": "Ownership-checked uninstallation and archived previous state",
       "status": "IMPLEMENTED_CANDIDATE",
@@ -329,5 +476,61 @@
     "INSTALLED_ON_HOST",
     "ACTUAL_SIMS_CERTIFIED"
   ],
-  "acceptance": "Only provider CI and native installed game observations can raise their respective evidence layers. Unknown remains unknown, not pass or N/A."
+  "acceptance": "Only provider CI and native installed game observations can raise their respective evidence layers. Unknown remains unknown, not pass or N/A.",
+  "competitor_parity": {
+    "verified_on": "2026-12-11",
+    "source_urls": [
+      "https://plumbbuddy.app/features",
+      "https://plumbbuddy.app/text-guides/enthusiast-features",
+      "https://plumbbuddy.app/text-guides/enthusiast-onboarding"
+    ],
+    "areas": [
+      {
+        "name": "Mod Health basic installation diagnostics",
+        "bimm": "SOURCE_CANDIDATE",
+        "proof": "STATIC_ONLY"
+      },
+      {
+        "name": "Mod Hound direct reports",
+        "bimm": "NOT_CONNECTED",
+        "proof": "NO_PROVIDER_API"
+      },
+      {
+        "name": "Searchable mod catalog/notes",
+        "bimm": "PARTIAL_SEEDED_CATALOG",
+        "proof": "NO_CONTENT_PERSISTENT_NOTES"
+      },
+      {
+        "name": "Pack selector",
+        "bimm": "NOT_IMPLEMENTED",
+        "proof": "HOST_PROTECTED"
+      },
+      {
+        "name": "Save Archivist",
+        "bimm": "NOT_IMPLEMENTED",
+        "proof": "SAVE_PROTECTED"
+      },
+      {
+        "name": "Manifest Editor",
+        "bimm": "NOT_IMPLEMENTED",
+        "proof": "CREATOR_SCHEMA_PENDING"
+      },
+      {
+        "name": "Parlay translation",
+        "bimm": "NOT_IMPLEMENTED",
+        "proof": "DESIGN_PENDING"
+      },
+      {
+        "name": "Runtime mod integration",
+        "bimm": "NOT_IMPLEMENTED",
+        "proof": "GAME_NATIVE_SOURCE_PENDING"
+      },
+      {
+        "name": "Exact patch version library and atomic cohort install",
+        "bimm": "SOURCE_CANDIDATE",
+        "proof": "NOT_LIVE_SIMS_CERTIFIED"
+      }
+    ],
+    "competitive_winner_asserted": false
+  }
 }
