@@ -147,6 +147,24 @@ jobs:
         run: |
           python -m scripts.check_save_candidate_priority
           python -m unittest tests.test_save_candidate_priority -v
+      - name: Privacy sovereignty — source and full commit-history gate
+        shell: bash
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          python -m unittest tests.test_privacy_guard tests.test_privacy_certification -v
+          python -m scripts.privacy_certification canary
+          python -m scripts.privacy_guard tracked
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            BASE="$PR_BASE_SHA"
+          elif [[ -n "$PUSH_BASE_SHA" ]] && [[ ! "$PUSH_BASE_SHA" =~ ^0+$ ]]; then
+            BASE="$PUSH_BASE_SHA"
+          else
+            BASE="$(git rev-parse HEAD^)"
+          fi
+          python -m scripts.privacy_guard ci-range --base-ref "$BASE"
       - name: Repo asset leakage prevention
         run: python scripts/check_tracked_assets.py
       - name: Commit whitespace hygiene
