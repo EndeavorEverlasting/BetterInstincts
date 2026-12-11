@@ -66,6 +66,23 @@ class PrivacyGuardTests(unittest.TestCase):
             self.assertEqual(9, guard.scan_ci_range("a" * 40))
         outgoing.assert_called_once_with("refs/heads/ci HEAD refs/heads/base " + "a" * 40)
 
+    def test_pathless_tracked_diagnostic_does_not_emit_values_or_paths(self):
+        synthetic = b"api" + b"_key = notAPlaceholderLongSyntheticValue12345"
+        def fake_git(*args, **_):
+            if args[0] == "ls-files":
+                return b"docs/harmless.txt\\0docs/synthetic-sensitive.txt\\0"
+            if args[0] == "show":
+                return synthetic if "sensitive" in args[1] else b"safe-fixture"
+            return b""
+        with patch.object(guard, "git", side_effect=fake_git):
+            output = guard.diagnose_tracked()
+        self.assertEqual("BLOCKED", output["result"])
+        self.assertEqual(2, output["tracked_count"])
+        self.assertEqual(1, output["violation_count"])
+        self.assertEqual(1, output["violations"][0]["ordinal"])
+        self.assertNotIn("notAPlaceholderLongSyntheticValue12345", json.dumps(output))
+        self.assertNotIn("synthetic-sensitive.txt", json.dumps(output))
+
     def test_staged_blob_rejected(self):
         def fake_git(*args, **_):
             return b"settings.v1.json\0" if args[0] == "diff" else b'{"preferred_households":{"x":"y"}}'
