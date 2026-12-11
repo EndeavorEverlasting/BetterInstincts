@@ -101,8 +101,16 @@ def doctor(root: Path) -> dict[str, object]:
         git_hook_code = "GIT_HOOKS_CONFIGURED_NOT_EXECUTED"
     else:
         git_hook_code = "GIT_HOOKS_UNEXPECTED_LOCATION"
+    next_gate = (
+        "RECOVER_REQUIRED_SOURCE" if missing else
+        "REPAIR_PROJECT_HOOK_SOURCE" if not settings_ok else
+        "INSTALL_LOCAL_GIT_HOOKS" if git_hook_code != "GIT_HOOKS_CONFIGURED_NOT_EXECUTED" else
+        "ISOLATE_FEATURE_BRANCH" if not branch or branch in {"main", "master"} else
+        "RUN_SYNTHETIC_CANARY_AND_OBSERVE_HOST"
+    )
     return {
         "schema": "betterinstincts.privacy-certification-status/v1",
+        "next_gate": next_gate,
         "source": "PASS" if not missing and settings_ok else "BLOCKED",
         "source_files_missing_count": missing,
         "project_hook_source": config_code,
