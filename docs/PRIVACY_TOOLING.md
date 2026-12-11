@@ -6,6 +6,7 @@ Owned by [issue #377](https://github.com/EndeavorEverlasting/BetterInstincts/iss
 
 | Command | Effect | What it proves |
 | --- | --- | --- |
+| `python -m scripts.privacy_certification preflight` | Composed read-only source gate | Requires safe hook config, feature branch, synthetic canaries and tracked/staged/outgoing Git review; leaves host unproved |
 | `python -m scripts.privacy_certification doctor` | Read-only | Required source/config presence and Git-hook setting, never local Claude activation |
 | `python -m scripts.privacy_certification canary` | Synthetic-only, no host read | Bounded synthetic denials/permits, never live hook invocation |
 | `python -m scripts.privacy_certification benchmark --iterations 20` | Synthetic-only, bounded in-process evaluation | Tool canary p50/p95/p99 microsecond latency, not Claude/Windows latency |
