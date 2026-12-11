@@ -6,6 +6,12 @@
       "route": "NON_GAMEPLAY",
       "reason": "Read-only release dependency and future patch analysis; produces advisory projections only, with no native Sims runtime effect, OS settings edit, player save access or Mods mutation.",
       "game_effect_claim": "NONE"
+    },
+    {
+      "path": "betterinstincts/bimm_ui.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "Explicit user-invoked read-only graph and patch migration Tkinter views; no Sims window/game input, installation or operating-system settings change.",
+      "game_effect_claim": "NONE"
     }
   ]
 }
