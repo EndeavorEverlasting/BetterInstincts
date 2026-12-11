@@ -157,6 +157,111 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
             status.set("Mapped selected Mods folder read-only; no files or settings changed.")
         attempt(op)
 
+    def health_view(*, external_report=None):
+        """Show read-only findings and evidence class, never one-click delete."""
+        def op():
+            from betterinstincts.bimm_health import inspect_health
+            report = inspect_health(manager(), external_report=external_report)
+            local = report["local"]
+            window_health = tk.Toplevel(window)
+            window_health.title("BIMM · Mod Health / evidence")
+            window_health.geometry("930x620")
+            window_health.minsize(650, 400)
+            frame = ttk.Frame(window_health, padding=14)
+            frame.pack(fill="both", expand=True)
+            title = (f"Mod Health · {local['status']} · "
+                     f"{local['files_hashed']}/{local['files_indexed']} identities hashed")
+            ttk.Label(frame, text=title, font=("Segoe UI", 13, "bold"),
+                      wraplength=850).pack(anchor="w")
+            ttk.Label(
+                frame,
+                text=("Static local evidence only. No gameplay certification, automatic fixing, "
+                      "private report upload or files changed."),
+                wraplength=850).pack(anchor="w", pady=(6, 10))
+            tabs = ttk.Notebook(frame)
+            tabs.pack(fill="both", expand=True)
+
+            def add_findings(tab_title, items, *, is_external=False):
+                pane = ttk.Frame(tabs, padding=8)
+                tabs.add(pane, text=tab_title)
+                cols = ("severity", "code", "path", "evidence")
+                rows = ttk.Treeview(pane, columns=cols, show="headings", height=15)
+                for name, label, width in (
+                    ("severity", "Severity", 100), ("code", "Finding", 230),
+                    ("path", "Relative location / mod", 250),
+                    ("evidence", "Evidence class", 260)):
+                    rows.heading(name, text=label)
+                    rows.column(name, width=width)
+                scroll = ttk.Scrollbar(pane, orient="vertical", command=rows.yview)
+                rows.configure(yscrollcommand=scroll.set)
+                rows.pack(side="top", fill="both", expand=True)
+                scroll.pack(side="right", fill="y")
+                summary = tk.Text(pane, height=6, wrap="word")
+                summary.pack(side="bottom", fill="x", pady=(7, 2))
+                summary.configure(state="disabled")
+                for i, finding in enumerate(items):
+                    if is_external:
+                        rows.insert("", "end", iid=str(i),
+                                    values=("ADVISORY", finding["status"],
+                                            finding.get("path") or finding.get("mod_id") or "—",
+                                            finding["evidence"]))
+                    else:
+                        rows.insert("", "end", iid=str(i),
+                                    values=(finding["severity"], finding["code"],
+                                            finding.get("path") or "—", finding["evidence"]))
+
+                def describe(_evt=None):
+                    selected = rows.selection()
+                    if not selected:
+                        return
+                    finding = items[int(selected[0])]
+                    if is_external:
+                        lines = [finding.get("note") or "Third-party/user-supplied advisory.",
+                                 "Publisher or provider source has NOT been authenticated.",
+                                 "No authority to install, delete, update or certify a Sims patch."]
+                    else:
+                        lines = [finding.get("detail") or finding["code"],
+                                 "Suggested player next action: " + finding["suggested_action"],
+                                 "Status: " + finding["evidence"],
+                                 "No mutation has been performed."]
+                    summary.configure(state="normal")
+                    summary.delete("1.0", "end")
+                    summary.insert("1.0", "\n".join(lines))
+                    summary.configure(state="disabled")
+                rows.bind("<<TreeviewSelect>>", describe)
+                if items:
+                    rows.selection_set("0")
+                    describe()
+                else:
+                    summary.configure(state="normal")
+                    summary.insert("1.0", "No findings in this category. This does not establish compatibility.")
+                    summary.configure(state="disabled")
+                return pane
+
+            add_findings("Local findings (" + str(local["findings_total"]) + ")",
+                         local["findings"])
+            external = report["external"]
+            add_findings("External advice (" + str(len(external["entries"])) + ")",
+                         external["entries"], is_external=True)
+            ttk.Label(
+                frame,
+                text=("External data: " + external["status"] +
+                      ((" · source " + external["source_name"]) if "source_name" in external else "") +
+                      ((" · STALE") if external.get("stale") else "") +
+                      " · Never overrides local evidence."),
+                wraplength=850).pack(anchor="w", pady=6)
+            status.set("Health read only: " + str(local["findings_total"]) +
+                       " local findings, " + str(len(external["entries"])) +
+                       " unverified external entries. No changes.")
+        attempt(op)
+
+    def import_health_advice():
+        selected = filedialog.askopenfilename(
+            title="Choose a normalized local advisory JSON (no upload)",
+            filetypes=[("JSON health advice", "*.json")])
+        if selected:
+            health_view(external_report=selected)
+
     def import_local():
         def op():
             selected = selected_id()
@@ -349,7 +454,8 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
     buttons = ttk.Frame(shell)
     buttons.pack(fill="x")
     for index, (title, callback) in enumerate((
-        ("Refresh", refresh), ("Map Mods", map_installed_mods), ("Import local mod", import_local),
+        ("Refresh", refresh), ("Map Mods", map_installed_mods), ("Health scan", health_view),
+        ("Import advice", import_health_advice), ("Import local mod", import_local),
         ("Install / switch", install), ("Install cohort", install_cohort), ("Uninstall", uninstall),
         ("Pin version", pin), ("Auto opt-in", toggle_auto),
         ("Apply pinned", reconcile), ("Recover", recover),
