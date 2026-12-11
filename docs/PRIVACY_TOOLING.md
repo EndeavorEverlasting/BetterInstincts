@@ -8,6 +8,7 @@ Owned by [issue #377](https://github.com/EndeavorEverlasting/BetterInstincts/iss
 | --- | --- | --- |
 | `python -m scripts.privacy_certification doctor` | Read-only | Required source/config presence and Git-hook setting, never local Claude activation |
 | `python -m scripts.privacy_certification canary` | Synthetic-only, no host read | Bounded synthetic denials/permits, never live hook invocation |
+| `python -m scripts.privacy_certification benchmark --iterations 20` | Synthetic-only, bounded in-process evaluation | Tool canary p50/p95/p99 microsecond latency, not Claude/Windows latency |
 | `python -m unittest tests.test_privacy_certification tests.test_privacy_guard -v` | Repository tests | Guard regressions only |
 | `python -m scripts.privacy_certification publication` | Git read-only | Scans tracked/staged blobs and outgoing commits; no provider API protection claim |
 | `python -m scripts.privacy_certification receipt --receipt-file LOCAL_JSON` | Read-only | Rejects unknown/public free-text metadata |
@@ -16,7 +17,7 @@ Owned by [issue #377](https://github.com/EndeavorEverlasting/BetterInstincts/iss
 
 `doctor` checks nine covered tool names, requires `onFailure: block` and a compatible command/argv, verifies `.githooks` local configuration, and distinguishes a feature checkout from main. `git config --local core.hooksPath .githooks` is local to one checkout and MUST NOT be silently substituted for a Windows host command run by someone else. Failure is not permission to bypass the guard.
 
-`canary` never loads personal files or saves; it exercises the Python handler with synthetic event data. For Claude host activation, read `claude doctor` and `/status`, then observe a **real** synthetic denied and permitted tool call on the exact Windows host. Unavailable host remains `NOT_OBSERVED`.
+`benchmark` is capped at 100 in-process iterations and must not be used as a substitute for genuine model/Windows performance telemetry. `canary` never loads personal files or saves; it exercises the Python handler with synthetic event data. For Claude host activation, read `claude doctor` and `/status`, then observe a **real** synthetic denied and permitted tool call on the exact Windows host. Unavailable host remains `NOT_OBSERVED`.
 
 Public receipts are strictly typed and contain no free text, path, name, timestamp, host ID or user-specific hash. Valid fields: `phase`, `outcome`, `scope`, `privacy`, `checked`, `passed`. Host/gameplay PASS cannot be self-attested. Scan and verify public issue/PR/comment bodies independently before publishing. Do not claim a private-profile isolation guarantee from one scanner or cloud CI.
 
