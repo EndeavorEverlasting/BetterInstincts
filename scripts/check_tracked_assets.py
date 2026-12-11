@@ -4,6 +4,7 @@ import fnmatch
 from pathlib import PurePosixPath
 import subprocess
 import sys
+from privacy_guard import scan_tracked, PrivacyViolation
 
 BLOCKED_EXTENSIONS = ("*.save", "*.save.ver*", "*.package", "*.ts4script")
 BLOCKED_DIRS = {"mods", "saves", "tray", "dist", "build"}
@@ -24,9 +25,15 @@ def main():
     tracked = [p for p in outcome.stdout.decode("utf-8").split("\0") if p]
     illegal = forbidden(tracked)
     if illegal:
-        print("TRACKED_GAME_ASSET_BLOCKED: " + ",".join(illegal), file=sys.stderr)
+        print("TRACKED_GAME_ASSET_BLOCKED: count=" + str(len(illegal)), file=sys.stderr)
         return 2
-    print("TRACKED_ASSETS_PASS: " + str(len(tracked)) + " tracked files inspected")
+    try:
+        checked = scan_tracked()
+    except (PrivacyViolation, OSError, ValueError) as exc:
+        code = str(exc) if isinstance(exc, PrivacyViolation) else "SCAN_UNAVAILABLE"
+        print("TRACKED_PRIVACY_BLOCKED:" + code, file=sys.stderr)
+        return 2
+    print("TRACKED_ASSETS_PASS: " + str(len(tracked)) + " asset paths, " + str(checked) + " privacy blobs inspected")
     return 0
 
 if __name__ == "__main__":

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Scan outgoing commit objects, including add-then-delete private data.
+set -eu
+python -m scripts.privacy_guard pre-push

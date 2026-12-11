@@ -1,0 +1,43 @@
+{
+  "schema": "betterinstincts.privacy-certification/v1",
+  "owner": "scripts/privacy_certification.py",
+  "parent": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/377",
+  "intent": "Give Claude and other agents a finite, deterministic, synthetic-only preflight instead of reading personal operator data or asking the operator to reproduce testing decisions.",
+  "tools": {
+    "doctor": {"command": "python -m scripts.privacy_certification doctor", "side_effects": "NONE", "output": "BOUNDED_ENUM_STATUS", "host_attestation": "NOT_OBSERVED"},
+    "canary": {"command": "python -m scripts.privacy_certification canary", "side_effects": "NONE", "fixtures": "GENERATED_SYNTHETIC_ONLY", "host_attestation": "NOT_OBSERVED"},
+    "publication": {"command": "python -m scripts.privacy_certification publication", "side_effects": "NONE", "inspects": ["TRACKED_BLOBS", "STAGED_BLOBS", "OUTGOING_COMMIT_HISTORY"], "require": "PASS_BEFORE_GIT_PUBLICATION"},
+    "receipt": {"command": "python -m scripts.privacy_certification receipt --receipt-file LOCAL_JSON", "side_effects": "NONE", "accepts": "STRICT_ENUM_AND_INTEGER_FIELDS_ONLY", "require": "NO_FREE_TEXT"}
+  },
+  "decision_model": {
+    "states": ["SOURCE_READY", "SOURCE_BLOCKED", "HOST_UNOBSERVED", "HOST_VERIFIED_INDEPENDENTLY", "GAMEPLAY_UNOBSERVED"],
+    "unknown": "BLOCKED",
+    "no_agent_self_attestation": true,
+    "no_auto_live_settings_mutation": true,
+    "no_remote_upload": true,
+    "no_operator_profile_read": true,
+    "public_receipt": {
+      "fields": ["phase", "outcome", "scope", "privacy", "checked", "passed"],
+      "no_identifiers": true,
+      "no_free_text": true,
+      "no_host_or_gameplay_pass_without_independent_evidence": true
+    }
+  },
+  "stage_order": [
+    "READ_ROOT_AND_LOCAL_PRIVACY_GOVERNANCE",
+    "DOCTOR",
+    "SYNTHETIC_CANARY",
+    "SCOPED_ONTOLOGY_CONSULTATION",
+    "REPOSITORY_BUILD_AND_REGRESSION",
+    "TRACKED_STAGED_OUTGOING_PUBLICATION_SCAN",
+    "REVIEW_PR_AND_PUBLIC_SURFACES",
+    "HOST_CLAUDE_SETTINGS_AND_HOOK_CANARIES",
+    "NATIVE_DISPOSABLE_GAME_TRIAL_ONLY_WHEN_ADMITTED"
+  ],
+  "limits": [
+    "Source doctor cannot prove hooks loaded by Claude on the actual host.",
+    "Regex classifiers cannot recognize all personal data or model input exports.",
+    "Direct provider APIs and local OS processes need independent permissions.",
+    "A clean working tree does not prove historic remote Git objects were safe."
+  ]
+}
