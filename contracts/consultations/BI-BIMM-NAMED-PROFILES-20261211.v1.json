@@ -73,7 +73,7 @@
     "docs/LEDGER.md",
     "docs/ROADMAP.md"
   ],
-  "decision": "ADMIT_FOR_OFFLINE_LOCAL_PRESET_PROTOTYPE",
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
   "decided_at": "2026-12-11T19:18:00Z",
   "decided_by": "ChatGPT GitHub connector, Eighth Gear candidate only"
 }
