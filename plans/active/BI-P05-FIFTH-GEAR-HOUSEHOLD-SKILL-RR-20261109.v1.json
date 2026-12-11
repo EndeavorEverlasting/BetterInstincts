@@ -22,7 +22,7 @@
   },
   "floor": {
     "repo": "EndeavorEverlasting/BetterInstincts",
-    "primary_local_path": "C:/Users/CheeksMcClappeth/dev/BetterInstincts",
+    "primary_local_path": "${BETTERINSTINCTS_REPO_ROOT}",
     "origin_main_sha_at_pack": "553e2fa33d0c0dd0d075fb91304509f5eb5ed4cb",
     "aligned": true,
     "minimum_ancestor_pr146": "5ebe8f74f6869556d947c964aa1392e92fa10259",
