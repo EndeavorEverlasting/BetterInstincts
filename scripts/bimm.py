@@ -2,7 +2,7 @@
 import argparse
 import json
 
-from betterinstincts.bimm import BIMM, BIMMError, publisher_sources
+from betterinstincts.bimm import BIMM, BIMMError, publisher_sources, github_repository_releases
 
 
 def main(argv=None):
@@ -14,6 +14,8 @@ def main(argv=None):
     parser.add_argument("--pack", action="append", default=[])
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("sources")
+    repos = sub.add_parser("repos")
+    repos.add_argument("--mod-id", required=True)
     sub.add_parser("gui")
     sub.add_parser("status")
     sub.add_parser("releases")
@@ -48,6 +50,13 @@ def main(argv=None):
     if args.command == "sources":
         print(json.dumps({"sources": publisher_sources()}, indent=2))
         return 0
+    if args.command == "repos":
+        try:
+            print(json.dumps(github_repository_releases(args.mod_id), indent=2))
+            return 0
+        except (BIMMError, OSError) as exc:
+            print(json.dumps({"status": "BLOCKED", "code": str(exc)}))
+            return 2
     if args.command == "gui":
         from betterinstincts.bimm_ui import launch
         launch(mods_root=args.mods_root, library_root=args.library_root,
