@@ -195,6 +195,49 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
             status.set(outcome["status"] + " · Game certification not claimed.")
         attempt(op)
 
+    def install_cohort():
+        def op():
+            raw = simpledialog.askstring(
+                "Atomic multi-mod profile",
+                "Install/switch several cached releases together.\n"
+                "Enter comma-separated mod_id=version pairs; use mod_id=REMOVE to uninstall.\n"
+                "Dependencies are checked against the entire proposed group.")
+            if not raw:
+                return
+            changes = {}
+            for entry in raw.split(","):
+                parts = entry.strip().split("=", 1)
+                if len(parts) != 2 or not parts[0].strip() or not parts[1].strip():
+                    raise BIMMError("INVALID_COHORT_SELECTION")
+                mod_id, desired = (x.strip() for x in parts)
+                if mod_id in changes:
+                    raise BIMMError("DUPLICATE_COHORT_MOD")
+                changes[mod_id] = None if desired.upper() == "REMOVE" else desired
+            app = manager()
+            allow_unknown = False
+            try:
+                plan = app.plan_profile(changes)
+            except BIMMError as exc:
+                if "GAME_BUILD_CLAIM_UNKNOWN_ACK_REQUIRED" not in str(exc):
+                    raise
+                allow_unknown = messagebox.askyesno(
+                    "Unknown patch evidence",
+                    "One or more versions lack verified exact-build claims.\n"
+                    "Approve a MANUAL cohort install anyway (never automatic)?")
+                if not allow_unknown:
+                    return
+                plan = app.plan_profile(changes, allow_unknown=True)
+            if not messagebox.askyesno(
+                    "One reversible version cohort",
+                    json.dumps({k: plan[k] for k in ("before", "after", "game_build")}, indent=2)):
+                return
+            if not admit_game_stopped():
+                return
+            outcome = app.apply_profile(changes, game_stopped=True, allow_unknown=allow_unknown)
+            refresh()
+            status.set(outcome["status"] + " · Cohort applied as one archived transaction.")
+        attempt(op)
+
     def uninstall():
         def op():
             selected = selected_id()
@@ -288,7 +331,7 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
     buttons.pack(fill="x")
     for title, callback in (
         ("Refresh", refresh), ("Import local mod", import_local),
-        ("Install / switch", install), ("Uninstall", uninstall),
+        ("Install / switch", install), ("Install cohort", install_cohort), ("Uninstall", uninstall),
         ("Pin version", pin), ("Auto opt-in", toggle_auto),
         ("Apply pinned", reconcile), ("Recover", recover),
         ("Inspect GitHub", inspect_repository), ("Publisher site", publisher)):
