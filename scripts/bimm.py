@@ -23,6 +23,11 @@ def main(argv=None):
     sub.add_parser("gui")
     sub.add_parser("status")
     sub.add_parser("releases")
+    graph = sub.add_parser("graph", help="Read-only dependency graph and cohort impact")
+    graph.add_argument("--select", action="append", default=[], help="mod_id=version or mod_id=REMOVE")
+    migrate = sub.add_parser("migrate", help="Read-only exact-build patch migration preview")
+    migrate.add_argument("--target-build", required=True)
+    migrate.add_argument("--target-pack", action="append", default=None)
     imp = sub.add_parser("import")
     imp.add_argument("--mod-id", required=True)
     imp.add_argument("--version", required=True)
@@ -91,6 +96,21 @@ def main(argv=None):
             from betterinstincts.bimm_health import inspect_health
             result = inspect_health(manager, external_report=args.external_report,
                                     max_files=args.max_files)
+        elif args.command == "graph":
+            from betterinstincts.bimm_planner import dependency_graph
+            chosen = {}
+            for selector in args.select:
+                if "=" not in selector:
+                    raise BIMMError("INVALID_GRAPH_SELECTOR")
+                mod_id, release = selector.split("=", 1)
+                if not release or mod_id in chosen:
+                    raise BIMMError("DUPLICATE_OR_EMPTY_GRAPH_SELECTOR")
+                chosen[mod_id] = None if release == "REMOVE" else release
+            result = dependency_graph(manager, selections=chosen)
+        elif args.command == "migrate":
+            from betterinstincts.bimm_planner import patch_migration
+            result = patch_migration(manager, target_build=args.target_build,
+                                     target_packs=args.target_pack)
         elif args.command == "status":
             result = {"state": manager._state(), "gameplay_certified": False}
         elif args.command == "releases":
