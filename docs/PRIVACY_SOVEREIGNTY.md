@@ -12,6 +12,10 @@
 6. Use safe synthetic denied/allowed canaries on the actual Claude host; record hook state separately from source CI. Only afterward advance native BIP gameplay certification through accepted game/save/scene/input and user OFF gates.
 7. Review every GitHub API output (PR/issue/comment/title/artifact), log and learning export for user-derived free text. Local Git hooks cannot intercept direct GitHub APIs. Public receipt uses generic codes, counts and nonidentifying synthetic labels only.
 
+## Remote model input is also an export boundary
+
+Claude Code tools may relay file content to an external model. Never directly load the OS-local preference/profile files, operator-specific learning state, raw gameplay captures or private agent transcripts into model context. Use local-only deterministic evaluators and disclose only nonidentifying, purpose-limited projections. A project hook supplements, but does not replace, native OS access controls and cross-harness restrictions. Unknown classifications fail closed.
+
 ## Proof ceiling, limits and recovery
 
 .gitignore does not untrack earlier commits. Remote CI runs after upload, so is a backstop. High-confidence regex/path screening cannot reliably detect all personal preferences, names, user-derived behavioral values or image content; operator-data classification remains mandatory after a green scan. A clean branch cannot prove historical cleanliness. Claude project settings do not certify hook activation on Windows. Other harnesses and direct GitHub/API/cloud tools require their own admission gates. Nothing enables automatic telemetry or model upload.
