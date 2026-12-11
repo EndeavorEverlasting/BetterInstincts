@@ -4,13 +4,17 @@
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
-      "Read(./.claude/settings.local.json)"
+      "Read(./.claude/settings.local.json)",
+      "Read(./.claude/projects/**)",
+      "Read(./.claude/sessions/**)",
+      "Read(./dist/**)",
+      "Read(./**/settings.v1.json)"
     ]
   },
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "matcher": "Read|Grep|Glob|Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
