@@ -348,13 +348,16 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
     table.bind("<<TreeviewSelect>>", update_details)
     buttons = ttk.Frame(shell)
     buttons.pack(fill="x")
-    for title, callback in (
+    for index, (title, callback) in enumerate((
         ("Refresh", refresh), ("Map Mods", map_installed_mods), ("Import local mod", import_local),
         ("Install / switch", install), ("Install cohort", install_cohort), ("Uninstall", uninstall),
         ("Pin version", pin), ("Auto opt-in", toggle_auto),
         ("Apply pinned", reconcile), ("Recover", recover),
-        ("Inspect GitHub", inspect_repository), ("Publisher site", publisher)):
-        ttk.Button(buttons, text=title, command=callback).pack(side="left", padx=(0, 5), pady=4)
+        ("Inspect GitHub", inspect_repository), ("Publisher site", publisher))):
+        ttk.Button(buttons, text=title, command=callback).grid(
+            row=index // 6, column=index % 6, sticky="ew", padx=3, pady=4)
+    for column in range(6):
+        buttons.columnconfigure(column, weight=1)
     ttk.Label(shell, textvariable=status, wraplength=960).pack(fill="x", pady=(6, 0))
     # Populate source cards even if no Mods root has been selected.
     for row in sources:
