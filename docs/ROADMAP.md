@@ -526,3 +526,7 @@ own the corresponding exact-build native evidence.
 ## 2026-11-30 — Age-expiring life-stage opportunities
 
 Teen progression has an opt-in, pack-aware policy evaluator in the existing skills/whims cascade: 17 reward, transition-preparation and acne-precaution rows; unknown data and unavailable opportunities remain distinct. No age-up effect or player override. See [BI-LIFE-STAGE](../plans/active/BI-LIFE-STAGE.md). Native identity/pack/progress observation and exact-build validation remain under #336; BI-002 remains active.
+
+## 2026-12-11 — Close the lifecycle feedback loop (#362)
+
+Follow [BI-LIFECYCLE-FEEDBACK](../plans/active/BI-LIFECYCLE-FEEDBACK.md). Land reviewed Strangler and Atlas candidates, then connect the original lifecycle producers and existing publisher to the bounded feedback adapter. Prove one actual repair from a qualified observation through exact-head CI, review, main readback and reprojection to the same feature cell. Keep host certification, coverage, approval and causal proof independent. No new dispatcher or cert ledger.
