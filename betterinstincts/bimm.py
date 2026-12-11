@@ -449,3 +449,64 @@ class BIMM:
         if not state["pins"] or not any(k.startswith(prefix) for k in state["pins"]):
             raise BIMMError("NO_APPROVED_EXACT_BUILD_PINS")
         return self._apply(desired, game_stopped=game_stopped, automatic=True)
+
+
+def github_repository_releases(mod_id: str) -> dict:
+    """Opt-in, bounded, read-only release metadata for curated GitHub repos.
+
+    Never downloads archive assets or treats GitHub release tags as Sims builds.
+    The player must independently verify a mod's actual compatible build.
+    """
+    from urllib.parse import urlsplit
+    from urllib.request import Request, urlopen
+
+    _validate_id(mod_id, MOD_ID, "INVALID_MOD_ID")
+    seed = next((r for r in publisher_sources() if r["id"] == mod_id), None)
+    if not seed or not seed.get("repo_url"):
+        raise BIMMError("NO_REGISTERED_GITHUB_REPOSITORY")
+    repo = urlsplit(seed["repo_url"])
+    parts = repo.path.strip("/").split("/")
+    if (repo.scheme != "https" or repo.netloc != "github.com"
+            or repo.query or repo.fragment or len(parts) != 2
+            or any(not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", part) for part in parts)):
+        raise BIMMError("UNSAFE_REPOSITORY_REFERENCE")
+    endpoint = "https://api.github.com/repos/" + "/".join(parts) + "/releases?per_page=15"
+    request = Request(endpoint, headers={
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "BetterInstincts-BIMM-metadata-only/1.0"
+    })
+    try:
+        with urlopen(request, timeout=8) as response:
+            final = urlsplit(response.geturl())
+            if final.scheme != "https" or final.netloc != "api.github.com":
+                raise BIMMError("UNEXPECTED_REPOSITORY_METADATA_REDIRECT")
+            raw = response.read(1024 * 1024 + 1)
+        if len(raw) > 1024 * 1024:
+            raise BIMMError("REPOSITORY_METADATA_TOO_LARGE")
+        releases = json.loads(raw)
+    except (OSError, ValueError, UnicodeError) as exc:
+        raise BIMMError("REPOSITORY_METADATA_UNAVAILABLE") from exc
+    if not isinstance(releases, list):
+        raise BIMMError("UNEXPECTED_REPOSITORY_METADATA")
+    result = []
+    for item in releases[:15]:
+        if not isinstance(item, dict) or not isinstance(item.get("tag_name"), str):
+            continue
+        assets = []
+        for a in item.get("assets", [])[:50]:
+            name = a.get("name")
+            if not isinstance(name, str) or len(name) > 160:
+                continue
+            digest = a.get("digest")
+            digest = digest if (isinstance(digest, str) and
+                                re.fullmatch(r"sha256:[0-9a-f]{64}", digest)) else None
+            assets.append({"name": name, "size": a.get("size"),
+                           "digest": digest, "download_authorized": False})
+        result.append({"tag": item["tag_name"][:128],
+                       "published_at": item.get("published_at"),
+                       "prerelease": bool(item.get("prerelease")),
+                       "assets": assets,
+                       "compatible_game_build": None})
+    return {"mod_id": mod_id, "repository": seed["repo_url"], "releases": result,
+            "status": "RELEASE_METADATA_ONLY_NOT_PATCH_OR_INSTALL_PROOF",
+            "mutation_authorized": False}
