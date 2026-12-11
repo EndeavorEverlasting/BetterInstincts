@@ -389,7 +389,7 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
         def op():
             from betterinstincts.bimm_presets import create_preset
             chosen = simpledialog.askstring(
-                "Save named BIMM setup", "Choose a unique short profile ID (lowercase letters, numbers, - or _).\\n"
+                "Save named BIMM setup", "Choose a unique short profile ID (lowercase letters, numbers, - or _).\n"
                 "This only writes an immutable snapshot to the selected BIMM library.",
                 parent=window)
             if not chosen:
@@ -398,7 +398,7 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
             count = len(app._state()["installed"])
             if not messagebox.askyesno(
                     "Save local preset only",
-                    f"Record {count} BIMM-managed mod versions as '{chosen}'?\\n"
+                    f"Record {count} BIMM-managed mod versions as '{chosen}'?\n"
                     "This cannot overwrite a preset; foreign Mods and saves are untouched."):
                 return
             outcome = create_preset(app, chosen.strip())
@@ -416,8 +416,8 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
                 raise BIMMError("SAVE_A_NAMED_PRESET_FIRST")
             chosen = simpledialog.askstring(
                 "Restore named BIMM setup",
-                "Choose a saved setup ID:\\n" + ", ".join(names[:30]) +
-                "\\nRestoration reverts only BIMM-owned Mods, with recoverable history.",
+                "Choose a saved setup ID:\n" + ", ".join(names[:30]) +
+                "\nRestoration reverts only BIMM-owned Mods, with recoverable history.",
                 parent=window)
             if chosen is None:
                 return
@@ -427,9 +427,9 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
             show_planning_report(plan["graph"], title="Preset · " + chosen.strip())
             diff = plan["graph"]["changes"]
             message = ("Restore preset '" + chosen.strip() +
-                       "' using one recoverable BIMM-owned cohort transaction?\\n"
+                       "' using one recoverable BIMM-owned cohort transaction?\n"
                        + json.dumps(diff, indent=2) +
-                       "\\nForeign Mods and protected saves remain untouched.")
+                       "\nForeign Mods and protected saves remain untouched.")
             if not messagebox.askyesno("Review the exact preset changes", message):
                 return
             if not admit_game_stopped():
