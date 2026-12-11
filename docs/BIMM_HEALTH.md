@@ -36,3 +36,7 @@ PlumbBuddy-like live Mod Hound API cooperation, cache cleaning, save Archivist, 
 No game execution, saves, local OS setting changes or network calls by health scanner. Existing player-first/safety, previous install/rollback states and last-known-good contracts are retained. New misclassifications must produce regression tests through Strangler feedback #362. Parent #364 and parity issue #366.
 
 **Provider-owner correction:** #361 is the Feature Atlas GitHub publisher, not a third-party mod release fetcher. Actual authenticated ecosystem APIs and legally authorized mod asset retrieval belong to #368. No direct Mod Hound/PlumbBuddy API is claimed in this candidate.
+
+## Explicit DLC context in desktop UI
+
+The desktop UI now has an **Enabled pack IDs** field (comma-separated, e.g. EP01, GP01). These are player-reported, not discovered from the launcher. BIMM uses the selected set in version/dependency previews and Mod Health's required-pack warnings; an empty field means no packs have been declared, **not** proof that the game has none. BIMM does not toggle packs, alter the game launcher, or assert the selected set is live-verified. Official launcher pack selection remains a separate protected host feature.
