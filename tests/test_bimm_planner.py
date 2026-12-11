@@ -132,11 +132,18 @@ class BIMMPlannerTests(unittest.TestCase):
 
     def test_migration_missing_claim_and_packs_block(self):
         self.add("alpha")
-        self.add("beta", builds=(NEXT,), packs=("EP02",))
         self.app.install("alpha", "1.0", game_stopped=True)
         self.assertEqual(patch_migration(self.app, target_build=NEXT)["status"], "BLOCKED")
         self.app.uninstall("alpha", game_stopped=True)
-        self.app.install("beta", "1.0", game_stopped=True, allow_unknown=True) if False else None
+        with_pack = BIMM(self.mods, self.library, BUILD, packs=["EP01", "EP02"])
+        with_pack.import_release("beta", "1.0", [self.binary],
+                                 builds=(BUILD, NEXT), packs=["EP02"])
+        with_pack.install("beta", "1.0", game_stopped=True)
+        result = patch_migration(with_pack, target_build=NEXT, target_packs=["EP01"])
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual(result["actions"][0]["status"], "NO_EXACT_PATCH_CANDIDATE")
+        self.assertIn("PACKS_MISSING", [row["code"] for row in
+                                       result["cohort_graph"]["blockers"]])
         self.assertEqual(self.user_save.read_bytes(), b"protected-save")
         self.assertEqual(self.other_mod.read_bytes(), b"foreign-must-survive")
 
