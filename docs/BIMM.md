@@ -10,7 +10,7 @@
 - **UI:** Python Tkinter catalog, root selection, browse official source, import local release, pick version, preview, install/switch, uninstall, pin, opt-in reconcile, apply and recover.
 - **Reversible lifecycle:** BIMM owns only Mods/BIMM; other Mods files, saves and settings remain untouched. Each transaction stages outside Mods, archives old managed files and state, uses same-filesystem directory renames, verifies hashes and keeps an interrupted-transaction journal.
 - **Approved-pin reconciliation:** user pins an exact release identity to an exact build/platform and separately opts in. Reconcile is initiated explicitly and requires an affirmative game-stopped attestation. It is not a daemon or unattended patch monitor.
-- **Complete product feature map:** contracts/bimm-feature-map.v1.json currently covers 63 capabilities and their implemented-candidate, existing-owner, partial, unknown and pending gates, with exact issue owners.
+- **Complete product feature map:** contracts/bimm-feature-map.v1.json currently covers 65 capabilities and their implemented-candidate, existing-owner, partial, unknown and pending gates, with exact issue owners.
 
 ## Run the desktop UI
 
