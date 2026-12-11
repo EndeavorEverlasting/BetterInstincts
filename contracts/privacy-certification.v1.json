@@ -58,6 +58,24 @@
       ],
       "next": "VERIFY_ACTUAL_CLAUDE_HOOK_AND_HOST",
       "host_attestation": "NOT_OBSERVED"
+    },
+    "diagnose_tracked": {
+      "command": "python -m scripts.privacy_guard diagnose-tracked",
+      "side_effects": "NONE",
+      "emits": [
+        "TRACKED_ORDINAL",
+        "VIOLATION_ENUM",
+        "COUNT",
+        "TRUNCATED"
+      ],
+      "max_violation_items": 32,
+      "excludes": [
+        "PATH",
+        "CONTENT",
+        "VALUE",
+        "OS_USERNAME",
+        "RAW_MATCH"
+      ]
     }
   },
   "decision_model": {
