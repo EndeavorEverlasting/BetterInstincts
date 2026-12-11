@@ -14,7 +14,7 @@ Owned by [issue #377](https://github.com/EndeavorEverlasting/BetterInstincts/iss
 
 ## Policy and proof states
 
-`doctor` checks seven tool hook names plus optional companion tools, requires `onFailure: block` and a compatible command/argv, verifies `.githooks` local configuration, and distinguishes a feature checkout from main. `git config --local core.hooksPath .githooks` is local to one checkout and MUST NOT be silently substituted for a Windows host command run by someone else. Failure is not permission to bypass the guard.
+`doctor` checks nine covered tool names, requires `onFailure: block` and a compatible command/argv, verifies `.githooks` local configuration, and distinguishes a feature checkout from main. `git config --local core.hooksPath .githooks` is local to one checkout and MUST NOT be silently substituted for a Windows host command run by someone else. Failure is not permission to bypass the guard.
 
 `canary` never loads personal files or saves; it exercises the Python handler with synthetic event data. For Claude host activation, read `claude doctor` and `/status`, then observe a **real** synthetic denied and permitted tool call on the exact Windows host. Unavailable host remains `NOT_OBSERVED`.
 
@@ -23,3 +23,7 @@ Public receipts are strictly typed and contain no free text, path, name, timesta
 ## Regressions to preserve
 
 Reject malformed or skipped project hooks, missing `onFailure`, missing tool coverage, wrong Git hooks path, private reads/writes, credentials, shell publication attempts, arbitrary public-receipt fields, forged host/gameplay PASS, outgoing add-then-delete commits, and direct provider-export gaps. Preserve normal file reads, synthetic fixtures and bounded offline development. Tests must not contain real operator values.
+
+## CI, version and atlas integration
+
+CI runs `python -m scripts.privacy_guard ci-range --base-ref PROVIDER_BASE_SHA` from GitHub's immutable PR/push revision and replays the synthetic source tests. This is a post-upload backstop, never proof of pre-upload prevention. Claude Code must support `onFailure: block` (official support requires v2.1.295+); verify the actual installed version and `/status` on the operator host before claiming enforcement. The existing Feature Atlas work is owned by issue #362 and PR #359; project only this toolkit's verified statuses and next gates into that owner, never personal preferences, raw captures or fabricated host PASS.
