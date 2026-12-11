@@ -27,7 +27,7 @@ class PrivacyGuardTests(unittest.TestCase):
             b"-----BEGIN " + b"PRIVATE KEY-----\nEXAMPLE\n",
             b"token = " + b"ghp_" + b"A" * 24,
             b"api" + b"_key = '" + b"notAPlaceholderLookingLongSecret123'",
-            b"C:" + b"\\\\Users\\\\SampleOperator\\\\AppData\\\\Local\\\\Example\\\\",
+            b"C:" + b"\\Users\\SampleOperator\\AppData\\Local\\Example\\",
         ]
         for payload in cases:
             with self.subTest(payload_type=len(payload)):
