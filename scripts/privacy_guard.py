@@ -142,10 +142,13 @@ def claude_hook(raw: str) -> int:
         details = event.get("tool_input")
         if not isinstance(details, dict) or not isinstance(tool, str):
             return _deny("INVALID_TOOL_INPUT")
-        if tool in {"Write", "Edit", "MultiEdit", "NotebookEdit"}:
-            path = details.get("file_path") or details.get("notebook_path")
+        if tool in {"Read", "Grep", "Glob", "Write", "Edit", "MultiEdit", "NotebookEdit"}:
+            write_tool = tool in {"Write", "Edit", "MultiEdit", "NotebookEdit"}
+            path = details.get("file_path") or details.get("notebook_path") or details.get("path")
             if not isinstance(path, str):
-                return _deny("MISSING_WRITE_TARGET")
+                if tool in {"Grep", "Glob"} and path is None:
+                    return 0  # Default repository discovery; ignored files remain excluded.
+                return _deny("MISSING_WRITE_TARGET" if write_tool else "MISSING_READ_TARGET")
             normalized = path.replace("\\", "/")
             if normalized.startswith("/") or re.match(r"^[A-Za-z]:/", normalized):
                 cwd = event.get("cwd", "")
@@ -153,17 +156,22 @@ def claude_hook(raw: str) -> int:
                 if not isinstance(root, str) or not normalized.casefold().startswith(root.replace("\\", "/").rstrip("/").casefold() + "/"):
                     return _deny("OUTSIDE_REPOSITORY_PATH")
                 normalized = normalized[len(root.replace("\\", "/").rstrip("/")) + 1:]
-            if normalized in PROTECTED_GUARD_FILES:
+            if write_tool and normalized in PROTECTED_GUARD_FILES:
                 return _deny("PROTECTED_GUARD_MUTATION")
-            for value in (details.get("content"), details.get("new_string")):
-                if isinstance(value, str) and (reason := content_problem(value.encode("utf-8"))):
-                    return _deny(reason)
             if (reason := path_problem(normalized)):
                 return _deny(reason)
+            if not write_tool and normalized.startswith(".git/"):
+                return _deny("PRIVATE_GIT_INTERNALS")
+            if write_tool:
+                for value in (details.get("content"), details.get("new_string")):
+                    if isinstance(value, str) and (reason := content_problem(value.encode("utf-8"))):
+                        return _deny(reason)
         elif tool in {"Bash", "PowerShell"}:
             command = details.get("command")
             if not isinstance(command, str):
                 return _deny("UNKNOWN_SHELL_INPUT")
+            if re.search(r"(?i)(?:\.env\b|settings\.v1\.json|appdata[/\\]+local[/\\]+betterinstincts|[/\\]\.config[/\\]betterinstincts|\.claude[/\\]+(?:projects|sessions|cache))", command):
+                return _deny("PRIVATE_PROFILE_SHELL_ACCESS")
             if re.search(r"(?i)\b(?:gh\s+(?:api|issue\s+create|pr\s+create)|curl\s+.*(?:--data|-d\s|-T\s|--upload-file)|invoke-restmethod|invoke-webrequest)\b", command):
                 return _deny("DIRECT_PUBLICATION_REQUIRES_REVIEW")
             if re.search(r"(?i)\bgit\b[^\n;&|]*\bcommit\b", command):
