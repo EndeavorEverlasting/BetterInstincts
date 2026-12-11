@@ -44,7 +44,8 @@
     "COMMIT": "use Git pre-commit hook; do not bypass hooks",
     "PUSH": "use pre-push to inspect every outgoing commit, including earlier deleted values",
     "PROVIDER": "CI tracked scanner is a backstop; provider protection/review must be checked independently",
-    "CERTIFY": "test positive and hostile canaries on the actual Claude host; never infer runtime enforcement from source"
+    "CERTIFY": "test positive and hostile canaries on the actual Claude host; never infer runtime enforcement from source",
+    "READ": "Deny direct access to OS-local profile, raw game observation and session dumps from remote-model tools; use approved local-only evaluator outputs."
   },
   "independent_gates": [
     "player first",
@@ -61,5 +62,11 @@
     "CI starts after source reached GitHub",
     "Cannot prove historical Git data had no leaks",
     "No host-level enforcement attested by GitHub changes alone"
-  ]
+  ],
+  "inference_boundary": {
+    "operator_private_values_in_remote_model_context": "DENY",
+    "direct_personal_profile_reads_by_claude": "DENY",
+    "local_safety_evaluators": "operate inside operator profile; return only approved generic or explicitly reviewed, minimal semantic projections",
+    "cloud_transmission": "separately authorized and purpose-bound, never inferred from general source-development authority"
+  }
 }
