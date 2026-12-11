@@ -57,6 +57,15 @@ class PrivacyGuardTests(unittest.TestCase):
                 guard.scan_outgoing("refs/heads/topic a1 refs/heads/topic 0000000000000000")
         self.assertEqual("COMMIT_MESSAGE_PRIVATE_CONTENT", str(cm.exception))
 
+    def test_ci_range_validates_sha_and_checks_range(self):
+        for base in [None, "", "main", "0" * 40, "a" * 39, "A" * 40, "../HEAD"]:
+            with self.subTest(candidate=base):
+                with self.assertRaises(guard.PrivacyViolation):
+                    guard.scan_ci_range(base)
+        with patch.object(guard, "scan_outgoing", return_value=9) as outgoing:
+            self.assertEqual(9, guard.scan_ci_range("a" * 40))
+        outgoing.assert_called_once_with("refs/heads/ci HEAD refs/heads/base " + "a" * 40)
+
     def test_staged_blob_rejected(self):
         def fake_git(*args, **_):
             return b"settings.v1.json\0" if args[0] == "diff" else b'{"preferred_households":{"x":"y"}}'
