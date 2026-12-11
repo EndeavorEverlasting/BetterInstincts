@@ -37,9 +37,10 @@ def _linked(path: Path) -> bool:
 
 
 def _safe_path(path: str | Path) -> Path:
-    path = Path(path).absolute()
-    if not path.is_absolute():
+    raw = Path(path)
+    if not raw.is_absolute():
         raise BIMMError("ABSOLUTE_PATH_REQUIRED")
+    path = raw.absolute()
     if any(_linked(parent) for parent in (path, *path.parents) if parent.exists()):
         raise BIMMError("LINKED_PATH_DENIED")
     return path
@@ -517,7 +518,12 @@ def github_repository_releases(mod_id: str) -> dict:
         if not isinstance(item, dict) or not isinstance(item.get("tag_name"), str):
             continue
         assets = []
-        for a in item.get("assets", [])[:50]:
+        incoming = item.get("assets", [])
+        if not isinstance(incoming, list):
+            continue
+        for a in incoming[:50]:
+            if not isinstance(a, dict):
+                continue
             name = a.get("name")
             if not isinstance(name, str) or len(name) > 160:
                 continue
