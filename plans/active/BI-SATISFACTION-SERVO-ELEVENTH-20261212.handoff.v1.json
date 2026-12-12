@@ -35,7 +35,8 @@
     "continuity": [
       "docs/LEDGER.md",
       "docs/ROADMAP.md"
-    ]
+    ],
+    "offline_cli": "scripts/satisfaction_servo_care.py"
   },
   "proof_state": {
     "consultation": "COMMITTED_ON_FEATURE_BRANCH",
@@ -61,6 +62,7 @@
   ],
   "execution_order": [
     "Resolve current MoonWake Eleventh Gear Walker from active AGENTS.md and prompt resolver, never cached meanings. Reconcile existing local worktree/writers/branches; isolate changes, no force/reset.",
+    "Execute the bounded offline CLI with a sanitized native observation receipt to demonstrate exact target proposal and Servo next-portrait queue candidate. Do not treat CLI output as a game effect.",
     "Recover exact consulted repo code and run offline preflight/tests/source guards, repair any failure. Incorporate code review of missing dependency and CI.",
     "Read-only inspect actual local Sims version/DLC and EA tuning/native API identifiers for Satisfaction current balance, exact setter, playable Servo life state, Durability and Tune Up interaction, EA queue acknowledgement and outcome. Keep source refs local if proprietary.",
     "Prefer verified EA_TUNING then verified EA_SCRIPT only if source requires it; reuse existing installed_player_runtime, live_portrait_monitor, queue_supervision and need_signal_fusion ports. No new desktop clicker or daemon. Verify one-effect semantics, family coverage, source/actor identity, persistence-free no-op, safe player takeover.",
