@@ -16,6 +16,7 @@ Owner: [issue #387](https://github.com/EndeavorEverlasting/BetterInstincts/issue
 | Roster-wide Servo classification, provenance and tune-up proposal | `betterinstincts/servo_care.py` | None |
 | Acceptance policy | `contracts/satisfaction-servo-care.v1.json` | None |
 | Focused regression cases | `tests/test_satisfaction_servo_care.py` | None |
+| Explicit local receipt CLI, no game effects | `python -m scripts.satisfaction_servo_care points/servo --input-json ...` | None |
 | Ontology consultation / native policy route | `contracts/consultations/BI-SATISFACTION-SERVO-20261212.v1.json`; `contracts/native-gameplay-decisions/BI-SATISFACTION-SERVO-20261212.v1.json` | None |
 
 ## Native successor — staged, not invented
