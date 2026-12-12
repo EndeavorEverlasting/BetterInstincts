@@ -1,3 +1,7 @@
+## 2026-12-12 — Exact Satisfaction targets and Servo care native successor (#387)
+
+**Policy sprint:** deterministic exact target and roster-scoped Servo care planner, contract, focused tests and ontology/native route consultation on dedicated PR. **Game-native successor:** read-only exact patch EA source → verified reversible tuning/script integration → real queue and points effect on disposable save → baseline/modified/rollback → independent review and Atlas #360. Reuse #374 rewards, #235 Servo motives, native queue supervision, no desktop polling engine. Do not claim gameplay certification from source/CI. Keep BI-002 independent.
+
 ## 2026-11-29 — Qualify Markov transition evidence
 
 Use the [Markov transition contract](MARKOV_TRANSITION.md) with the existing Bellman/KKT/GP mechanism. Verify a bounded producer using independently observed, disjoint chronological training/holdout counts and scoped current-state evidence; benchmark decision quality and computation before promotion. Preserve all existing history, hard feasibility, player priority and save guards. Native integration and game proof stay under #171 and do not replace BI-002's hunger trial.
