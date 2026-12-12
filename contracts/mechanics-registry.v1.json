@@ -1,6 +1,6 @@
 {
   "schema": "betterinstincts.mechanics-registry/v1",
-  "revision": 6,
+  "revision": 7,
   "purpose": "Source-backed, never-finished domain coverage map. Machine-readable mechanical ownership, missing capability gaps, dependencies and verified proof ceilings must evolve with independently observed outcomes; neither a static TODO nor a new central gameplay controller.",
   "canonical_owner": "contracts/mechanics-registry.v1.json",
   "policy_owner": "betterinstincts/mechanics_registry.py",
@@ -868,6 +868,23 @@
         "action-queue-capacity",
         "career-progress",
         "cooperative-role-allocation"
+      ],
+      "next_gate": "LOCAL_EXACT_BUILD_AND_OUTCOME_PROOF",
+      "game_effect_certified": false,
+      "private_instance_data": false
+    },
+    {
+      "id": "neighborhood-action-plan-household-planning",
+      "domain": "ecology",
+      "scope": "HOUSEHOLD",
+      "owner": "betterinstincts/neighborhood_action_plans.py",
+      "evidence_state": "SOURCE_PRESENT",
+      "tests": [
+        "tests/test_neighborhood_action_plans.py"
+      ],
+      "dependencies": [
+        "personality-preferences",
+        "career-progress"
       ],
       "next_gate": "LOCAL_EXACT_BUILD_AND_OUTCOME_PROOF",
       "game_effect_certified": false,
