@@ -70,7 +70,9 @@
     "contracts/native-gameplay-decisions/BI-NAP-390-20261212.v1.json",
     "docs/NEIGHBORHOOD_ACTION_PLANS.md",
     "docs/LEDGER.md",
-    "docs/ROADMAP.md"
+    "docs/ROADMAP.md",
+    "contracts/mechanics-registry.v1.json",
+    "tests/test_mechanics_registry.py"
   ],
   "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
   "decision_rationale": "The parent requires weekly household-NAP coordination, not a duplicate scheduler or clicker. Reuse existing domain-cascade evidence, semantic goals and Eco Lifestyle portfolio, but defer all actual votes until exact-build native source is inspected. Strangler code grows in an isolated additive lane.",
