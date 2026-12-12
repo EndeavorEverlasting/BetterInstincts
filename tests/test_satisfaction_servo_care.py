@@ -1,5 +1,10 @@
 """Offline proof for exact Satisfaction target and Servo tune-up policy."""
 import unittest
+import contextlib
+import io
+import json
+
+from scripts.satisfaction_servo_care import main as eval_cli_main
 
 from betterinstincts.satisfaction_points import (
     SatisfactionTargetError, plan_satisfaction_target, verify_satisfaction_outcome,
@@ -34,7 +39,7 @@ def servo(sim_ref="sim:one", **kwargs):
 def carer(**kwargs):
     row = dict(actor_ref="sim:one", game_build=BUILD,
                native_tune_up_verified=True, available=True,
-               player_queue_owned=False, observed_at=100)
+               player_queue_owned=False, observed_at=100, queue=[])
     row.update(kwargs)
     return row
 
@@ -147,11 +152,53 @@ class ServoCareTests(unittest.TestCase):
         self.assertEqual(r["candidate"]["target_ref"], "sim:two")
         self.assertEqual(r["next_portrait_index"], 0)
 
+    def test_carer_queue_dedupe_and_unknown_queue_hold(self):
+        duplicate = {"semantic": "SERVO_TUNE_UP", "target_ref": "sim:one"}
+        self.assertEqual(care(caregivers=[carer(queue=[duplicate])])["state"],
+                         "NO_ELIGIBLE_CAREGIVER")
+        self.assertEqual(care(caregivers=[carer(queue=None)])["state"],
+                         "NO_ELIGIBLE_CAREGIVER")
+
+
     def test_reject_duplicate_and_unbounded_rosters(self):
         with self.assertRaises(ServoCareError):
             care(roster=[servo(), servo()])
         with self.assertRaises(ServoCareError):
             care(roster=[servo("sim:" + str(i)) for i in range(33)])
+
+
+class LocalCLITests(unittest.TestCase):
+    def test_points_cli_produces_bounded_advisory_only(self):
+        raw = json.dumps(dict(actor_ref="sim:one", target_points=10000,
+                              observed=BEFORE, game_build=BUILD,
+                              now=110, player_requested=True))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = eval_cli_main(["points", "--input-json", raw])
+        self.assertEqual(code, 0)
+        report = json.loads(buf.getvalue())
+        self.assertEqual(report["state"], "LAB_ADD_ONLY_CANDIDATE")
+        self.assertFalse(report["effect_authorized"])
+
+    def test_servo_cli_uses_roster_evidence(self):
+        raw = json.dumps(dict(roster=[servo()], caregivers=[carer()],
+                              game_build=BUILD, now=110, roster_complete=True))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = eval_cli_main(["servo", "--input-json", raw])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(buf.getvalue())["state"], "TUNE_UP_PROPOSED")
+
+    def test_cli_blocks_unrecognized_fields_and_oversize(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = eval_cli_main(["servo", "--input-json",
+                                  '{"unrecognized":true}'])
+        self.assertEqual(code, 2)
+        self.assertFalse(json.loads(buf.getvalue())["effect_authorized"])
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = eval_cli_main(["servo", "--input-json", "a" * 48001])
+        self.assertEqual(code, 2)
 
 
 if __name__ == "__main__":
