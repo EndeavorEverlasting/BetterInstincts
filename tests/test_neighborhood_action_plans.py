@@ -86,6 +86,8 @@ class NeighborhoodActionPlanTests(unittest.TestCase):
         self.assertEqual(self.plan(active_plans=["a", "b"], active_plan_count=2, plan_slot_limit=2)["gate"],
                          "NAP_CAPACITY_FULL_REPEAL_REVIEW")
         self.assertEqual(self.plan(pending_vote_outcome="UNKNOWN")["gate"], "RECONCILE_PRIOR_VOTE_FIRST")
+        self.assertEqual(self.plan(pending_vote_outcome=None)["gate"], "RECONCILE_PRIOR_VOTE_FIRST")
+        self.assertEqual(self.plan(pending_vote_outcome="INVALID")["gate"], "RECONCILE_PRIOR_VOTE_FIRST")
         self.assertEqual(self.plan(voting_window_native_observed=False)["gate"], "NATIVE_VOTING_WINDOW_UNVERIFIED")
 
     def test_unknown_effect_and_tie_abstain(self):
