@@ -332,22 +332,28 @@ class ShiftReconciliationTests(unittest.TestCase):
         from pathlib import Path
         from tempfile import TemporaryDirectory
 
-        with TemporaryDirectory() as directory, patch.object(
-            host_listener, "ROOT", Path(directory).resolve(),
+        with TemporaryDirectory() as directory, patch.multiple(
+            host_listener, ROOT=Path(directory).resolve(),
+            OUTPUT=Path(directory).resolve() / "dist" / "host-listener",
         ):
             host_listener.activate("session-one")
             host_listener.activate("session-two")
+            self.assertEqual(host_listener.assess_native_shift(
+                "session-one", self.scope, self.attendance, self.presence, now_epoch_ms=5_000,
+            ), {"state": "SHIFT_ASSESSMENT_NOT_ENABLED", "control_permit": None})
             for session, expected in (
                 ("session-two", "SHIFT_SCOPE_UNVERIFIED"),
                 ("session-one", "ATTENDANCE_CONTRADICTION_REVIEW_REQUIRED"),
             ):
                 self.assertEqual(host_listener.assess_native_shift(
                     session, self.scope, self.attendance, self.presence, now_epoch_ms=5_000,
+                    explicit_opt_in=True,
                 ), {"state": expected, "control_permit": None})
             host_listener.deactivate("session-one")
             with self.assertRaises(host_listener.HostListenerError):
                 host_listener.assess_native_shift(
                     "session-one", self.scope, self.attendance, self.presence, now_epoch_ms=5_000,
+                    explicit_opt_in=True,
                 )
 
 

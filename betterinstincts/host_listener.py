@@ -1531,10 +1531,15 @@ def plan_learned_traversal(
     return plan_household_navigation(supplied)
 
 
-def assess_native_shift(session_id: str, scope, attendance, presence, *, now_epoch_ms: int) -> dict:
+def assess_native_shift(
+    session_id: str, scope, attendance, presence, *, now_epoch_ms: int,
+    explicit_opt_in: bool = False,
+) -> dict:
     """Route one supplied career observation through an existing opted-in listener."""
     from betterinstincts.career_service import assess_shift_reconciliation
 
+    if explicit_opt_in is not True:
+        return {"state": "SHIFT_ASSESSMENT_NOT_ENABLED", "control_permit": None}
     if status(session_id).get("state") != "ACTIVE":
         raise HostListenerError("SESSION_NOT_ACTIVE")
     if not isinstance(scope, Mapping) or scope.get("session_ref") != session_id:
