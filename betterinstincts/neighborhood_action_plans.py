@@ -138,7 +138,7 @@ def plan_neighborhood_action_turn(
         return _result(capture, "SIM_ELIGIBILITY_UNVERIFIED", **common)
     if observation.get("game_paused") is not False:
         return _result(capture, "PAUSED_OR_UNKNOWN_GAME", **common)
-    if observation.get("pending_vote_outcome") in ("PENDING", "UNKNOWN"):
+    if observation.get("pending_vote_outcome") != "NONE":
         return _result(capture, "RECONCILE_PRIOR_VOTE_FIRST", **common)
     slots, cap = observation.get("active_plan_count"), observation.get("plan_slot_limit")
     if not _int(slots, 0, 32) or not _int(cap, 1, 32) or slots != len(active):
