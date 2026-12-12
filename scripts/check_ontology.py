@@ -220,6 +220,7 @@ def check_branch(base: str, root: Path = ROOT) -> tuple[int, int]:
             if matching is None:
                 raise ValueError(f"ONTOLOGY_CONSULTATION_REQUIRED_BEFORE_PROTOTYPE:{commit}:{path}")
             used.add(matching)
+    require_active_branch_consultation(base, ontology, mutated, root)
     return (len(mutated), len(used))
 
 
@@ -243,15 +244,7 @@ def validate_revision_guard(data: dict, root: Path = ROOT) -> None:
     if not isinstance(revision, int) or revision < 13:
         raise ValueError("ACTIVE_ONTOLOGY_REVISION_STALE")
     prior = ontology_for_consultation({"ontology_blob_sha": REVISION_12_FLOOR_BLOB}, data, root)
-    for key, item in prior["concepts"].items():
-        if data["concepts"].get(key) != item:
-            raise ValueError("ONTOLOGY_CUMULATIVE_CONCEPT_LOST:" + key)
-    for edge in prior["relations"]:
-        if edge not in data["relations"]:
-            raise ValueError("ONTOLOGY_CUMULATIVE_RELATION_LOST")
-    for item in prior["invariants"]:
-        if item not in data["invariants"]:
-            raise ValueError("ONTOLOGY_CUMULATIVE_INVARIANT_LOST:" + item["id"])
+    validate_cumulative_floor(prior, data)
     required = {"BI-ONT-%03d" % i for i in range(55, 63)}
     if not required.issubset({item["id"] for item in data["invariants"]}):
         raise ValueError("ONTOLOGY_SOVEREIGNTY_INVARIANTS_MISSING")
@@ -263,6 +256,48 @@ def validate_revision_guard(data: dict, root: Path = ROOT) -> None:
         for term in data["namespaces"][key].split(","):
             if glossary.get(term, {}).get("definition") != data["concepts"][term]["definition"]:
                 raise ValueError("ONTOLOGY_GLOSSARY_DRIFT:" + term)
+
+
+
+def validate_cumulative_floor(previous: dict, current: dict) -> None:
+    for key, item in previous["concepts"].items():
+        if current["concepts"].get(key) != item:
+            raise ValueError("ONTOLOGY_CUMULATIVE_CONCEPT_LOST:" + key)
+    for edge in previous["relations"]:
+        if edge not in current["relations"]:
+            raise ValueError("ONTOLOGY_CUMULATIVE_RELATION_LOST")
+    for item in previous["invariants"]:
+        if item not in current["invariants"]:
+            raise ValueError("ONTOLOGY_CUMULATIVE_INVARIANT_LOST:" + item["id"])
+
+
+def require_active_branch_consultation(base: str, ontology: dict, mutated: list[str], root: Path = ROOT) -> None:
+    """Reconcile a candidate with current main without reinterpreting old receipts."""
+    previous = json.loads(git("show", f"{base}:{ONTOLOGY.as_posix()}", root=root))
+    if previous.get("revision", 0) < 13:
+        return  # pre-migration history remains admissible under the historical gate
+    if ontology["revision"] < previous["revision"]:
+        raise ValueError("ACTIVE_BRANCH_ONTOLOGY_STALE")
+    validate_cumulative_floor(previous, ontology)
+    if ontology["revision"] == previous["revision"] and previous != ontology:
+        raise ValueError("ONTOLOGY_CHANGED_WITHOUT_REVISION")
+    paths = git("diff", "--name-only", f"{base}...HEAD", "--", CONSULTATIONS.as_posix(), root=root).splitlines()
+    covered = set()
+    for path in paths:
+        if not path.endswith(".json") or not (root / path).is_file():
+            continue
+        try:
+            record = read_json(root / path)
+            require_current_consultation(record, root)
+            admitted = sorted(set(mutated).intersection(record["files_expected"]))
+            if admitted:
+                validate_consultation(record, ontology, admitted, root)
+                covered.update(admitted)
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    missing = set(mutated) - covered
+    if missing:
+        raise ValueError("ACTIVE_BRANCH_RECONSULTATION_REQUIRED:" + ",".join(sorted(missing)))
 
 
 def main() -> int:

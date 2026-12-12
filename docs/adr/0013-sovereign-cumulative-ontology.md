@@ -24,3 +24,5 @@ Original records retain prior IDs; new operational preflight rejects a receipt f
 
 ## Alternatives
 Reject wholesale ontology replacement (destroys accumulated semantics and receipt provenance); reject separate parallel ontology (creates competing authority); choose additive graph and current-consultation seam. A complete module refactor and writer coverage remain separately owned by the privacy and feature owners; no unsupported runtime claims.
+
+An active-main integration gate separately checks the base graph floor and new or changed current-blob consultations covering every changed behavioral path. Existing historic per-commit checks remain in place. The current gate does not legitimize a missing historical consultation. Existing feature branches need an additive scope reconciliation rather than rebinding original receipts.

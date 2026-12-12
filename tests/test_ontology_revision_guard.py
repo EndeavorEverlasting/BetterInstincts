@@ -1,6 +1,8 @@
 import copy
+from unittest.mock import patch
+import json
 import unittest
-from scripts.check_ontology import (ROOT, ONTOLOGY, active_ontology_blob, read_json, require_current_consultation, validate_revision_guard, REVISION_12_FLOOR_BLOB)
+from scripts.check_ontology import (ROOT, ONTOLOGY, active_ontology_blob, read_json, require_current_consultation, validate_revision_guard, REVISION_12_FLOOR_BLOB, require_active_branch_consultation)
 
 
 class CumulativeOntologyTests(unittest.TestCase):
@@ -39,3 +41,15 @@ class CumulativeOntologyTests(unittest.TestCase):
         self.data["revision"] = 12
         with self.assertRaisesRegex(ValueError, "ACTIVE_ONTOLOGY_REVISION_STALE"):
             validate_revision_guard(self.data)
+
+    def test_active_branch_requires_new_receipt(self):
+        with patch("scripts.check_ontology.git", side_effect=[json.dumps(self.data), ""]):
+            with self.assertRaisesRegex(ValueError, "ACTIVE_BRANCH_RECONSULTATION_REQUIRED"):
+                require_active_branch_consultation("base", self.data, ["scripts/new.py"])
+
+    def test_active_branch_refuses_same_revision_drift(self):
+        earlier = copy.deepcopy(self.data)
+        earlier["goal"] = "different"
+        with patch("scripts.check_ontology.git", return_value=json.dumps(earlier)):
+            with self.assertRaisesRegex(ValueError, "ONTOLOGY_CHANGED_WITHOUT_REVISION"):
+                require_active_branch_consultation("base", self.data, [])
