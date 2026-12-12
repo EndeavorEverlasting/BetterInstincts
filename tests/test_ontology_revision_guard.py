@@ -4,7 +4,7 @@ import json
 import tempfile
 from pathlib import Path
 import unittest
-from scripts.check_ontology import (ROOT, ONTOLOGY, active_ontology_blob, read_json, require_current_consultation, validate_revision_guard, REVISION_12_FLOOR_BLOB, require_active_branch_consultation)
+from scripts.check_ontology import (ROOT, ONTOLOGY, active_ontology_blob, read_json, require_current_consultation, validate_revision_guard, REVISION_12_FLOOR_BLOB, require_active_branch_consultation, validate_active_workflow_consultation_refs)
 
 
 class CumulativeOntologyTests(unittest.TestCase):
