@@ -85,7 +85,8 @@
     "contracts/native-gameplay-decisions/BI-CAREER-389.v1.json",
     "docs/CAREER_PERFORMANCE.md",
     "docs/LEDGER.md",
-    "docs/ROADMAP.md"
+    "docs/ROADMAP.md",
+    "tests/test_mechanics_registry.py"
   ],
   "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
   "status": "PREPROTOTYPE_RECEIPT_BEFORE_SOURCE_MUTATION",
