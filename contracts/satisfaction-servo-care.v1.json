@@ -1,0 +1,70 @@
+{
+  "schema": "betterinstincts.satisfaction-servo-care/v1",
+  "version": 1,
+  "issues": [
+    387,
+    374,
+    235,
+    350,
+    360
+  ],
+  "owner": "docs/SATISFACTION_AND_SERVO_CARE.md",
+  "proof_ceiling": "OFFLINE_POLICY_ONLY_NOT_INSTALLED_EA_GAME_BEHAVIOR",
+  "satisfaction": {
+    "source": "EA official sims.give_satisfaction_points [number] is additive; native exact set requires installed EA source proof",
+    "target_examples": [
+      200,
+      10000,
+      1000000
+    ],
+    "max_policy_points": 2000000000,
+    "observation_ttl_seconds": 120,
+    "requires": [
+      "player_request",
+      "stable_sim_identity",
+      "exact_game_build",
+      "native_balance_capture",
+      "fresh_same_actor_readback"
+    ],
+    "lowering_balance": "NO_GUESSED_NEGATIVE_CONSOLE_DELTA",
+    "runtime_ownership": "existing game-native adapter after local source inspection",
+    "purchases": "NEVER_AUTOBUY_REWARD"
+  },
+  "servo": {
+    "life_state": "SERVO",
+    "alias": "SimBot is user wording; actual Sims 4 Discover University gameplay life state is Servo",
+    "motive_schema": [
+      "Fun",
+      "Social",
+      "Durability",
+      "Charge"
+    ],
+    "roster_limit": 32,
+    "observation_ttl_seconds": 180,
+    "threshold_provisional": {
+      "propose_below_or_equal": 0.4,
+      "clear_above": 0.6
+    },
+    "queue_semantic": "SERVO_TUNE_UP",
+    "max_proposals_per_pass": 1,
+    "actor_selection": "source-verified self maintenance OR verified available caregiver",
+    "existing_owners": [
+      "betterinstincts/live_portrait_monitor.py",
+      "betterinstincts/queue_supervision.py",
+      "betterinstincts/need_signal_fusion.py",
+      "betterinstincts/selected_sim_continuity.py"
+    ],
+    "no_per_frame_scan": true,
+    "no_desktop_click_engine": true,
+    "player_first": true,
+    "live_queues": "EXACT_PATCH_NATIVE_ADAPTER_ONLY"
+  },
+  "strangler": {
+    "observed": "local sources and calibrated receipts",
+    "coded": "offline deterministic policy",
+    "tested": "focused/full tests",
+    "host_certified": "baseline/modified/rollback disposable game",
+    "cutover": "independent review and existing native admission"
+  },
+  "local_gate": "READ_ONLY_EXACT_PATCH_EA_SOURCE_REQUIRED"
+}
