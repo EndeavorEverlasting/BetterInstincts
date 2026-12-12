@@ -120,7 +120,13 @@ def evaluate_servo_care(
                         and carer.get("game_build") == game_build
                         and carer.get("available") is True
                         and carer.get("player_queue_owned") is False
-                        and _fresh(carer.get("observed_at"), now)):
+                        and _fresh(carer.get("observed_at"), now)
+                        and isinstance(carer.get("queue"), list)
+                        and len(carer["queue"]) <= 16
+                        and all(isinstance(q, Mapping) for q in carer["queue"])
+                        and not any(q.get("semantic") == "SERVO_TUNE_UP"
+                                    and q.get("target_ref") == row["sim_ref"]
+                                    for q in carer["queue"])):
                     actor = carer["actor_ref"]
                     break
         if actor is None:
