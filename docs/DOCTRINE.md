@@ -268,3 +268,7 @@ ambiguous inventory must still block recursive replay. Preserve user saves,
 human input, game process identity, native-mod quiescence and fresh
 protected-control proof. SOURCE_TESTED, PR_READY, PR_MERGED,
 HOST_VERIFIED and GAMEPLAY_CERTIFIED are independently recorded.
+
+
+## Sovereignty and cumulative ontology (revision 13)
+MoonWake owns upstream cross-product sovereignty; BetterInstincts inherits it within its product scope. No organization, integration or terms of service confer silent access to operator-local private data, derived personal information or secrets, nor authority to change user-governed defaults. Refuse unauthorized egress and hold the affected integration; honor law, binding platform/safety policy, actual permission limits and explicit operator STOP. Local learning is not consent to export; authentication is not publication authority. Keep public output generalized, synthetic and independently admitted. Preserve older semantic and proof lineage, and consult the current graph for new work. See `docs/adr/0013-sovereign-cumulative-ontology.md`; enforcement coverage remains separately tracked by #377/#380 and PR #379.

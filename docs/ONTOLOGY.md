@@ -1,4 +1,4 @@
-# BetterInstincts ontology — v1, revision 5 (earlier revision history retained)
+# BetterInstincts ontology — v1, revision 13 (earlier revision history retained)
 
 **Status:** offline semantic contract and CI validators merged in [PR #57](https://github.com/EndeavorEverlasting/BetterInstincts/pull/57); canonical P04 handoff merged in [PR #58](https://github.com/EndeavorEverlasting/BetterInstincts/pull/58). Machine graph: `contracts/ontology.v1.json`. Its machine `state` remains a **candidate for runtime adoption**; it is neither game-input authority nor proof of Sims gameplay. Historical inspection base: `502f66efc0ee`, November 7, 2026.
 
@@ -261,3 +261,8 @@ or a merge/gameplay proof. Machine owners remain
 `contracts/production-certification-lifecycle.v1.json` and
 `contracts/operator-desktop-boundary.v1.json`; this interpretation adds
 no desktop effect authority.
+
+
+## Revision 13 — cumulative sovereignty and repository shape (2026-12-12)
+
+Current authority: `contracts/ontology.v1.json` revision 13. Prior revision 12 is pinned by blob `7956c3c69b2c520cd0fdbca1ba3f34fe693738b6`; all previous concepts, relations, invariants and historic receipts remain intact. The six original semantic planes and navigation namespace remain; add privacy and engineering namespaces. Human authority, native-first gameplay and evidence ceilings are unchanged. See [decision record](adr/0013-sovereign-cumulative-ontology.md) for current and candidate owners. New operations must use the active ontology blob; historical receipts are validated against their original blob and never rewritten. New invariants BI-ONT-055..062 distinguish local profile, consent, publication, external authority, source provenance, learning, decision models and workflow graduation. This is a source candidate, not runtime privacy enforcement or native gameplay proof.

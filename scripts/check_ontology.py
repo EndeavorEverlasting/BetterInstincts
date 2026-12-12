@@ -223,6 +223,48 @@ def check_branch(base: str, root: Path = ROOT) -> tuple[int, int]:
     return (len(mutated), len(used))
 
 
+
+REVISION_12_FLOOR_BLOB = "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6"
+
+
+def active_ontology_blob(root: Path = ROOT) -> str:
+    raw = (root / ONTOLOGY).read_bytes()
+    return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + bytes([0]) + raw).hexdigest()
+
+
+def require_current_consultation(record: dict, root: Path = ROOT) -> None:
+    if record.get("ontology_blob_sha") != active_ontology_blob(root):
+        raise ValueError("STALE_ONTOLOGY_CONSULTATION_RECONSULT_CURRENT")
+
+
+def validate_revision_guard(data: dict, root: Path = ROOT) -> None:
+    """Current semantic floor, not an assertion of runtime authority."""
+    revision = data.get("revision", 0)
+    if not isinstance(revision, int) or revision < 13:
+        raise ValueError("ACTIVE_ONTOLOGY_REVISION_STALE")
+    prior = ontology_for_consultation({"ontology_blob_sha": REVISION_12_FLOOR_BLOB}, data, root)
+    for key, item in prior["concepts"].items():
+        if data["concepts"].get(key) != item:
+            raise ValueError("ONTOLOGY_CUMULATIVE_CONCEPT_LOST:" + key)
+    for edge in prior["relations"]:
+        if edge not in data["relations"]:
+            raise ValueError("ONTOLOGY_CUMULATIVE_RELATION_LOST")
+    for item in prior["invariants"]:
+        if item not in data["invariants"]:
+            raise ValueError("ONTOLOGY_CUMULATIVE_INVARIANT_LOST:" + item["id"])
+    required = {"BI-ONT-%03d" % i for i in range(55, 63)}
+    if not required.issubset({item["id"] for item in data["invariants"]}):
+        raise ValueError("ONTOLOGY_SOVEREIGNTY_INVARIANTS_MISSING")
+    for path, marker in (("docs/ONTOLOGY.md", f"# BetterInstincts ontology — v1, revision {revision} "), ("AGENTS.md", f"Ontology revision {revision}:")):
+        if marker not in (root / path).read_text(encoding="utf-8"):
+            raise ValueError("ONTOLOGY_REVISION_POINTER_DRIFT:" + path)
+    glossary = read_json(root / "contracts/glossary.v1.json")["terms"]
+    for key in ("privacy", "engineering"):
+        for term in data["namespaces"][key].split(","):
+            if glossary.get(term, {}).get("definition") != data["concepts"][term]["definition"]:
+                raise ValueError("ONTOLOGY_GLOSSARY_DRIFT:" + term)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-ref", default=None, help="PR base commit to audit temporal consultation order")
@@ -231,6 +273,7 @@ def main() -> int:
     try:
         data = read_json(ROOT / ONTOLOGY)
         validate_ontology(data)
+        validate_revision_guard(data)
         if args.consultation:
             validate_consultation(read_json(ROOT / args.consultation), data, [])
         if args.base_ref:

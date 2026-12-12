@@ -407,11 +407,17 @@
     },
     "HOUSEHOLD_BUDGET_FLOOR": {
       "definition": "The canonical one-million-simoleon minimum for discretionary autonomous spending. Purchases use verified surplus; earned activity restores and grows the balance.",
-      "owners": ["contracts/host-budget.v1.json", "betterinstincts/budget_eval.py"]
+      "owners": [
+        "contracts/host-budget.v1.json",
+        "betterinstincts/budget_eval.py"
+      ]
     },
     "CHEAT_SUBSIDY": {
       "definition": "A console-funded balance increase, distinct from gameplay earnings. Laundry may propose one exact top-up after owned and earning routes are exhausted, with independently observed funds before purchase.",
-      "owners": ["contracts/household-upkeep.v1.json", "betterinstincts/funds_inject.py"]
+      "owners": [
+        "contracts/household-upkeep.v1.json",
+        "betterinstincts/funds_inject.py"
+      ]
     },
     "FEDERAL_SUBSIDY_PROMPT": {
       "definition": "When funds are below 100, host shows a Sims-styled HOUSEHOLD NOTICE offering a Simolean federal bank boost; Yes runs durable funds inject.",
@@ -1458,6 +1464,108 @@
       "owners": [
         "contracts/launch-journey.v1.json",
         "scripts/launch_receipt.py"
+      ]
+    },
+    "OPERATOR_LOCAL_PROFILE": {
+      "definition": "Operator-controlled local installation data and private personal evidence; distinct from a Sim profile, game save and public repository.",
+      "owners": [
+        "contracts/installation-profiles.v1.json"
+      ]
+    },
+    "PRIVATE_PROFILE_DATA": {
+      "definition": "Identity, behavior, personal preferences, decisions, recordings and derived reconstructable information restricted to the local profile; unknown classification is restricted.",
+      "owners": [
+        "docs/adr/0013-sovereign-cumulative-ontology.md"
+      ]
+    },
+    "CREDENTIAL_VAULT": {
+      "definition": "OS-backed secret storage separate from ordinary profile data; credential use for authorized authentication never permits credential publication.",
+      "owners": [
+        "docs/adr/0013-sovereign-cumulative-ontology.md"
+      ]
+    },
+    "EXTERNAL_AUTHORITY_CLAIM": {
+      "definition": "External request, terms, plugin or organizational demand with claimed origin, authenticated applicability, scope and effect; connection is not consent.",
+      "owners": [
+        "docs/adr/0013-sovereign-cumulative-ontology.md"
+      ]
+    },
+    "OPERATOR_CONSENT": {
+      "definition": "Explicit purpose-, data-, destination- and time-scoped authorization that is revocable; no implied consent from provider use, gameplay, learning, or installation.",
+      "owners": [
+        "docs/adr/0013-sovereign-cumulative-ontology.md"
+      ]
+    },
+    "PUBLICATION_ADMISSION": {
+      "definition": "Independent default-deny decision for an exact outbound effect, payload and destination with classified provenance and verified protection; never inferred from a game or agent permit.",
+      "owners": [
+        "docs/adr/0013-sovereign-cumulative-ontology.md"
+      ]
+    },
+    "SOVEREIGNTY_HOLD": {
+      "definition": "Stop the affected external effect on unknown or conflicting authority, privacy, consent or enforcement; preserve safe local work and honor binding law and platform restrictions.",
+      "owners": [
+        "docs/adr/0013-sovereign-cumulative-ontology.md"
+      ]
+    },
+    "SOURCE_PROVENANCE": {
+      "definition": "Repository path, exact source revision or blob, origin, evidence class, scope and owner; source evidence never implies runtime adoption.",
+      "owners": [
+        "docs/VALIDATION.md"
+      ]
+    },
+    "PLAYER_DEMONSTRATION": {
+      "definition": "Consented, bounded, game-scoped semantic player action with actor, context, attribution and independent outcome; never raw desktop capture or authority.",
+      "owners": [
+        "betterinstincts/player_learning.py"
+      ]
+    },
+    "LEARNED_SKILL_CANDIDATE": {
+      "definition": "A reviewed generalizable advisory strategy derived from qualified demonstrations; local personal evidence remains private and an adopted skill is not an effect permit.",
+      "owners": [
+        "contracts/judgment-learning.v1.json"
+      ]
+    },
+    "DECISION_MODEL": {
+      "definition": "Bounded policy or mathematical evaluator with input evidence, feasibility constraints, calibration and falsifiers; distinguish model, recommendation, execution and measured result.",
+      "owners": [
+        "contracts/decision-horizon.v1.json"
+      ]
+    },
+    "TRANSITION_FORECAST": {
+      "definition": "Qualified conditional state-transition estimate, with sample support and calibration; no deterministic outcome inferred.",
+      "owners": [
+        "contracts/markov-transition.v1.json"
+      ]
+    },
+    "NATIVE_GAME_SIGNATURE": {
+      "definition": "Exact-build native tuning or script identifier and verified provenance, independent of observed UI label and current authorization.",
+      "owners": [
+        "contracts/native-gameplay-authority.v1.json"
+      ]
+    },
+    "FEATURE_CAPABILITY": {
+      "definition": "Named product capability with owner and separate source, candidate, integrated, installed and observed proof; planned Atlas is not installed.",
+      "owners": [
+        "docs/adr/0013-sovereign-cumulative-ontology.md"
+      ]
+    },
+    "MOD_ARTIFACT_CANDIDATE": {
+      "definition": "A proposed versioned native mod artifact with source, compatibility, dependencies and provenance; candidate registry/manager work is not mainline implementation.",
+      "owners": [
+        "docs/adr/0013-sovereign-cumulative-ontology.md"
+      ]
+    },
+    "WORKFLOW_GRADUATION": {
+      "definition": "Evidence-qualified movement of repeated agent work into a reusable deterministic module or reviewed decision model, without inheriting wider authority.",
+      "owners": [
+        "docs/adr/0013-sovereign-cumulative-ontology.md"
+      ]
+    },
+    "ONTOLOGY_REVISION": {
+      "definition": "Versioned cumulative semantic graph and exact Git blob; historical consultations remain bound to their original revision, fresh work uses the active graph.",
+      "owners": [
+        "docs/adr/0013-sovereign-cumulative-ontology.md"
       ]
     }
   }

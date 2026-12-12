@@ -1,9 +1,9 @@
 {
   "schema": "betterinstincts.ontology/v1",
-  "revision": 12,
+  "revision": 13,
   "state": "CANDIDATE_REVIEW_NOT_RUNTIME_AUTHORITY",
   "owner": "BetterInstincts",
-  "source_main_sha": "dd3e709bca260a1df8d981d86e77762e7e0445f0",
+  "source_main_sha": "ec4636f2971e95b0025ba23efbdd45495a66db20",
   "goal": "Shared, extensible semantics for better game-native autonomy: six needs and sustainable finances first, concurrent goal coordination and continuity across situations, with player authority and game-safe evidence gates.",
   "authority": "docs/DOCTRINE.md and AGENTS.md govern; this ontology references rather than replaces existing contract owners.",
   "namespaces": {
@@ -13,7 +13,9 @@
     "learning": "OUTCOME,REVIEWED_JUDGMENT,LEARNING_MODEL",
     "governance": "HOST_SESSION,SAVE_SLOT,INCIDENT,PROOF_RECEIPT,GAME_PROCESS_INSTANCE,STARTUP_SAVE_TARGET,MISSING_REPOSITORY_LOGIC",
     "orchestration": "SITUATION,DOMAIN_CAPABILITY,GOAL_THREAD,ACTIVITY,RESOURCE_CLAIM,TIME_WINDOW,CONTINGENCY,INTERRUPTION,RESUME_CONDITION,MECHANIC_PATH,COORDINATION_CYCLE",
-    "navigation": "NAVIGATION_SCOPE,NAVIGATION_REGION,NAVIGATION_PASSAGE,NAVIGATION_FRONTIER,NAVIGATION_INTENT,NAVIGATION_PROGRESS,NAVIGATION_STALL,NAVIGATION_RECOVERY"
+    "navigation": "NAVIGATION_SCOPE,NAVIGATION_REGION,NAVIGATION_PASSAGE,NAVIGATION_FRONTIER,NAVIGATION_INTENT,NAVIGATION_PROGRESS,NAVIGATION_STALL,NAVIGATION_RECOVERY",
+    "privacy": "OPERATOR_LOCAL_PROFILE,PRIVATE_PROFILE_DATA,CREDENTIAL_VAULT,EXTERNAL_AUTHORITY_CLAIM,OPERATOR_CONSENT,PUBLICATION_ADMISSION,SOVEREIGNTY_HOLD",
+    "engineering": "SOURCE_PROVENANCE,FEATURE_CAPABILITY,MOD_ARTIFACT_CANDIDATE,WORKFLOW_GRADUATION,ONTOLOGY_REVISION"
   },
   "evidence_states": [
     "UNKNOWN",
@@ -437,6 +439,91 @@
       "kind": "evidence",
       "definition": "A required startup stage performed or to be performed by a human or agent outside repository automation, with the owning module and explicit evidence in the launch receipt.",
       "canonical_owner": "scripts/launch_receipt.py"
+    },
+    "OPERATOR_LOCAL_PROFILE": {
+      "kind": "privacy_context",
+      "definition": "Operator-controlled local installation data and private personal evidence; distinct from a Sim profile, game save and public repository.",
+      "canonical_owner": "contracts/installation-profiles.v1.json"
+    },
+    "PRIVATE_PROFILE_DATA": {
+      "kind": "privacy_data",
+      "definition": "Identity, behavior, personal preferences, decisions, recordings and derived reconstructable information restricted to the local profile; unknown classification is restricted.",
+      "canonical_owner": "docs/adr/0013-sovereign-cumulative-ontology.md"
+    },
+    "CREDENTIAL_VAULT": {
+      "kind": "privacy_boundary",
+      "definition": "OS-backed secret storage separate from ordinary profile data; credential use for authorized authentication never permits credential publication.",
+      "canonical_owner": "docs/adr/0013-sovereign-cumulative-ontology.md"
+    },
+    "EXTERNAL_AUTHORITY_CLAIM": {
+      "kind": "governance_claim",
+      "definition": "External request, terms, plugin or organizational demand with claimed origin, authenticated applicability, scope and effect; connection is not consent.",
+      "canonical_owner": "docs/adr/0013-sovereign-cumulative-ontology.md"
+    },
+    "OPERATOR_CONSENT": {
+      "kind": "authority",
+      "definition": "Explicit purpose-, data-, destination- and time-scoped authorization that is revocable; no implied consent from provider use, gameplay, learning, or installation.",
+      "canonical_owner": "docs/adr/0013-sovereign-cumulative-ontology.md"
+    },
+    "PUBLICATION_ADMISSION": {
+      "kind": "authority",
+      "definition": "Independent default-deny decision for an exact outbound effect, payload and destination with classified provenance and verified protection; never inferred from a game or agent permit.",
+      "canonical_owner": "docs/adr/0013-sovereign-cumulative-ontology.md"
+    },
+    "SOVEREIGNTY_HOLD": {
+      "kind": "governance_state",
+      "definition": "Stop the affected external effect on unknown or conflicting authority, privacy, consent or enforcement; preserve safe local work and honor binding law and platform restrictions.",
+      "canonical_owner": "docs/adr/0013-sovereign-cumulative-ontology.md"
+    },
+    "SOURCE_PROVENANCE": {
+      "kind": "evidence",
+      "definition": "Repository path, exact source revision or blob, origin, evidence class, scope and owner; source evidence never implies runtime adoption.",
+      "canonical_owner": "docs/VALIDATION.md"
+    },
+    "PLAYER_DEMONSTRATION": {
+      "kind": "learning_evidence",
+      "definition": "Consented, bounded, game-scoped semantic player action with actor, context, attribution and independent outcome; never raw desktop capture or authority.",
+      "canonical_owner": "betterinstincts/player_learning.py"
+    },
+    "LEARNED_SKILL_CANDIDATE": {
+      "kind": "learning_model",
+      "definition": "A reviewed generalizable advisory strategy derived from qualified demonstrations; local personal evidence remains private and an adopted skill is not an effect permit.",
+      "canonical_owner": "contracts/judgment-learning.v1.json"
+    },
+    "DECISION_MODEL": {
+      "kind": "model",
+      "definition": "Bounded policy or mathematical evaluator with input evidence, feasibility constraints, calibration and falsifiers; distinguish model, recommendation, execution and measured result.",
+      "canonical_owner": "contracts/decision-horizon.v1.json"
+    },
+    "TRANSITION_FORECAST": {
+      "kind": "model",
+      "definition": "Qualified conditional state-transition estimate, with sample support and calibration; no deterministic outcome inferred.",
+      "canonical_owner": "contracts/markov-transition.v1.json"
+    },
+    "NATIVE_GAME_SIGNATURE": {
+      "kind": "evidence",
+      "definition": "Exact-build native tuning or script identifier and verified provenance, independent of observed UI label and current authorization.",
+      "canonical_owner": "contracts/native-gameplay-authority.v1.json"
+    },
+    "FEATURE_CAPABILITY": {
+      "kind": "extensibility",
+      "definition": "Named product capability with owner and separate source, candidate, integrated, installed and observed proof; planned Atlas is not installed.",
+      "canonical_owner": "docs/adr/0013-sovereign-cumulative-ontology.md"
+    },
+    "MOD_ARTIFACT_CANDIDATE": {
+      "kind": "extensibility",
+      "definition": "A proposed versioned native mod artifact with source, compatibility, dependencies and provenance; candidate registry/manager work is not mainline implementation.",
+      "canonical_owner": "docs/adr/0013-sovereign-cumulative-ontology.md"
+    },
+    "WORKFLOW_GRADUATION": {
+      "kind": "governance_process",
+      "definition": "Evidence-qualified movement of repeated agent work into a reusable deterministic module or reviewed decision model, without inheriting wider authority.",
+      "canonical_owner": "docs/adr/0013-sovereign-cumulative-ontology.md"
+    },
+    "ONTOLOGY_REVISION": {
+      "kind": "governance_context",
+      "definition": "Versioned cumulative semantic graph and exact Git blob; historical consultations remain bound to their original revision, fresh work uses the active graph.",
+      "canonical_owner": "docs/adr/0013-sovereign-cumulative-ontology.md"
     }
   },
   "relations": [
@@ -934,6 +1021,126 @@
       "from": "FALLBACK_EFFECT_TRACE",
       "predicate": "CANNOT_IMPERSONATE",
       "to": "NATIVE_RESOLUTION_PROOF"
+    },
+    {
+      "from": "OPERATOR_LOCAL_PROFILE",
+      "predicate": "CONTAINS_RESTRICTED",
+      "to": "PRIVATE_PROFILE_DATA"
+    },
+    {
+      "from": "CREDENTIAL_VAULT",
+      "predicate": "SEPARATE_FROM",
+      "to": "OPERATOR_LOCAL_PROFILE"
+    },
+    {
+      "from": "EXTERNAL_AUTHORITY_CLAIM",
+      "predicate": "DOES_NOT_GRANT",
+      "to": "OPERATOR_CONSENT"
+    },
+    {
+      "from": "EXTERNAL_AUTHORITY_CLAIM",
+      "predicate": "MAY_REQUIRE",
+      "to": "SOVEREIGNTY_HOLD"
+    },
+    {
+      "from": "OPERATOR_CONSENT",
+      "predicate": "NECESSARY_NOT_SUFFICIENT_FOR",
+      "to": "PUBLICATION_ADMISSION"
+    },
+    {
+      "from": "PRIVATE_PROFILE_DATA",
+      "predicate": "RESTRICTS",
+      "to": "PUBLICATION_ADMISSION"
+    },
+    {
+      "from": "CONTROL_PERMIT",
+      "predicate": "DOES_NOT_GRANT",
+      "to": "PUBLICATION_ADMISSION"
+    },
+    {
+      "from": "PUBLICATION_ADMISSION",
+      "predicate": "REQUIRES",
+      "to": "SOURCE_PROVENANCE"
+    },
+    {
+      "from": "SOVEREIGNTY_HOLD",
+      "predicate": "BLOCKS_AFFECTED",
+      "to": "PUBLICATION_ADMISSION"
+    },
+    {
+      "from": "PLAYER_DEMONSTRATION",
+      "predicate": "REQUIRES",
+      "to": "OPERATOR_CONSENT"
+    },
+    {
+      "from": "PLAYER_DEMONSTRATION",
+      "predicate": "REQUIRES",
+      "to": "OUTCOME"
+    },
+    {
+      "from": "PLAYER_DEMONSTRATION",
+      "predicate": "MAY_SUPPORT",
+      "to": "LEARNED_SKILL_CANDIDATE"
+    },
+    {
+      "from": "LEARNED_SKILL_CANDIDATE",
+      "predicate": "DOES_NOT_GRANT",
+      "to": "CONTROL_PERMIT"
+    },
+    {
+      "from": "LEARNED_SKILL_CANDIDATE",
+      "predicate": "MAY_INFORM",
+      "to": "DECISION_MODEL"
+    },
+    {
+      "from": "TRANSITION_FORECAST",
+      "predicate": "MAY_INFORM",
+      "to": "DECISION_MODEL"
+    },
+    {
+      "from": "DECISION_MODEL",
+      "predicate": "PROPOSES",
+      "to": "ACTION_PROPOSAL"
+    },
+    {
+      "from": "NATIVE_GAME_SIGNATURE",
+      "predicate": "REQUIRES",
+      "to": "SOURCE_PROVENANCE"
+    },
+    {
+      "from": "NATIVE_GAME_SIGNATURE",
+      "predicate": "DOES_NOT_ESTABLISH",
+      "to": "NATIVE_MECHANIC_EVIDENCE"
+    },
+    {
+      "from": "FEATURE_CAPABILITY",
+      "predicate": "REQUIRES",
+      "to": "PROOF_RECEIPT"
+    },
+    {
+      "from": "MOD_ARTIFACT_CANDIDATE",
+      "predicate": "MAY_IMPLEMENT",
+      "to": "FEATURE_CAPABILITY"
+    },
+    {
+      "from": "WORKFLOW_GRADUATION",
+      "predicate": "MAY_IMPROVE",
+      "to": "FEATURE_CAPABILITY"
+    },
+    {
+      "from": "WORKFLOW_GRADUATION",
+      "predicate": "DOES_NOT_GRANT",
+      "to": "CONTROL_PERMIT"
+    },
+    {
+      "from": "ONTOLOGY_REVISION",
+      "predicate": "REQUIRES",
+      "to": "SOURCE_PROVENANCE"
+    },
+    {
+      "from": "ONTOLOGY_REVISION",
+      "predicate": "GOVERNS",
+      "to": "FEATURE_CAPABILITY"
     }
   ],
   "invariants": [
@@ -1412,6 +1619,80 @@
         "contracts/launch-journey.v1.json",
         "scripts/launch_receipt.py"
       ]
+    },
+    {
+      "id": "BI-ONT-055",
+      "term": "LOCAL_PROFILE_SOVEREIGNTY",
+      "rule": "Private identity, behavior, personal training data and derived reconstructable data stay local; public Git, telemetry, model training and external providers receive no such data. Unknown classification denies egress.",
+      "owned_by": [
+        "contracts/installation-profiles.v1.json",
+        "docs/adr/0013-sovereign-cumulative-ontology.md"
+      ]
+    },
+    {
+      "id": "BI-ONT-056",
+      "term": "EXTERNAL_AUTHORITY_NON_SUBSTITUTION",
+      "rule": "External affiliation, contract terms, connection, credential or provider preference never silently grants profile access or changes operator governance. Respect binding law/platform/safety and actual permissions; hold the affected effect rather than evade constraints.",
+      "owned_by": [
+        "docs/adr/0013-sovereign-cumulative-ontology.md",
+        "docs/DOCTRINE.md"
+      ]
+    },
+    {
+      "id": "BI-ONT-057",
+      "term": "INDEPENDENT_PUBLICATION_ADMISSION",
+      "rule": "Publication requires destination- and payload-specific verified provenance, allowed class and independent admission; game authority, player consent to learning, and authenticated transport do not imply publication. Revocation stops affected future effects.",
+      "owned_by": [
+        "docs/adr/0013-sovereign-cumulative-ontology.md",
+        "docs/VALIDATION.md"
+      ]
+    },
+    {
+      "id": "BI-ONT-058",
+      "term": "LOCAL_LEARNING_NON_AUTHORITY",
+      "rule": "A demonstration is opt-in, game-scoped, attributed, independently outcome-qualified; local private evidence never becomes external training, and candidate skill confidence is not execution authority.",
+      "owned_by": [
+        "betterinstincts/player_learning.py",
+        "contracts/judgment-learning.v1.json",
+        "docs/adr/0013-sovereign-cumulative-ontology.md"
+      ]
+    },
+    {
+      "id": "BI-ONT-059",
+      "term": "SOURCE_PROOF_DIMENSIONS",
+      "rule": "Pin canonical path, exact revision, owner and provenance; candidate, merged, installed, live observation and independent certification are separate; no feature or mod may borrow another artifact's proof.",
+      "owned_by": [
+        "docs/VALIDATION.md",
+        "docs/adr/0013-sovereign-cumulative-ontology.md"
+      ]
+    },
+    {
+      "id": "BI-ONT-060",
+      "term": "MODEL_QUALIFICATION",
+      "rule": "Decision models retain hard feasibility, context, calibration, uncertainty and independent outcome evidence; unsupported forecasts abstain or use established fallback, and no output confers effect authority.",
+      "owned_by": [
+        "contracts/decision-horizon.v1.json",
+        "contracts/markov-transition.v1.json"
+      ]
+    },
+    {
+      "id": "BI-ONT-061",
+      "term": "CUMULATIVE_ONTOLOGY",
+      "rule": "Preserve the revision 12 concept, relationship and invariant floor and historic consultation blob references; current operations consult the active blob. A stale candidate requires reconciliation, not relabeling.",
+      "owned_by": [
+        "scripts/check_ontology.py",
+        "scripts/semantic_preflight.py",
+        "docs/adr/0013-sovereign-cumulative-ontology.md"
+      ]
+    },
+    {
+      "id": "BI-ONT-062",
+      "term": "FEATURE_AND_WORKFLOW_OWNERSHIP",
+      "rule": "Feature, mod and workflow status distinguish existing mainline owners from unmerged candidates; deterministic graduation cannot widen authority or silently displace original domain owner.",
+      "owned_by": [
+        "docs/adr/0013-sovereign-cumulative-ontology.md",
+        "docs/AGENT_OPERATING_RULES.md"
+      ]
     }
   ],
   "interpretation_rules": [
@@ -1430,7 +1711,10 @@
     "Lot-floor-map ADJACENT and camera direction hints are descriptive spatial observations, not Sim route evidence. NAVIGATION_PASSAGE requires a separately verified, explicitly scoped walkable transition.",
     "A deterministic household navigation suggestion is not permission for mouse, keyboard, save or game effects; a stalled or human-interrupted route must preserve intent and abstain.",
     "An early Bluetooth Mouse label or appearance code 962 cannot distinguish multiple nearby mice or prove stable endpoint identity. A later full name requires temporal correlation; transition mechanism remains UNKNOWN until traced.",
-    "A static source guard and repository-local agent hook are independent evidence states; neither makes a game agent the Windows repair authority or intercepts unadopted external tools."
+    "A static source guard and repository-local agent hook are independent evidence states; neither makes a game agent the Windows repair authority or intercepts unadopted external tools.",
+    "Local learning consent, game authority, external authentication and publication admission are four independent dimensions.",
+    "Source existence and candidate feature ownership do not prove installation, enforcement or gameplay.",
+    "External terms are authority claims to evaluate, not permission to expose the operator's local profile."
   ],
   "mutation_consultation": {
     "trigger": "Before drafting behavior-changing prototypes, tuning, agent plans, host click paths or learning-policy mutations; then repeat during review and before merge.",
@@ -1567,5 +1851,30 @@
     ],
     "bluetooth_identity_owner": "contracts/peripheral-authority.v1.json#bluetooth_identity",
     "executable_perimeter_owner": "scripts/check_peripheral_boundary.py"
+  },
+  "revision_provenance": {
+    "prior_revision": 12,
+    "prior_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+    "base_main_commit": "ec4636f2971e95b0025ba23efbdd45495a66db20",
+    "issue": 381,
+    "upstream_owners": [
+      "https://github.com/EndeavorEverlasting/Moonwake/issues/1127",
+      "https://github.com/EndeavorEverlasting/Moonwake/issues/1025"
+    ],
+    "method_sources": {
+      "domain_modeling": "310b16e0b7147a1f566921273829574c11e02b39",
+      "codebase_design": "3f63c8146dd2604b419c929e9876b90c30d410e9",
+      "improve_codebase_architecture": "db3607813c0ed43f546253376f7389a091f39ca7"
+    },
+    "source_status": {
+      "profile": "main: contracts/installation-profiles.v1.json",
+      "learning": "main: betterinstincts/player_learning.py, betterinstincts/host_listener.py; BIB expansion #371/#373/#376 candidate",
+      "privacy": "policy adoption; #377/#380 and unmerged PR #379 own implementation and historical remediation",
+      "native": "main: contracts/native-gameplay-authority.v1.json",
+      "math": "main: contracts/decision-horizon.v1.json and contracts/markov-transition.v1.json",
+      "mod_manager": "candidate #356/#364/#366 PRs #357/#365/#367/#370",
+      "atlas": "candidate #358/#362 PRs #359/#363",
+      "workflow": "candidate #349/#350 PR #351"
+    }
   }
 }
