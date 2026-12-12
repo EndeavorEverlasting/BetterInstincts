@@ -64,7 +64,7 @@
     "python -m scripts.check_human_sovereignty --json",
     "python -m scripts.check_peripheral_boundary",
     "python -m unittest discover -s tests -v",
-    "python -m scripts.satisfaction_servo_care points --input-json \"{\\\"actor_ref\\\":\\\"sim:one\\\",\\\"target_points\\\":10000,\\\"game_build\\\":\\\"patch:local-unverified\\\",\\\"now\\\":110,\\\"player_requested\\\":true,\\\"observed\\\":{\\\"actor_ref\\\":\\\"sim:one\\\",\\\"game_build\\\":\\\"patch:local-unverified\\\",\\\"source\\\":\\\"EA_NATIVE\\\",\\\"capture_ref\\\":\\\"capture:before\\\",\\\"observed_at\\\":100,\\\"points\\\":500}}\"  # MOCK receipt only; not a game proof"
+    "python -m scripts.satisfaction_servo_care points --input-json '{\"actor_ref\":\"sim:one\",\"target_points\":10000,\"game_build\":\"patch:local-unverified\",\"now\":110,\"player_requested\":true,\"observed\":{\"actor_ref\":\"sim:one\",\"game_build\":\"patch:local-unverified\",\"source\":\"EA_NATIVE\",\"capture_ref\":\"capture:before\",\"observed_at\":100,\"points\":500}}'  # SYNTHETIC receipt, NOT a native game observation"
   ],
   "execution_order": [
     "Resolve current MoonWake Eleventh Gear Walker from active AGENTS.md and prompt resolver, never cached meanings. Reconcile existing local worktree/writers/branches; isolate changes, no force/reset.",
