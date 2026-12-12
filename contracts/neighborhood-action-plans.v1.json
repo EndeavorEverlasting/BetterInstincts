@@ -1,0 +1,65 @@
+{
+  "schema": "betterinstincts.neighborhood-action-plans/v1",
+  "owner_issue": 390,
+  "revision": 1,
+  "source_owner": "betterinstincts/neighborhood_action_plans.py",
+  "integration_inputs": [
+    "betterinstincts.domain-cascade-result/v1",
+    "betterinstincts semantic household goal threads",
+    "betterinstincts.nap-observation/v1"
+  ],
+  "gameplay_status": "OFFLINE_EVALUATE_ONLY",
+  "voting_window_default": {
+    "open": "FRI 08:00",
+    "close": "MON 18:00",
+    "clock": "IN_GAME_CLOCK",
+    "evidence": "observed operator screenshot and external guide; local exact-EA-build still unbound",
+    "source_url": "https://ftp.carls-sims-4-guide.com/expansionpacks/ecolifestyle/neighborhood-action-plans.php"
+  },
+  "machine_states": [
+    "PLAYER_FIRST",
+    "PACK_UNAVAILABLE_OR_UNKNOWN",
+    "EXACT_BUILD_REQUIRED",
+    "IDENTITY_SCOPE_REQUIRED",
+    "NEIGHBORHOOD_REOBSERVE",
+    "GAME_CLOCK_REOBSERVE",
+    "PREPARE_FOR_NEXT_VOTING_WINDOW",
+    "NO_EVIDENCE_BACKED_UNIQUE_GOAL_ALIGNMENT",
+    "OPT_IN_REQUIRED",
+    "NATIVE_VOTING_WINDOW_UNVERIFIED",
+    "SIM_ELIGIBILITY_UNVERIFIED",
+    "PAUSED_OR_UNKNOWN_GAME",
+    "RECONCILE_PRIOR_VOTE_FIRST",
+    "NAP_CAPACITY_UNVERIFIED",
+    "NAP_CAPACITY_FULL_REPEAL_REVIEW",
+    "INFLUENCE_BUDGET_UNVERIFIED",
+    "NATIVE_VOTE_COST_UNVERIFIED",
+    "PRESERVE_INFLUENCE_RESERVE",
+    "RECOMMENDED_NATIVE_VOTE_REVIEW"
+  ],
+  "nonnegotiable": [
+    "No vote dispatch from source policy; dispatch_authorized false",
+    "No native effect or live acceptance inferred from offline planner",
+    "Never spend all Influence unless explicitly governed and independently admitted",
+    "Never optimize away player-owned aspirations, leisure or queues",
+    "One native vote per source-verified admitted effect; unknown readback holds",
+    "No automatic change to NPC voting, account, OS settings or save files",
+    "Exact EA build and pack/source signature before native implementation",
+    "No independent or duplicate house/goal scheduler",
+    "Preserve BI-002 priority and opt-in boundaries"
+  ],
+  "post_vote": {
+    "success": "one native ACK, distinct before/after, one vote tally increase and exact currency delta",
+    "unknown": "HOLD_NO_REPLAY",
+    "result": "winner/enacted NAP and behavior changes need independent post-window observation"
+  },
+  "native_successor": {
+    "source_issue": 376,
+    "brain_issue": 371,
+    "live_cert_issue": 390,
+    "kind": "EA_TUNING_OR_EA_SCRIPT_AFTER_INSTALLED_SOURCE_PROOF",
+    "install_status": "NOT_OBSERVED",
+    "independent_review": "REQUIRED"
+  },
+  "strangler_maturity": "CODED_AND_OFFLINE_TESTED_ONLY"
+}
