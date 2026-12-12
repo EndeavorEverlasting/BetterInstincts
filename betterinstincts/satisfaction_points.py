@@ -56,6 +56,7 @@ def plan_satisfaction_target(
         "schema": SCHEMA, "actor_ref": actor_ref, "game_build": game_build,
         "target_points": target, "current_points": None, "delta": None,
         "suggested_command": None, "effect_authorized": False,
+        "observation_capture_ref": None, "observation_timestamp": None,
         "proof_ceiling": "OFFLINE_ADVISORY_NOT_NATIVE_EFFECT_OR_GAME_CERTIFICATION",
     }
     if player_requested is not True:
@@ -73,7 +74,9 @@ def plan_satisfaction_target(
     if stamp > now or now - stamp > MAX_OBSERVATION_AGE:
         return {**base, "state": "OBSERVATION_STALE"}
     current = _points(observed.get("points"), "OBSERVED_POINTS")
-    base.update(current_points=current, delta=target - current)
+    base.update(current_points=current, delta=target - current,
+                observation_capture_ref=observed["capture_ref"],
+                observation_timestamp=stamp)
     if target == current:
         return {**base, "state": "ALREADY_AT_TARGET"}
     if native_exact_set_verified is True and _ref(native_source_ref):
@@ -116,7 +119,9 @@ def verify_satisfaction_outcome(
             or not math.isfinite(now) or stamp > now or now - stamp > MAX_OBSERVATION_AGE):
         return {"state": "RECONCILE_UNKNOWN", "verified": False}
     first = plan.get("observation_capture_ref")
-    if first and first == observed["capture_ref"]:
+    if (first and first == observed["capture_ref"]
+            or type(plan.get("observation_timestamp")) in (int, float)
+            and stamp <= plan["observation_timestamp"]):
         return {"state": "REPLAYED_CAPTURE", "verified": False}
     try:
         amount = _points(observed.get("points"), "OUTCOME_POINTS")
