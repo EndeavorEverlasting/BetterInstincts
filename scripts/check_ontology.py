@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -300,6 +301,19 @@ def require_active_branch_consultation(base: str, ontology: dict, mutated: list[
         raise ValueError("ACTIVE_BRANCH_RECONSULTATION_REQUIRED:" + ",".join(sorted(missing)))
 
 
+
+def validate_active_workflow_consultation_refs(root: Path = ROOT) -> None:
+    """Reject stale literal operational receipts without rewriting historical audits."""
+    for path in sorted((root / ".github/workflows").glob("*.y*ml")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.lstrip().startswith("#") or "scripts.semantic_preflight" not in line:
+                continue
+            match = re.search(r"--consultation\s+['\"]?(contracts/consultations/[^\s'\"]+\.json)", line)
+            if match is None:
+                raise ValueError("WORKFLOW_PREFLIGHT_RECEIPT_NOT_STATICALLY_RESOLVED:" + path.name)
+            require_current_consultation(read_json(root / match.group(1)), root)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-ref", default=None, help="PR base commit to audit temporal consultation order")
@@ -309,6 +323,7 @@ def main() -> int:
         data = read_json(ROOT / ONTOLOGY)
         validate_ontology(data)
         validate_revision_guard(data)
+        validate_active_workflow_consultation_refs()
         if args.consultation:
             validate_consultation(read_json(ROOT / args.consultation), data, [])
         if args.base_ref:

@@ -1,6 +1,8 @@
 import copy
 from unittest.mock import patch
 import json
+import tempfile
+from pathlib import Path
 import unittest
 from scripts.check_ontology import (ROOT, ONTOLOGY, active_ontology_blob, read_json, require_current_consultation, validate_revision_guard, REVISION_12_FLOOR_BLOB, require_active_branch_consultation)
 
@@ -53,3 +55,18 @@ class CumulativeOntologyTests(unittest.TestCase):
         with patch("scripts.check_ontology.git", return_value=json.dumps(earlier)):
             with self.assertRaisesRegex(ValueError, "ONTOLOGY_CHANGED_WITHOUT_REVISION"):
                 require_active_branch_consultation("base", self.data, [])
+
+    def test_stale_operational_workflow_reference(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ".github/workflows").mkdir(parents=True)
+            (root / "contracts/consultations").mkdir(parents=True)
+            (root / ONTOLOGY).write_text(json.dumps(self.data), encoding="utf-8")
+            manifest = root / "contracts/consultations/historical.json"
+            manifest.write_text(json.dumps({"ontology_blob_sha": REVISION_12_FLOOR_BLOB}), encoding="utf-8")
+            workflow = root / ".github/workflows/test.yml"
+            workflow.write_text("run: python -m scripts.semantic_preflight --consultation contracts/consultations/historical.json --operation offline_experiment", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "STALE_ONTOLOGY_CONSULTATION"):
+                validate_active_workflow_consultation_refs(root)
+            workflow.write_text("run: python -m scripts.check_ontology --consultation contracts/consultations/historical.json", encoding="utf-8")
+            validate_active_workflow_consultation_refs(root)
