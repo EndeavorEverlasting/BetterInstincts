@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
-from betterinstincts.household_skill_max import SCHEMA
+from betterinstincts.household_skill_max import SCHEMA, SKILL_CATALOG_SCHEMA, audit_skill_catalog
 from betterinstincts.installation_profiles import set_launch_preferences
 from betterinstincts.installed_player_runtime import MANIFEST, start_installed
 from tests.test_portrait_handoff import ANNA, BEA, CAM, ROSTER, frame
@@ -287,3 +287,106 @@ class HouseholdSkillMaxTests(unittest.TestCase):
         fresh = self.current(4, playing=True)
         self.assertEqual(self.cycle(self.current(3, playing=True), fresh), "QUEUED")
         self.adapter.submit.assert_called_once_with("buy-material", fresh)
+
+
+
+class SkillCatalogAuditTests(unittest.TestCase):
+    """Synthetic screenshots and native packets, never live Sims evidence."""
+
+    def setUp(self):
+        self.scope = {"game_build": "1.128.90.1030", "run": "lab-run", "save": "lab-save",
+                      "household": "lab-house", "actor": "lab-sim", "capture": "frame-one"}
+
+    def row(self, skill, level, cap, **overrides):
+        return {"skill_id": skill, "level": level, "cap": cap, "eligible": True,
+                "mastered": level == cap, **overrides}
+
+    def packet(self, rows, **overrides):
+        data = {"schema": SKILL_CATALOG_SCHEMA, "origin": "HUD_REVIEW",
+                "catalog_complete": True, "rows": rows, **self.scope}
+        data.update(overrides)
+        return data
+
+    def audit(self, rows, expected, **overrides):
+        return audit_skill_catalog(self.packet(rows, **overrides),
+                                   scope=self.scope, expected_skill_ids=expected)
+
+    def test_dancing_five_is_complete_entomology_one_of_five_is_not(self):
+        found = self.audit([self.row("dancing", 5, 5), self.row("entomology", 1, 5)],
+                           ["dancing", "entomology"])
+        self.assertEqual(found.status, "SKILLS_NEED_PROGRESSION")
+        self.assertEqual(found.mastered, ("dancing",))
+        self.assertEqual(found.below_cap, (("entomology", 1, 5),))
+        self.assertEqual((found.expected, found.observed), (2, 2))
+        self.assertIsNone(found.action_permit)
+
+    def test_screenshot_scrollbar_never_proves_full_catalog(self):
+        visible = ("acting", "apothecary", "archaeology", "baking", "charisma",
+                   "comedy", "cooking", "dj_mixing", "dancing", "fabrication",
+                   "fishing", "fitness", "flower_arranging", "gardening",
+                   "gourmet_cooking", "guitar", "handiness", "herbalism")
+        rows = [self.row(skill, 5 if skill == "dancing" else 10,
+                         5 if skill == "dancing" else 10) for skill in visible]
+        rows.append(self.row("entomology", 1, 5))
+        found = self.audit(rows, visible + ("entomology", "offscreen"),
+                           catalog_complete=False)
+        self.assertEqual((len(found.mastered), found.below_cap), (18, (("entomology", 1, 5),)))
+        self.assertEqual(found.unknown, ("offscreen",))
+        self.assertEqual(found.status, "SKILL_CATALOG_PARTIAL")
+        self.assertIsNone(found.action_permit)
+
+    def test_falsely_complete_catalog_with_missing_row_is_incomplete(self):
+        found = self.audit([self.row("dancing", 5, 5)], ["dancing", "entomology"])
+        self.assertEqual(found.status, "SKILL_CATALOG_INCOMPLETE")
+        self.assertEqual(found.unknown, ("entomology",))
+
+    def test_unknown_identity_stale_capture_and_wrong_schema_abstain(self):
+        for override in ({"actor": "wrong"}, {"capture": "stale"},
+                         {"game_build": "another-build"}, {"schema": "other"}):
+            self.assertEqual(self.audit([self.row("dancing", 5, 5)],
+                                        ["dancing"], **override).status,
+                             "SKILL_CATALOG_UNQUALIFIED")
+
+    def test_duplicate_unregistered_or_malformed_skill_id_rejected(self):
+        base = [self.row("dancing", 5, 5)]
+        for rows, expected in ((base + base, ["dancing"]),
+                               (base, ["dancing", "dancing"]),
+                               (base + [self.row("unknown", 1, 5)], ["dancing"]),
+                               (base, [""])):
+            self.assertEqual(self.audit(rows, expected).status, "SKILL_CATALOG_UNQUALIFIED")
+
+    def test_invalid_cap_boolean_level_and_conflicting_mastery_abstain(self):
+        for row in (self.row("entomology", 1, 5, mastered=True),
+                    self.row("entomology", True, 5),
+                    self.row("entomology", 6, 5),
+                    self.row("entomology", 1, 0)):
+            found = self.audit([row], ["entomology"])
+            self.assertEqual(found.status, "SKILL_CATALOG_INCOMPLETE")
+            self.assertEqual(found.unknown, ("entomology",))
+
+    def test_pack_and_age_ineligible_are_not_credited_as_mastered(self):
+        rows = [{"skill_id": "missing_pack", "eligible": False, "reason": "PACK_UNAVAILABLE"},
+                {"skill_id": "age_locked", "eligible": False, "reason": "LIFE_STAGE_UNAVAILABLE"}]
+        found = self.audit(rows, ["missing_pack", "age_locked"])
+        self.assertEqual(found.status, "NO_ELIGIBLE_SKILLS")
+        self.assertEqual(found.unavailable, ("missing_pack", "age_locked"))
+        self.assertEqual(found.mastered, ())
+
+    def test_uncorroborated_ineligibility_is_unknown(self):
+        found = self.audit([{"skill_id": "entomology", "eligible": False}],
+                           ["entomology"])
+        self.assertEqual(found.unknown, ("entomology",))
+        self.assertEqual(found.status, "SKILL_CATALOG_INCOMPLETE")
+
+    def test_level_fifteen_and_all_mastered_use_real_caps(self):
+        self.assertEqual(self.audit([self.row("lore", 10, 15)], ["lore"]).below_cap,
+                         (("lore", 10, 15),))
+        found = self.audit([self.row("lore", 15, 15)], ["lore"])
+        self.assertEqual(found.status, "ALL_ELIGIBLE_SKILLS_MASTERED")
+
+    def test_even_native_packet_cannot_grant_input_or_skill_cheats(self):
+        found = self.audit([self.row("entomology", 1, 5)], ["entomology"],
+                           origin="EA_NATIVE", save_kind="LAB_DISPOSABLE",
+                           allow_cheats=True, mode="EXPLICIT_SKILL_MAX")
+        self.assertIsNone(found.action_permit)
+        self.assertEqual(found.status, "SKILLS_NEED_PROGRESSION")
