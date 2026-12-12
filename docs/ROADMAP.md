@@ -1,3 +1,7 @@
+## 2026-12-12 — Native Neighborhood Action Plan household integration (#390)
+
+Promote this week's deterministic NAP planning advisory into a reversible, opt-in native Eco Lifestyle mechanism only after #376 exact-build game package inspection. On the authorized disposable lab: verify in-game Friday 08:00–Monday 18:00 boundaries, exact active plan and actor scope, source-resolved voting effect, 10-point cost or patched equivalent, one counted vote and no unknown-effect replay, real winner/enactment, subsequent household behavioral effects, player override, and uninstall rollback. Preserve household needs, leisure, preferences and BI-002 priority. Do not mark source PRs or synthetic tests as game certification. See [NAP lifecycle](NEIGHBORHOOD_ACTION_PLANS.md).
+
 ## 2026-11-29 — Qualify Markov transition evidence
 
 Use the [Markov transition contract](MARKOV_TRANSITION.md) with the existing Bellman/KKT/GP mechanism. Verify a bounded producer using independently observed, disjoint chronological training/holdout counts and scoped current-state evidence; benchmark decision quality and computation before promotion. Preserve all existing history, hard feasibility, player priority and save guards. Native integration and game proof stay under #171 and do not replace BI-002's hunger trial.
