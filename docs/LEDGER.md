@@ -2593,3 +2593,7 @@ gameplay, Save As, native-mod ACK or graceful game exit.
 The parent stays active until independent bounded Windows host proof and
 appropriate merge/readback. No save, game or device mutations were made by
 this source-governance correction.
+
+## 2026-12-12 | Native career reconciliation (#389)
+
+Installed script inspection on Windows build 1.121.361.1020 distinguishes attendance from a retained rabbit-hole ID. Career service and an opt-in host-listener helper classify supplied contradictions without returning a permit. Exact effective career tuning, authorized disposable reproduction, safe cleanup/re-entry, one wage settlement and rollback remain open. See [career performance](CAREER_PERFORMANCE.md#native-shift-reconciliation).

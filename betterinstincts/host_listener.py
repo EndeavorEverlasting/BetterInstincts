@@ -1529,3 +1529,17 @@ def plan_learned_traversal(
         # Corruption never promotes a prediction; retain base verified edges.
         supplied["traversal_cost_model"] = None
     return plan_household_navigation(supplied)
+
+
+def assess_native_shift(session_id: str, scope, attendance, presence, *, now_epoch_ms: int) -> dict:
+    """Route one supplied career observation through an existing opted-in listener."""
+    from betterinstincts.career_service import assess_shift_reconciliation
+
+    if status(session_id).get("state") != "ACTIVE":
+        raise HostListenerError("SESSION_NOT_ACTIVE")
+    if not isinstance(scope, Mapping) or scope.get("session_ref") != session_id:
+        return {"state": "SHIFT_SCOPE_UNVERIFIED", "control_permit": None}
+    return {
+        "state": assess_shift_reconciliation(scope, attendance, presence, now_epoch_ms=now_epoch_ms),
+        "control_permit": None,
+    }

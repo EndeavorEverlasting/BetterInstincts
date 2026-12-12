@@ -3,6 +3,15 @@
   "version": 1,
   "authority": "docs/CAREER_SERVICE.md",
   "proof_ceiling": "HOST_CAREER_MICROSYSTEM_TANDEM_NOT_DAEMON_NOT_BI006_CERT",
+  "shift_reconciliation": {
+    "successor_issue": 389,
+    "brain_issue": 371,
+    "signature_owner_issue": 376,
+    "game_build": "1.121.361.1020",
+    "source_evidence": "docs/CAREER_PERFORMANCE.md#native-shift-reconciliation",
+    "strangler_maturity": "TESTED",
+    "effect_enabled": false
+  },
   "design_brief": {
     "subject": "Async career microsystem that tracks teen High School Student daily homework alongside need services",
     "audience": "local host agents that otherwise forget career panel duties while needs dominate",

@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 from typing import Mapping, Optional, Sequence
 
+from betterinstincts.career_decisions import _ref
 from betterinstincts.career_drafting import evaluate_drafting
 from betterinstincts.eco_resource_cycle import plan_eco_fabrication
 from betterinstincts.scenario_goals import ScenarioGoalsError, evaluate_scenario_turn
@@ -562,3 +563,48 @@ def reconcile_career_event_turn(
     """Career-native response, effect and resumed activity need independent receipts."""
     from betterinstincts.career_decisions import reconcile_career_event
     return reconcile_career_event(decision, response, effect=effect, activity=activity)
+
+
+_SHIFT_SCOPE = (
+    "game_build", "process_instance_ref", "session_ref", "save_ref",
+    "zone_ref", "sim_ref", "career_ref", "shift_ref", "state_revision",
+)
+_SHIFT_BUILD = "1.121.361.1020"
+_SHIFT_MAX_AGE_MS = 2_000
+
+
+def assess_shift_reconciliation(scope, attendance, presence, *, now_epoch_ms: int) -> str:
+    """Classify supplied native evidence. The result carries no effect authority."""
+    if (not isinstance(scope, Mapping) or scope.get("game_build") != _SHIFT_BUILD
+            or not all(_ref(scope.get(key)) for key in _SHIFT_SCOPE)
+            or type(now_epoch_ms) is not int):
+        return "SHIFT_SCOPE_UNVERIFIED"
+    for frame in (attendance, presence):
+        if (not isinstance(frame, Mapping)
+                or any(frame.get(key) != scope[key] for key in _SHIFT_SCOPE)
+                or not _ref(frame.get("capture_ref"))
+                or type(frame.get("captured_at_epoch_ms")) is not int
+                or not 0 <= now_epoch_ms - frame["captured_at_epoch_ms"] <= _SHIFT_MAX_AGE_MS):
+            return "SHIFT_OBSERVATION_UNVERIFIED"
+    if (attendance.get("source") != "EA_CAREER_TRACKER"
+            or presence.get("source") != "EA_ZONE_AND_INTERACTION_STATE"
+            or attendance["capture_ref"] == presence["capture_ref"]):
+        return "SHIFT_OBSERVATION_PROVENANCE_UNVERIFIED"
+    if any(attendance.get(key) is not True for key in ("regular_rabbit_hole_shift", "in_shift_window")):
+        return "SHIFT_NOT_ELIGIBLE"
+    if any(attendance.get(key) is not False for key in (
+        "on_leave", "working_from_home", "active_career_event",
+    )):
+        return "SHIFT_NOT_ELIGIBLE"
+    if any(presence.get(key) is not False for key in (
+        "paused", "player_active", "player_owned_queue", "pending_transition",
+        "rabbit_hole_service_record", "career_interaction_present",
+    )) or presence.get("physically_on_lot") is not True:
+        return "SHIFT_PRESENCE_OR_OWNERSHIP_HOLD"
+    at_work = attendance.get("currently_at_work")
+    if at_work is True:
+        return "ATTENDANCE_CONTRADICTION_REVIEW_REQUIRED"
+    if (at_work is False and attendance.get("rabbit_hole_id_retained") is True
+            and attendance.get("ever_attended_this_shift") is False):
+        return "INACTIVE_RABBIT_HOLE_REFERENCE_REVIEW_REQUIRED"
+    return "NO_CONFIRMED_SHIFT_CONTRADICTION"
