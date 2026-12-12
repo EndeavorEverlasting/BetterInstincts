@@ -1,0 +1,19 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "files": [
+    {
+      "path": "betterinstincts/satisfaction_points.py",
+      "route": "POLICY_ONLY",
+      "reason": "Deterministic per-Sim exact target calculation using fresh native observations, with no EA API calls, console input, or reward purchasing.",
+      "game_effect_claim": "NONE",
+      "successor_issue": 387
+    },
+    {
+      "path": "betterinstincts/servo_care.py",
+      "route": "POLICY_ONLY",
+      "reason": "Bounded roster-wide Servo durability inspection and advisory tune-up recommendation without real queue mutation, polling, or gameplay effect.",
+      "game_effect_claim": "NONE",
+      "successor_issue": 387
+    }
+  ]
+}
