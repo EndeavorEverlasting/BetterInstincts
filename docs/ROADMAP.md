@@ -526,3 +526,23 @@ own the corresponding exact-build native evidence.
 ## 2026-11-30 — Age-expiring life-stage opportunities
 
 Teen progression has an opt-in, pack-aware policy evaluator in the existing skills/whims cascade: 17 reward, transition-preparation and acne-precaution rows; unknown data and unavailable opportunities remain distinct. No age-up effect or player override. See [BI-LIFE-STAGE](../plans/active/BI-LIFE-STAGE.md). Native identity/pack/progress observation and exact-build validation remain under #336; BI-002 remains active.
+
+
+## 2026-12-12 — Eleventh Gear full Skills catalog lifecycle (#384)
+
+Preserve the existing BI-002 needs-first priority and #328 profile-selected
+household skill-max path. A separate, **read-only** catalog audit in
+`betterinstincts/household_skill_max.py` classifies full versus visible-only
+skill lists without assuming all skills cap at ten. The operator screenshot
+shows Dancing mastered at level 5 and Entomology at level 1 of 5; the scrollbar
+leaves the global catalog denominator unknown. See
+[SKILL_LIFECYCLE.md](SKILL_LIFECYCLE.md) and
+[#384](https://github.com/EndeavorEverlasting/BetterInstincts/issues/384).
+
+The next supported host gate is full exact-build, pack-specific skill
+enumeration with canonical IDs and caps under BIB #371/#373 and source
+intelligence #376, followed by independent Windows skill activity/stat
+certification under #328. Natural learning and explicit cheat-max are
+different player-selected lifecycles. Graduate repeatable UI steps through
+#350 and #360 only after native source, rollback, independent review and
+effect proof. Source fixtures/PR do not establish installed or live gameplay.
