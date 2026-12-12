@@ -26,6 +26,24 @@
       "requires_game": true
     },
     {
+      "id": "career-shift-reconciliation",
+      "name": "Native career shift reconciliation",
+      "issue": 389,
+      "paths": [
+        "betterinstincts/career_service.py",
+        "betterinstincts/host_listener.py"
+      ],
+      "function_ids": [
+        "departure",
+        "attendance",
+        "return",
+        "single-wage-settlement",
+        "player-yield",
+        "rollback"
+      ],
+      "requires_game": true
+    },
+    {
       "id": "native-autonomy",
       "name": "Native autonomy and player queue protection",
       "issue": 171,
