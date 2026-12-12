@@ -1,0 +1,83 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-SKILL-CATALOG-LIFECYCLE-20261212",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "d6511f9e2a9f8dd6c63b8e339977abfe20a758e7",
+  "proposed_capability": "Add a read-only, exact-scope, catalog-completeness-aware skill audit to the existing household skill owner so partial Skills panel snapshots cannot claim mastery, and non-ten skill caps are handled correctly.",
+  "operator_correction": "BetterInstincts Brain should inspect all Skills rows and advance genuinely below-cap skills through their own lifecycles, graduating repetitive GUI actions into exact-build native code when independently certified.",
+  "repository_situation": "Main ec4636f2971e95b0025ba23efbdd45495a66db20; issue #384; existing native household skill-max policy and #328 runtime admission; source-only GitHub/isolated Python, no installed Sims host. Branch feat/skill-catalog-lifecycle-384-20261212.",
+  "competing_theses": [
+    {
+      "thesis": "Assume all skills max at ten and act on one screenshot",
+      "disposition": "REJECT",
+      "evidence": "Dancing is mastered at five; screenshot contains a scrollbar and unknown below-viewport rows."
+    },
+    {
+      "thesis": "Repeat autonomous screen clicks and console cheats to max every skill",
+      "disposition": "REJECT",
+      "evidence": "AGENTS and native gameplay authority require native EA runtime and player-first exact-build gates; a UI click is not a verified effect."
+    },
+    {
+      "thesis": "Add source-bound catalog audit to existing household_skill_max owner; bind native provider only after exact-build proof",
+      "disposition": "SELECT",
+      "evidence": "Existing capped skill turn, per-actor readback and conditional cheat mode are already implemented as pure policy."
+    }
+  ],
+  "affected_concepts": [
+    "PLAYER_INTENT",
+    "PLAYER_PRESENCE",
+    "CONTROL_PERMIT",
+    "OBSERVATION",
+    "OUTCOME",
+    "PROOF_RECEIPT",
+    "GAME_BUILD",
+    "GAME_SCENE",
+    "HOUSEHOLD_BOUND_LAB_SAVE",
+    "NATIVE_RESPONDER_GAP"
+  ],
+  "relevant_canonical_owners": [
+    "AGENTS.md",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/DOCTRINE.md",
+    "contracts/native-ecology-runtime.v1.json",
+    "betterinstincts/household_skill_max.py",
+    "docs/VALIDATION.md"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "SOURCE_AND_OFFLINE_TESTS_ONLY_NOT_GAME",
+  "player_save_control_impact": "Only read-only classification of caller-supplied skill catalog data, with exact scoped identity and completeness. No game calls, input, cheats, saved file reads/writes, OS effects or altered queue/portrait ownership. Native effect successor must independently enforce protected-save and player authority.",
+  "expected_outcome": "Distinguish complete from partial catalogs; preserve actual caps such as Dancing 5 and Entomology 5, detect below-cap Entomology level 1, abstain on invalid, missing, conflicting, unavailable, stale or mismatched observations; do not give effect authority.",
+  "negative_tests": [
+    "non-ten cap",
+    "offscreen/missing skill",
+    "stale capture or wrong actor/save/build",
+    "duplicate and extraneous skill IDs",
+    "invalid or contradictory cap/level",
+    "eligibility and pack unavailable",
+    "UI-only source cannot establish native execution",
+    "no automatic effect or protected-save mutation"
+  ],
+  "rollback_path": "Remove the isolated proposed source and policy changes; leave existing household_skill_max, game, Mods, save, and mainline untouched. Native experiments require separately reversible exact-build lab install.",
+  "unresolved_unknowns": [
+    "Exact-build game-native skill enumeration, mode/event hooks, Entomology tuning and actual in-game outcome; complete skill list and actor identity not established by screenshot."
+  ],
+  "files_expected": [
+    "betterinstincts/household_skill_max.py",
+    "tests/test_household_skill_max.py",
+    "docs/SKILL_LIFECYCLE.md",
+    "contracts/native-gameplay-decisions/BI-SKILL-CATALOG-LIFECYCLE-20261212.v1.json",
+    "docs/LEDGER.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "next_gate": "Implement and test pure catalog audit; run semantic preflight, native-gameplay route checker and focused/full unittest; open PR and independently certify exact-build Windows native enumeration and lifecycle."
+}
