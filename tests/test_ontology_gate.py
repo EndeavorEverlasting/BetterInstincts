@@ -12,7 +12,7 @@ from pathlib import Path, PureWindowsPath
 from scripts.check_ontology import (
     ROOT, ONTOLOGY, check_branch, changed_in_branch, first_mutation_commit,
     is_behavior_mutation, manifest_precedes, read_json, validate_consultation,
-    validate_ontology, ontology_for_consultation,
+    validate_ontology, ontology_for_consultation, active_ontology_blob,
 )
 from scripts.semantic_preflight import SemanticPreflightError, preflight
 
@@ -80,13 +80,19 @@ class OntologyContractTests(unittest.TestCase):
         path = "contracts/consultations/BI-SEMANTIC-ORCHESTRATION-20261107.v1.json"
         record = read_json(ROOT / path)
         validate_consultation(record, self.ontology, ["betterinstincts/semantic_advisory.py"])
-        admitted = preflight(path, operation="repo_mutation", files=("betterinstincts/semantic_advisory.py",))
-        self.assertEqual(admitted["status"], "ONTOLOGY_PREFLIGHT_PASS_NOT_GAME_AUTHORITY")
-        self.assertIsNone(admitted["control_permit"])
-        with self.assertRaisesRegex(SemanticPreflightError, "GAME_SCOPE_NOT_CONSULTED"):
-            preflight(path, operation="game_sampling", exact_game_build="1.121.361.1020")
-        with self.assertRaisesRegex(ValueError, "CONSULTATION_UNMAPPED_MUTATIONS"):
-            preflight(path, operation="repo_mutation", files=("betterinstincts/unmapped.py",))
+        with self.assertRaisesRegex(ValueError, "STALE_ONTOLOGY_CONSULTATION"):
+            preflight(path, operation="repo_mutation", files=("betterinstincts/semantic_advisory.py",))
+        current = copy.deepcopy(record)
+        current["ontology_blob_sha"] = active_ontology_blob()
+        real_read = read_json
+        with patch("scripts.semantic_preflight.read_json", side_effect=lambda p: current if Path(p).name == Path(path).name else real_read(p)):
+            admitted = preflight(path, operation="repo_mutation", files=("betterinstincts/semantic_advisory.py",))
+            self.assertEqual(admitted["status"], "ONTOLOGY_PREFLIGHT_PASS_NOT_GAME_AUTHORITY")
+            self.assertIsNone(admitted["control_permit"])
+            with self.assertRaisesRegex(SemanticPreflightError, "GAME_SCOPE_NOT_CONSULTED"):
+                preflight(path, operation="game_sampling", exact_game_build="1.121.361.1020")
+            with self.assertRaisesRegex(ValueError, "CONSULTATION_UNMAPPED_MUTATIONS"):
+                preflight(path, operation="repo_mutation", files=("betterinstincts/unmapped.py",))
         with self.assertRaisesRegex(SemanticPreflightError, "MUTATION_PATH_INVALID"):
             preflight(path, operation="repo_mutation", files=("../untrusted.py",))
 
@@ -98,6 +104,7 @@ class OntologyContractTests(unittest.TestCase):
         for denied in ("BLOCK_UNSAFE", "DEFER_FOR_GAME_EVIDENCE",
                        "REQUIRE_ONTOLOGY_AMENDMENT"):
             candidate = copy.deepcopy(actual)
+            candidate["ontology_blob_sha"] = active_ontology_blob()
             candidate["decision"] = denied
             with self.subTest(decision=denied):
                 with patch(
@@ -112,6 +119,7 @@ class OntologyContractTests(unittest.TestCase):
     def test_accepted_scoped_consultation_is_not_game_authority(self):
         consult = "contracts/consultations/BI-P83-PREFLIGHT-INTENT-20261107.v1.json"
         candidate = copy.deepcopy(read_json(ROOT / consult))
+        candidate["ontology_blob_sha"] = active_ontology_blob()
         candidate["game_build_scope"] = "EXACT_GAME_BUILD:TEST_ONLY_1.2.3"
         real_read = read_json
         with patch(

@@ -11,7 +11,7 @@ from pathlib import Path
 
 from scripts.check_ontology import (
     CONSULTATIONS, ONTOLOGY, ROOT,
-    read_json, validate_consultation, validate_ontology,
+    read_json, validate_consultation, validate_ontology, require_current_consultation, validate_revision_guard,
 )
 
 
@@ -45,7 +45,9 @@ def preflight(
         raise SemanticPreflightError("MUTATION_PATHS_REQUIRED")
     ontology = read_json(root / ONTOLOGY)
     validate_ontology(ontology, root)
+    validate_revision_guard(ontology, root)
     record = read_json(path)
+    require_current_consultation(record, root)
     validate_consultation(record, ontology, targets, root)
     # The consultation validator only rejects non-admitted decisions when a
     # mutation file is supplied. Read-only sampling and game experiments have

@@ -1,4 +1,4 @@
-# BetterInstincts ontology — v1, revision 5 (earlier revision history retained)
+# BetterInstincts ontology — v1, revision 13 (earlier revision history retained)
 
 **Status:** offline semantic contract and CI validators merged in [PR #57](https://github.com/EndeavorEverlasting/BetterInstincts/pull/57); canonical P04 handoff merged in [PR #58](https://github.com/EndeavorEverlasting/BetterInstincts/pull/58). Machine graph: `contracts/ontology.v1.json`. Its machine `state` remains a **candidate for runtime adoption**; it is neither game-input authority nor proof of Sims gameplay. Historical inspection base: `502f66efc0ee`, November 7, 2026.
 
@@ -76,7 +76,7 @@ Repository CI runs the Git-history consultation gate, and `scripts/semantic_pref
 **Acceptance posture:** consultation manifests, Git-history validator, negative regression tests, local preflight and PR CI are **implemented and merged**. Repository branch-protection enforcement is **not independently verified**; the local game host is **not certified**. For the P83 correction, a suspended goal must carry explicit revalidation tied to the *current* cascade capture before it can be selected again. A contingency from an older capture cannot preempt a new turn. Neither mechanism authorizes input.
 
 ## Local agent preflight before mutation, sampling or experiment
-Before changing a behavioral file, run `python -m scripts.semantic_preflight --consultation contracts/consultations/BI-SEMANTIC-ORCHESTRATION-20261107.v1.json --operation repo_mutation --file betterinstincts/semantic_advisory.py` with the **actual** proposed paths and a consultation that predates their first mutation. For read-only offline experiments use `--operation offline_experiment`. For real game sampling or experimentation use `--operation game_sampling` or `game_experiment` and a *new* consultation scoped to `EXACT_GAME_BUILD:<version>` and `--exact-game-build <version>`; the current offline receipt must fail these operations. Independently observe player/presence/save/scene/control admission before any real UI input. P04 passes these requirements into the local game-capable agent rather than manufacturing live proof here.
+Historical example (revision 1; no longer operational authority): `python -m scripts.semantic_preflight --consultation contracts/consultations/BI-SEMANTIC-ORCHESTRATION-20261107.v1.json --operation repo_mutation --file betterinstincts/semantic_advisory.py`. For new work, use a newly scoped receipt pinned to the active ontology blob with the **actual** proposed paths and a consultation that predates their first mutation. For read-only offline experiments use `--operation offline_experiment`. For real game sampling or experimentation use `--operation game_sampling` or `game_experiment` and a *new* consultation scoped to `EXACT_GAME_BUILD:<version>` and `--exact-game-build <version>`; the current offline receipt must fail these operations. Independently observe player/presence/save/scene/control admission before any real UI input. P04 passes these requirements into the local game-capable agent rather than manufacturing live proof here.
 
 ## 2026-11-10 — revision 5: ZOOM_MODE ≠ ZOOM_CONTROL + OBJECT_PICK_IDENTIFY
 
@@ -261,3 +261,12 @@ or a merge/gameplay proof. Machine owners remain
 `contracts/production-certification-lifecycle.v1.json` and
 `contracts/operator-desktop-boundary.v1.json`; this interpretation adds
 no desktop effect authority.
+
+
+## Revision 13 — cumulative sovereignty and repository shape (2026-12-12)
+
+Current authority: `contracts/ontology.v1.json` revision 13. Prior revision 12 is pinned by blob `7956c3c69b2c520cd0fdbca1ba3f34fe693738b6`; all previous concepts, relations, invariants and historic receipts remain intact. The six original semantic planes and navigation namespace remain; add privacy and engineering namespaces. Human authority, native-first gameplay and evidence ceilings are unchanged. See [decision record](adr/0013-sovereign-cumulative-ontology.md) for current and candidate owners. New operations must use the active ontology blob; historical receipts are validated against their original blob and never rewritten. New invariants BI-ONT-055..062 distinguish local profile, consent, publication, external authority, source provenance, learning, decision models and workflow graduation. This is a source candidate, not runtime privacy enforcement or native gameplay proof.
+
+The current-main branch gate also requires changed/new active-blob consultations covering each behavioral path before integration with revision 13 or later. Historic commits retain their original prior receipts; reconciliation is additive, not a history rewrite. A same-number graph change or missing cumulative base semantics fails closed.
+
+[Provider reconciliation snapshot](ONTOLOGY_RECONCILIATION.md) distinguishes historical refs, current candidate PRs and unresolved ancestry; historical CI receipt audit is separate from an operational exact-current canary. The current validator rejects stale literal operational receipts in workflow YAML. No historic receipt is overwritten.

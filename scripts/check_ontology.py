@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -220,7 +221,97 @@ def check_branch(base: str, root: Path = ROOT) -> tuple[int, int]:
             if matching is None:
                 raise ValueError(f"ONTOLOGY_CONSULTATION_REQUIRED_BEFORE_PROTOTYPE:{commit}:{path}")
             used.add(matching)
+    require_active_branch_consultation(base, ontology, mutated, root)
     return (len(mutated), len(used))
+
+
+
+REVISION_12_FLOOR_BLOB = "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6"
+
+
+def active_ontology_blob(root: Path = ROOT) -> str:
+    raw = (root / ONTOLOGY).read_bytes()
+    return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + bytes([0]) + raw).hexdigest()
+
+
+def require_current_consultation(record: dict, root: Path = ROOT) -> None:
+    if record.get("ontology_blob_sha") != active_ontology_blob(root):
+        raise ValueError("STALE_ONTOLOGY_CONSULTATION_RECONSULT_CURRENT")
+
+
+def validate_revision_guard(data: dict, root: Path = ROOT) -> None:
+    """Current semantic floor, not an assertion of runtime authority."""
+    revision = data.get("revision", 0)
+    if not isinstance(revision, int) or revision < 13:
+        raise ValueError("ACTIVE_ONTOLOGY_REVISION_STALE")
+    prior = ontology_for_consultation({"ontology_blob_sha": REVISION_12_FLOOR_BLOB}, data, root)
+    validate_cumulative_floor(prior, data)
+    required = {"BI-ONT-%03d" % i for i in range(55, 63)}
+    if not required.issubset({item["id"] for item in data["invariants"]}):
+        raise ValueError("ONTOLOGY_SOVEREIGNTY_INVARIANTS_MISSING")
+    for path, marker in (("docs/ONTOLOGY.md", f"# BetterInstincts ontology — v1, revision {revision} "), ("AGENTS.md", f"Ontology revision {revision}:")):
+        if marker not in (root / path).read_text(encoding="utf-8"):
+            raise ValueError("ONTOLOGY_REVISION_POINTER_DRIFT:" + path)
+    glossary = read_json(root / "contracts/glossary.v1.json")["terms"]
+    for key in ("privacy", "engineering"):
+        for term in data["namespaces"][key].split(","):
+            if glossary.get(term, {}).get("definition") != data["concepts"][term]["definition"]:
+                raise ValueError("ONTOLOGY_GLOSSARY_DRIFT:" + term)
+
+
+
+def validate_cumulative_floor(previous: dict, current: dict) -> None:
+    for key, item in previous["concepts"].items():
+        if current["concepts"].get(key) != item:
+            raise ValueError("ONTOLOGY_CUMULATIVE_CONCEPT_LOST:" + key)
+    for edge in previous["relations"]:
+        if edge not in current["relations"]:
+            raise ValueError("ONTOLOGY_CUMULATIVE_RELATION_LOST")
+    for item in previous["invariants"]:
+        if item not in current["invariants"]:
+            raise ValueError("ONTOLOGY_CUMULATIVE_INVARIANT_LOST:" + item["id"])
+
+
+def require_active_branch_consultation(base: str, ontology: dict, mutated: list[str], root: Path = ROOT) -> None:
+    """Reconcile a candidate with current main without reinterpreting old receipts."""
+    previous = json.loads(git("show", f"{base}:{ONTOLOGY.as_posix()}", root=root))
+    if previous.get("revision", 0) < 13:
+        return  # pre-migration history remains admissible under the historical gate
+    if ontology["revision"] < previous["revision"]:
+        raise ValueError("ACTIVE_BRANCH_ONTOLOGY_STALE")
+    validate_cumulative_floor(previous, ontology)
+    if ontology["revision"] == previous["revision"] and previous != ontology:
+        raise ValueError("ONTOLOGY_CHANGED_WITHOUT_REVISION")
+    paths = git("diff", "--name-only", f"{base}...HEAD", "--", CONSULTATIONS.as_posix(), root=root).splitlines()
+    covered = set()
+    for path in paths:
+        if not path.endswith(".json") or not (root / path).is_file():
+            continue
+        try:
+            record = read_json(root / path)
+            require_current_consultation(record, root)
+            admitted = sorted(set(mutated).intersection(record["files_expected"]))
+            if admitted:
+                validate_consultation(record, ontology, admitted, root)
+                covered.update(admitted)
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    missing = set(mutated) - covered
+    if missing:
+        raise ValueError("ACTIVE_BRANCH_RECONSULTATION_REQUIRED:" + ",".join(sorted(missing)))
+
+
+
+def validate_active_workflow_consultation_refs(root: Path = ROOT) -> None:
+    """Reject stale literal operational receipts without rewriting historical audits."""
+    for path in sorted((root / ".github/workflows").glob("*.y*ml")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.lstrip().startswith("#") or "scripts.semantic_preflight" not in line:
+                continue
+            match = re.search(r"--consultation\s+['\"]?(contracts/consultations/[^\s'\"]+\.json)", line)
+            if match is None:
+                raise ValueError("WORKFLOW_PREFLIGHT_RECEIPT_NOT_STATICALLY_RESOLVED:" + path.name)
+            require_current_consultation(read_json(root / match.group(1)), root)
 
 
 def main() -> int:
@@ -231,6 +322,8 @@ def main() -> int:
     try:
         data = read_json(ROOT / ONTOLOGY)
         validate_ontology(data)
+        validate_revision_guard(data)
+        validate_active_workflow_consultation_refs()
         if args.consultation:
             validate_consultation(read_json(ROOT / args.consultation), data, [])
         if args.base_ref:

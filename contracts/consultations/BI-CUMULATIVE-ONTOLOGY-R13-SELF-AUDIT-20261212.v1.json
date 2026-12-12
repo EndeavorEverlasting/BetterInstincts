@@ -1,0 +1,80 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "c3f34980fb73d88dc4a08fe5b4b013ab34f9a6a4",
+  "proposed_capability": "Revision 13 source self-audit and historical/current consultation regression compatibility (#381)",
+  "affected_concepts": [
+    "PLAYER_INTENT",
+    "PLAYER_PRESENCE",
+    "CONTROL_PERMIT",
+    "OBSERVATION",
+    "CLAIM",
+    "LEARNING_MODEL",
+    "REVIEWED_JUDGMENT",
+    "PROOF_RECEIPT",
+    "INSTALLATION_LAUNCH_PREFERENCE",
+    "NATIVE_MECHANIC_EVIDENCE",
+    "DOMAIN_CAPABILITY",
+    "GOAL_THREAD",
+    "MECHANIC_PATH",
+    "AGENT_ADOPTION_COVERAGE",
+    "ONTOLOGY_REVISION",
+    "PUBLICATION_ADMISSION",
+    "SOURCE_PROVENANCE"
+  ],
+  "relevant_canonical_owners": [
+    "contracts/ontology.v1.json",
+    "contracts/glossary.v1.json",
+    "contracts/installation-profiles.v1.json",
+    "contracts/community-learning.v1.json",
+    "contracts/judgment-learning.v1.json",
+    "contracts/native-gameplay-authority.v1.json",
+    "scripts/check_ontology.py",
+    "scripts/semantic_preflight.py",
+    "docs/DOCTRINE.md"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012",
+    "BI-ONT-031",
+    "BI-ONT-035",
+    "BI-ONT-042",
+    "BI-ONT-054",
+    "BI-ONT-055",
+    "BI-ONT-056",
+    "BI-ONT-057",
+    "BI-ONT-061",
+    "BI-ONT-062"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "DOCUMENTED_UNVERIFIED",
+  "player_save_control_impact": "None; source-level governance; no access to local profile, game, save or effects.",
+  "expected_outcome": "Fresh operations reject stale receipts; historical graph stays auditable; active candidate must contain prior main ontology floor; tests use synthetic current receipt values without rewriting history.",
+  "negative_tests": [
+    "Old revision receipt cannot authorize new operations",
+    "Historical audit retains original blob",
+    "Revision pointers drift rejected",
+    "Old concept/edge/invariant removal rejected",
+    "No inferred consent or game authority from source proof"
+  ],
+  "rollback_path": "Revert isolated feature commits after preserving original blob and consultation lineage; do not roll back privacy protections or touch other branches.",
+  "unresolved_unknowns": [
+    "Named Coda artifact not established; verified Pocock skills used",
+    "Unmerged feature owners and host privacy adapters not certified",
+    "All active branches not yet reconciled"
+  ],
+  "files_expected": [
+    "tests/test_ontology_gate.py",
+    "scripts/check_ontology.py",
+    "tests/test_ontology_revision_guard.py",
+    "docs/ONTOLOGY.md",
+    "docs/adr/0013-sovereign-cumulative-ontology.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE"
+}

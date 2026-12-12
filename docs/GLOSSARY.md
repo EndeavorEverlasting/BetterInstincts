@@ -112,3 +112,26 @@ Related matrices: `contracts/behavior-matrix.v1.json`, `contracts/player-presenc
 - `GAME_PROCESS_INSTANCE` uses the current Windows PID, creation time and executable path. Launcher dispatch and save/scene observations have their own evidence.
 - `STARTUP_SAVE_TARGET` is the oldest authorized disposable save within the dev household and run, or the most recently played candidate supported by production game evidence.
 - `MISSING_REPOSITORY_LOGIC` tags required human or agent startup steps. A completed intervention attaches before, during and after references to the launch receipt.
+
+
+## Revision 13 — privacy, learning and engineering vocabulary
+
+- **`OPERATOR_LOCAL_PROFILE`** — Operator-controlled local installation data and private personal evidence; distinct from a Sim profile, game save and public repository.
+- **`PRIVATE_PROFILE_DATA`** — Identity, behavior, personal preferences, decisions, recordings and derived reconstructable information restricted to the local profile; unknown classification is restricted.
+- **`CREDENTIAL_VAULT`** — OS-backed secret storage separate from ordinary profile data; credential use for authorized authentication never permits credential publication.
+- **`EXTERNAL_AUTHORITY_CLAIM`** — External request, terms, plugin or organizational demand with claimed origin, authenticated applicability, scope and effect; connection is not consent.
+- **`OPERATOR_CONSENT`** — Explicit purpose-, data-, destination- and time-scoped authorization that is revocable; no implied consent from provider use, gameplay, learning, or installation.
+- **`PUBLICATION_ADMISSION`** — Independent default-deny decision for an exact outbound effect, payload and destination with classified provenance and verified protection; never inferred from a game or agent permit.
+- **`SOVEREIGNTY_HOLD`** — Stop the affected external effect on unknown or conflicting authority, privacy, consent or enforcement; preserve safe local work and honor binding law and platform restrictions.
+- **`SOURCE_PROVENANCE`** — Repository path, exact source revision or blob, origin, evidence class, scope and owner; source evidence never implies runtime adoption.
+- **`PLAYER_DEMONSTRATION`** — Consented, bounded, game-scoped semantic player action with actor, context, attribution and independent outcome; never raw desktop capture or authority.
+- **`LEARNED_SKILL_CANDIDATE`** — A reviewed generalizable advisory strategy derived from qualified demonstrations; local personal evidence remains private and an adopted skill is not an effect permit.
+- **`DECISION_MODEL`** — Bounded policy or mathematical evaluator with input evidence, feasibility constraints, calibration and falsifiers; distinguish model, recommendation, execution and measured result.
+- **`TRANSITION_FORECAST`** — Qualified conditional state-transition estimate, with sample support and calibration; no deterministic outcome inferred.
+- **`NATIVE_GAME_SIGNATURE`** — Exact-build native tuning or script identifier and verified provenance, independent of observed UI label and current authorization.
+- **`FEATURE_CAPABILITY`** — Named product capability with owner and separate source, candidate, integrated, installed and observed proof; planned Atlas is not installed.
+- **`MOD_ARTIFACT_CANDIDATE`** — A proposed versioned native mod artifact with source, compatibility, dependencies and provenance; candidate registry/manager work is not mainline implementation.
+- **`WORKFLOW_GRADUATION`** — Evidence-qualified movement of repeated agent work into a reusable deterministic module or reviewed decision model, without inheriting wider authority.
+- **`ONTOLOGY_REVISION`** — Versioned cumulative semantic graph and exact Git blob; historical consultations remain bound to their original revision, fresh work uses the active graph.
+
+Machine definitions and canonical owner pointers remain in `contracts/glossary.v1.json`.

@@ -268,3 +268,7 @@ composition. For a Shell-wrapper mismatch, prefer fixed argv invocation or
 a scoped authenticated GitHub API commit; do not weaken the OS/save boundary
 or demand the operator submit a form. Preserve the prior instructions and
 this superseding correction in Git history.
+
+
+## Cumulative ontology and sovereign publication (revision 13)
+Use the current machine ontology blob for new preflight; historical receipts are immutable evidence, not reusable authority. Separate local profile, credential vault, learning consent, external authority claim and publication admission. Unknown classification or destination authority holds external effects; no silent external governance substitution. Source/CI and installed enforcement are separate. Reconcile active branches and PRs to current semantics without discarding unmerged work; see #381 and ADR 0013. #377/#380 and PR #379 own actual privacy enforcement/remediation. Never publish local personal data or raw evidence to reconcile a branch.

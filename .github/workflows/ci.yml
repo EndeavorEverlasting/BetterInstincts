@@ -102,7 +102,7 @@ jobs:
         run: |
           python -m scripts.world_traversal_eval
           python -m unittest tests.test_world_traversal_learning -v
-          python -m scripts.semantic_preflight --consultation contracts/consultations/BI-WORLD-HIGHLIGHT-TRAVERSAL-LEARNING-20261110.v1.json --operation repo_mutation --file betterinstincts/world_traversal_learning.py --file betterinstincts/host_stack.py
+          python -m scripts.check_ontology --consultation contracts/consultations/BI-WORLD-HIGHLIGHT-TRAVERSAL-LEARNING-20261110.v1.json
       - name: Progression rate and CI honesty eval (P67 P62)
         run: |
           python -m scripts.progression_eval --out dist/progression-eval/ci.json > /dev/null
@@ -127,7 +127,7 @@ jobs:
       - name: Semantic orchestration offline and consultation tests
         run: python -m unittest tests.test_semantic_advisory tests.test_ontology_gate -v
       - name: Local agent semantic preflight canary (no game access)
-        run: python -m scripts.semantic_preflight --consultation contracts/consultations/BI-SEMANTIC-ORCHESTRATION-20261107.v1.json --operation repo_mutation --file betterinstincts/semantic_advisory.py
+        run: python -m unittest tests.test_ontology_gate.OntologyContractTests.test_semantic_consultation_and_local_preflight tests.test_ontology_revision_guard -v
       - name: Doctrine fails closed
         run: python scripts/validate_doctrine.py
       - name: Ontology schema and canonical owner integrity
