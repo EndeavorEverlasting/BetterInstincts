@@ -15,7 +15,7 @@
   },
   "branch": "feat/satisfaction-servo-care-eleventh-20261212",
   "starting_main_sha": "ec4636f2971e95b0025ba23efbdd45495a66db20",
-  "handoff_status": "PREPARED_IN_REPOSITORY_NOT_DISPATCHED_OR_ACKNOWLEDGED",
+  "handoff_status": "SOURCE_PREPARED_CI_GREEN_UNDISPATCHED_NO_LOCAL_ACK",
   "authorship": {
     "platform": "ChatGPT Web",
     "acting_model": "GPT-6",
@@ -41,24 +41,30 @@
   "proof_state": {
     "consultation": "COMMITTED_ON_FEATURE_BRANCH",
     "policy": "COMMITTED_ON_FEATURE_BRANCH",
-    "focus_tests": "UNRUN_IN_CHATGPT_HOST",
-    "full_tests": "UNRUN_IN_CHATGPT_HOST",
+    "focus_tests": "GITHUB_ACTIONS_FULL_OFFLINE_SUITE_2669_PASS_1_SKIP_AT_41de696406b6ab5f08559082b8083d11d3d1c296",
+    "full_tests": "GITHUB_ACTIONS_SUCCESS_49018291540_AT_PRIOR_SOURCE_HEAD",
     "native_patch_source": "UNINSPECTED_ON_LOCAL_WINDOWS_GAME",
     "installed_native_mod": "NOT_BUILT_OR_INSTALLED",
     "sims_live_cert": "NOT_PERFORMED",
-    "agent_dispatch": "NOT_INVOKED"
+    "agent_dispatch": "NOT_INVOKED",
+    "source_admission": "GITHUB_ACTIONS_SUCCESS_NATIVE_AUTHORITY_ONTOLOGY_CHRONOLOGY_COMPILE_HUMAN_BOUNDARY"
   },
-  "first_action": "From the existing local BetterInstincts checkout, recover worktree status and current writer, fetch remote branch, inspect the documented handoff and run the exact offline gates; repair genuine failures without destructive reset. Next read-only inspect installed Sims build/source to implement true native effects.",
+  "first_action": "In the existing local BetterInstincts checkout recover current worktree/writers/unknown effects FIRST. Do not displace the existing Codex Steward or Claude LABOR working on the distinct native listener parent (#371/#373); register #387 as independent feature branch and do not run another competing game writer. Fetch remote PR #388 and adopt it in one clean isolated worktree; then run source admission and offline tests on that actual branch. After qualification read-only inspect installed EA patch and implement exact native effects; no protected save effect.",
   "commands": [
     "git status --short --branch",
+    "git worktree list --porcelain",
     "git fetch origin",
     "git show origin/feat/satisfaction-servo-care-eleventh-20261212:plans/active/BI-SATISFACTION-SERVO-ELEVENTH-20261212.handoff.v1.json",
+    "git worktree add -b local/bi-387-cert ../BetterInstincts-satisfaction-servo-387 origin/feat/satisfaction-servo-care-eleventh-20261212  # ONLY if branch/path not already occupied and no competing writer",
+    "cd ../BetterInstincts-satisfaction-servo-387  # or the already-owned clean isolated equivalent; never run following tests against main",
+    "git rev-parse HEAD",
     "python -m scripts.semantic_preflight --consultation contracts/consultations/BI-SATISFACTION-SERVO-20261212.v1.json --operation repo_mutation --file betterinstincts/satisfaction_points.py --file betterinstincts/servo_care.py",
     "python -m unittest tests.test_satisfaction_servo_care -v",
     "python -m scripts.check_native_gameplay_authority --base-ref ec4636f2971e95b0025ba23efbdd45495a66db20",
     "python -m scripts.check_human_sovereignty --json",
     "python -m scripts.check_peripheral_boundary",
-    "python -m unittest discover -s tests -v"
+    "python -m unittest discover -s tests -v",
+    "python -m scripts.satisfaction_servo_care points --input-json \"{\\\"actor_ref\\\":\\\"sim:one\\\",\\\"target_points\\\":10000,\\\"game_build\\\":\\\"patch:local-unverified\\\",\\\"now\\\":110,\\\"player_requested\\\":true,\\\"observed\\\":{\\\"actor_ref\\\":\\\"sim:one\\\",\\\"game_build\\\":\\\"patch:local-unverified\\\",\\\"source\\\":\\\"EA_NATIVE\\\",\\\"capture_ref\\\":\\\"capture:before\\\",\\\"observed_at\\\":100,\\\"points\\\":500}}\"  # MOCK receipt only; not a game proof"
   ],
   "execution_order": [
     "Resolve current MoonWake Eleventh Gear Walker from active AGENTS.md and prompt resolver, never cached meanings. Reconcile existing local worktree/writers/branches; isolate changes, no force/reset.",
@@ -110,5 +116,21 @@
     "model_effort_and_token_meter_or_UNKNOWN"
   ],
   "stop_boundary": "If exact installed EA source/game runtime is inaccessible, leave live implementation and cert BLOCKED_LOCAL_HOST_EVIDENCE, complete every independent static/checker/review/issue action and preserve a ready typed successor.",
-  "proof_ceiling": "CLOUD_SOURCE_AND_POLICY_ONLY_UNTIL_INDEPENDENT_WINDOWS_SIMS_GAME_OBSERVATION"
+  "proof_ceiling": "CLOUD_SOURCE_AND_POLICY_ONLY_UNTIL_INDEPENDENT_WINDOWS_SIMS_GAME_OBSERVATION",
+  "source_cert": {
+    "run": "https://github.com/EndeavorEverlasting/BetterInstincts/actions/runs/49018291540",
+    "source_sha": "41de696406b6ab5f08559082b8083d11d3d1c296",
+    "offline_tests": 2669,
+    "skipped": 1,
+    "peripheral_gate": "PASS",
+    "source_admission": "PASS",
+    "host_installed": "NOT_PROVED",
+    "head_mutation_note": "CI applies to prior source SHA; new handoff-only mutation requires independent current-head green readback"
+  },
+  "dependencies": {
+    "moonwake_candidate_status": "Eleventh stage is a cumulative source candidate, Eighth is current native execution floor; verify live MoonWake installed walker before promoting",
+    "existing_tandem": "MoonWake #979 existing Codex Steward and Claude LABOR own different BetterInstincts native listener parent. Do not spawn competing Steward or steal current Claude worktree. Coordinate isolated #387 lane and preserve native listener progress.",
+    "native_source": "Exact Sims patch, DLC and source IDs unknown until local inspect",
+    "source_context": "MoonWake branch feat/979-tandem-model-effort-stage11-20261212 docs/tandem-pilot-eleventh-retry-recovery.md"
+  }
 }
