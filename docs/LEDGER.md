@@ -2593,3 +2593,26 @@ gameplay, Save As, native-mod ACK or graceful game exit.
 The parent stays active until independent bounded Windows host proof and
 appropriate merge/readback. No save, game or device mutations were made by
 this source-governance correction.
+
+
+## 2026-12-12 — Eleventh Gear: native-first skill discovery and lifecycle (#384)
+
+Operator screenshot (19 visible Skills rows) provides **18 checkmarked**
+masteries; Dancing level 5 is complete, Entomology level 1 is not complete
+(its maximum is 5). The panel is scrollable, so the screenshot cannot certify
+the total enumerated skill catalog or any skill effect. EA's Dancing and
+Entomology guides corroborate the five-level caps, but no installed-Sims
+runtime/source readback was accessible to this GitHub-source sprint.
+
+Source action: isolated `feat/skill-catalog-lifecycle-384-20261212`
+introduces a prior ontology consultation, native-policy declaration,
+read-only `audit_skill_catalog` in existing `household_skill_max.py`,
+focused adversarial regressions and `docs/SKILL_LIFECYCLE.md`.
+This function returns **no action permit**. Its authoring and source
+review do not prove compiled game code, native binding, Windows host input,
+Sim stat change, or actual Eleventh Gear Trust Ladder acceptance. Issue #384
+retains global catalog and Strangler parent; existing #328 owns the
+native selected-skill max, #376 the gain-curve/source intelligence, #350
+the Strangler, #360 the Atlas. BI-002 hunger remains independently active.
+Confirm current PR/CI/merge status with provider evidence rather than
+this durable narrative.
