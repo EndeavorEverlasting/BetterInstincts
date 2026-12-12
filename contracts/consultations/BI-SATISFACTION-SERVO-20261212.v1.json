@@ -32,7 +32,8 @@
     "betterinstincts/queue_supervision.py",
     "betterinstincts/selected_sim_continuity.py",
     "contracts/effect-authority.v1.json",
-    "contracts/ontology.v1.json"
+    "contracts/ontology.v1.json",
+    "scripts/lablab_live_portrait_monitor.py"
   ],
   "invariants_checked": [
     "BI-ONT-001",
@@ -79,7 +80,8 @@
     "contracts/satisfaction-servo-care.v1.json",
     "docs/SATISFACTION_AND_SERVO_CARE.md",
     "tests/test_satisfaction_servo_care.py",
-    "contracts/native-gameplay-decisions/BI-SATISFACTION-SERVO-20261212.v1.json"
+    "contracts/native-gameplay-decisions/BI-SATISFACTION-SERVO-20261212.v1.json",
+    "scripts/satisfaction_servo_care.py"
   ],
   "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
   "status": "PREPROTOTYPE_RECEIPT_BEFORE_SOURCE_MUTATION",
