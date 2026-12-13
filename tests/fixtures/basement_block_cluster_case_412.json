@@ -1,0 +1,38 @@
+{
+  "schema": "betterinstincts.basement-block-cluster-reproduction/v1",
+  "lot": "GIBBI POINT GYM & POOL",
+  "story": "BASEMENT_2",
+  "locus_key": "DIAGONAL_CORRIDOR_NEAR_TRIANGULAR_ROOMS",
+  "same_target_operator_claimed": true,
+  "events": [
+    {
+      "kind": "WALL_PLACEMENT_REJECTED",
+      "at_ms": 6300,
+      "source": "VIDEO_FRAME_OBSERVED",
+      "capture_ref": "clip-b-0600",
+      "error": "Conflicting block clusters"
+    },
+    {
+      "kind": "NEIGHBOR_SEGMENT_REMOVED",
+      "at_ms": 16000,
+      "source": "VIDEO_FRAME_OBSERVED",
+      "capture_ref": "clip-b-1600"
+    },
+    {
+      "kind": "WALL_PRESENT_AFTER_RETRY",
+      "at_ms": 24000,
+      "source": "VIDEO_FRAME_OBSERVED",
+      "capture_ref": "clip-b-2400"
+    }
+  ],
+  "capture_provenance": {
+    "provider": "USER_SUPPLIED_PRIVATE_DRIVE_VIDEOS",
+    "clip_aliases": [
+      "CLIP_A_20261213_172930",
+      "CLIP_B_20261213_173124"
+    ],
+    "raw_source_urls": "PRIVATE_NOT_MIRRORED_TO_PUBLIC_GIT",
+    "exact_grid_coordinates": "UNKNOWN",
+    "actual_game_build": "UNKNOWN"
+  }
+}

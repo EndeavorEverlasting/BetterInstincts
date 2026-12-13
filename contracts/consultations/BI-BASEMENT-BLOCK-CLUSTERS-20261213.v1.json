@@ -1,0 +1,73 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-BASEMENT-BLOCK-CLUSTERS-20261213",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Validate user-provided video-frame sequence in existing basement recovery owner: blocked wall with Conflicting block clusters -> operator removes adjacent boundary -> subsequent wall appears at same corridor; protect no-lowering and differentiate proof of changed placement from proof of EA root cause.",
+  "affected_concepts": [
+    "OBSERVATION",
+    "CLAIM",
+    "GAME_SCENE",
+    "ACTION_PROPOSAL",
+    "PROOF_RECEIPT",
+    "CONTROL_PERMIT"
+  ],
+  "relevant_canonical_owners": [
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/ONTOLOGY.md",
+    "docs/DOCTRINE.md",
+    "docs/LEDGER.md",
+    "docs/BASEMENT_RECOVERY.md",
+    "docs/ROOM_CENSUS.md",
+    "docs/BUILD_LIBRARY_CHECKPOINT.md",
+    "betterinstincts/basement_recovery.py",
+    "betterinstincts/build_integrity.py"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-014",
+    "BI-ONT-015",
+    "BI-ONT-016",
+    "BI-ONT-017",
+    "BI-ONT-018"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "USER_CLIP_FRAME_CHANGE_REPLAY_NOT_NATIVE_EA_ROOT_CAUSE_OR_FLOOR_CERT",
+  "player_save_control_impact": "No game/OS effect: validate bounded private clip event metadata only; preserve player choice, My Library guard, original pool glass, existing upper floor and save. Never send input, manipulate game files or issue stealth restart.",
+  "expected_outcome": "Versioned before/after incident evidence validator and regression cases showing red block-cluster placement rejection, adjacent segment removal and new wall present in same corridor; permit small-room iterative workaround without claiming direct EA engine root-cause fix.",
+  "negative_tests": [
+    "Replay rejection if missing initial conflicting-block-clusters error",
+    "Reject out-of-order frame times",
+    "Reject same-geometry native cause certification from clip frames",
+    "Reject external live EA gameplay claim",
+    "Reject unsafe source references, missing frame evidence, inconsistent level or protected pool removal",
+    "No floor, stairs or traversal claims until independently shown",
+    "Do not recommend lowering floor"
+  ],
+  "rollback_path": "Pure additional read-only validator and case fixture can be reverted; operator game lot untouched.",
+  "unresolved_unknowns": [
+    "Exact original and successful wall grid coordinates not independently calibrated from video",
+    "Source game patch and pool-room geometry graph not inspected natively",
+    "One-tile vs full-room floor and stairs still require live certification"
+  ],
+  "files_expected": [
+    "contracts/basement-recovery.v1.json",
+    "betterinstincts/basement_recovery.py",
+    "scripts/basement_recovery.py",
+    "tests/test_basement_recovery.py",
+    "tests/fixtures/basement_block_cluster_case_412.json",
+    "contracts/native-gameplay-decisions/BI-BASEMENT-BLOCK-CLUSTER-20261213.v1.json",
+    "docs/BASEMENT_RECOVERY.md",
+    "docs/LEDGER.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decision_rationale": "User-video diagnosis requires deterministic provenance to avoid repeating the false elevation model; add no game effects and respect existing owners and early consultation commit."
+}

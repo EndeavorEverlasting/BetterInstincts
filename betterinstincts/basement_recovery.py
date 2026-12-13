@@ -122,3 +122,82 @@ def assess(snapshot: Mapping, *, cfg: dict | None = None) -> dict:
         "proof_state": proof,
         "proof_ceiling": cfg["proof_ceiling"],
     }
+
+def assess_reproduction(record: Mapping, *, cfg: dict | None = None) -> dict:
+    """Validate ordered manual video evidence; never infer EA engine root cause.
+
+    The operator-reported target correspondence is distinguished from a
+    geometrically calibrated native grid-point assertion.
+    """
+    import re
+
+    cfg = cfg or load_contract()
+    spec = cfg.get("reproduction") or {}
+    if not isinstance(record, Mapping) or record.get("schema") != spec.get("schema"):
+        raise BasementRecoveryError("REPRO_SCHEMA_INVALID")
+    if record.get("story") not in {"BASEMENT_1", "BASEMENT_2"}:
+        raise BasementRecoveryError("REPRO_EXISTING_BASEMENT_REQUIRED")
+    if record.get("lot") != "GIBBI POINT GYM & POOL":
+        raise BasementRecoveryError("REPRO_LOT_ID_MISMATCH")
+    locus = record.get("locus_key")
+    if not isinstance(locus, str) or not re.fullmatch(r"[A-Z][A-Z0-9_]{2,79}", locus):
+        raise BasementRecoveryError("REPRO_LOCUS_INVALID")
+    claim = record.get("same_target_operator_claimed")
+    if not isinstance(claim, bool):
+        raise BasementRecoveryError("REPRO_SAME_TARGET_CLAIM_UNTYPED")
+    events = record.get("events")
+    if not isinstance(events, list) or len(events) != spec.get("max_events"):
+        raise BasementRecoveryError("REPRO_EVENTS_INCOMPLETE")
+    expected = spec["event_order"]
+    times = []
+    seen = []
+    for i, event in enumerate(events):
+        if not isinstance(event, Mapping) or event.get("kind") != expected[i]:
+            raise BasementRecoveryError("REPRO_EVENT_ORDER_INVALID")
+        if event.get("source") != spec["source"]:
+            raise BasementRecoveryError("REPRO_VIDEO_SOURCE_REQUIRED")
+        ref = event.get("capture_ref")
+        if not isinstance(ref, str) or not re.fullmatch(r"[a-z][a-z0-9_-]{2,63}", ref):
+            raise BasementRecoveryError("REPRO_CAPTURE_REFERENCE_INVALID")
+        ms = event.get("at_ms")
+        if type(ms) is not int or not 0 <= ms <= 120_000:
+            raise BasementRecoveryError("REPRO_TIME_INVALID")
+        times.append(ms)
+        seen.append({"kind": event["kind"], "at_ms": ms,
+                     "source": spec["source"], "capture_ref": ref})
+    if times != sorted(set(times)):
+        raise BasementRecoveryError("REPRO_TIME_ORDER_INVALID")
+    if events[0].get("error") != spec["required_error"]:
+        raise BasementRecoveryError("REPRO_EXACT_ERROR_MISSING")
+    if any("error" in item for item in events[1:]):
+        raise BasementRecoveryError("REPRO_POST_EVENT_ERROR_UNEXPECTED")
+    provenance = record.get("capture_provenance")
+    if not isinstance(provenance, Mapping) or provenance.get("provider") != "USER_SUPPLIED_PRIVATE_DRIVE_VIDEOS":
+        raise BasementRecoveryError("REPRO_PRIVATE_PROVENANCE_REQUIRED")
+    if provenance.get("raw_source_urls") != "PRIVATE_NOT_MIRRORED_TO_PUBLIC_GIT":
+        raise BasementRecoveryError("REPRO_RAW_LINK_EXPOSURE")
+    if provenance.get("exact_grid_coordinates") != "UNKNOWN":
+        raise BasementRecoveryError("REPRO_GRID_CANNOT_SELF_CERTIFY")
+    return {
+        "schema": spec["schema"],
+        "status": "OBSERVED_BEFORE_AFTER_MANUAL_REPRODUCTION",
+        "lot": record["lot"],
+        "story": record["story"],
+        "locus_key": locus,
+        "events": seen,
+        "proof_state": spec["proof_state"],
+        "same_grid_segment": (
+            "OPERATOR_REPORTED_NOT_GEOMETRY_CALIBRATED"
+            if claim else "NOT_ESTABLISHED"
+        ),
+        "root_cause": "UNKNOWN_EA_BLOCK_CLUSTER_CLASSIFICATION",
+        "native_game_fix": False,
+        "room_floor_stair_certified": False,
+        "game_input_authorized": False,
+        "level_change_allowed": False,
+        "before_structure_change": cfg["steps"]["backup"],
+        "next_recovery": spec["next_recovery"],
+        "preserve": ["EXISTING_UPPER_STORY", "POOL_GLASS", "EXISTING_BASEMENT_ELEVATION"],
+        "forbidden_claims": spec["forbidden_claims"],
+        "proof_ceiling": cfg["proof_ceiling"],
+    }
