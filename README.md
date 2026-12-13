@@ -5,9 +5,9 @@ An experimental, community-oriented autonomy mod project for **The Sims 4**. Mak
 
 > **Status: pre-alpha, not a playable mod.** The current Python decision-policy prototype is an offline experiment; it is **not connected to the game**, and no `.package` or `.ts4script` release has been validated.
 
-## BIMM — local Mod Manager (pre-alpha source candidate)
+## BetterInstincts Mod Manager (BIMM) — local app (pre-alpha source candidate)
 
-BIMM is a separate, player-controlled Sims 4 mod-management interface. Its [current feature map](contracts/bimm-feature-map.v1.json) tracks 65 candidate, existing, partial and pending capabilities, including local release import, reversible BIMM-owned install/switch/uninstall, read-only Mod Health, dependency-impact graphs, exact-patch migration previews and immutable named mod setups.
+BIMM is a separate, player-controlled Sims 4 mod-management interface. Its [read-only content-refresh lifecycle](docs/BIMM.md#content-refresh-and-safe-game-restart-lifecycle-410) reports whether an external Tray lot, custom-content package or script mod may need a full game-process restart, without closing the game or modifying player files. Its [current feature map](contracts/bimm-feature-map.v1.json) tracks 65 candidate, existing, partial and pending capabilities, including local release import, reversible BIMM-owned install/switch/uninstall, read-only Mod Health, dependency-impact graphs, exact-patch migration previews and immutable named mod setups.
 
 ```sh
 python -m scripts.bimm gui
