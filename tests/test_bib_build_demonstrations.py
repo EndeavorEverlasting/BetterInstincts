@@ -63,6 +63,31 @@ class BIBBuildDemonstrationTests(unittest.TestCase):
             with self.assertRaisesRegex(BuildDemonstrationError, "SYMLINK"):
                 record_event(link, sample(2))
 
+    def test_actual_serialized_budget_keeps_journal_replayable(self):
+        from betterinstincts.build_demonstrations import MAX_BYTES
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "long-references.json"
+            long_ref = "a" * 96
+            latest = None
+            failed = False
+            for sequence in range(1, 129):
+                event = sample(seq=sequence, operation_ref=long_ref,
+                               object_ref=long_ref, story_ref=long_ref,
+                               before_ref=long_ref, after_ref=long_ref)
+                try:
+                    record_event(path, event)
+                    latest = event
+                    self.assertLessEqual(path.stat().st_size, MAX_BYTES)
+                except BuildDemonstrationError as exc:
+                    self.assertIn("STORE_SIZE_EXCEEDED", str(exc))
+                    failed = True
+                    break
+            self.assertTrue(failed, "Long valid events must hit byte budget")
+            self.assertLessEqual(path.stat().st_size, MAX_BYTES)
+            self.assertIsNotNone(latest)
+            self.assertFalse(record_event(path, latest)["recorded"])
+            self.assertLessEqual(path.stat().st_size, MAX_BYTES)
+
     def test_verified_existing_venue_preferred(self):
         venue = dict(lot_ref="willow_gym", editable=True, usable_as_business=True,
                      gym=True, pool=False, gaming_space=False, verified=True)
