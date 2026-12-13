@@ -16,3 +16,7 @@ Build/Buy observations can optionally pass `lot_model` to `build_floor_activity`
 **P08 live-game gate:** independently certify exact-patch floor/room geometry, indoor/outdoor boundaries, object presence and style observations on a protected-safe lab session; offline CI cannot close BI-002.
 
 **Prompt routing:** Moonwake **P95 → P124 → P78** (glossary/documentation diet); Trifecta **P08** live proof, **P82** measured offline tests, **P07** integration. See [prompt provenance](PROMPT_INVOCATIONS.md).
+
+## Basement floor/room diagnosis
+
+For existing lowest-basement walls and grid without a certified room/floor, do **not** suggest lowering the story. Preserve the pool glass. Use the [source-tagged same-story recovery diagnostic](BASEMENT_RECOVERY.md) and [contract](../contracts/basement-recovery.v1.json) for enclosure, floor, exterior wall, stair landing and My Library guards. EA gameplay remains independently unverified (issue #412).

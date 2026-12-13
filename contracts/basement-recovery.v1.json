@@ -1,0 +1,66 @@
+{
+  "schema": "betterinstincts.basement-recovery/v1",
+  "version": 1,
+  "authority": "docs/BASEMENT_RECOVERY.md",
+  "architecture": "READ_ONLY_EXISTING_STORY_DIAGNOSTIC",
+  "owners": {
+    "diagnostic": "betterinstincts/basement_recovery.py",
+    "evidence": "betterinstincts/room_census.py",
+    "structure_guard": "betterinstincts/build_integrity.py",
+    "backup": "betterinstincts/build_library_checkpoint.py",
+    "lot_map": "betterinstincts/lot_floor_map.py"
+  },
+  "proof_ceiling": "OFFLINE_ADVISORY_NOT_NATIVE_ROOM_FLOOR_OR_STAIR_CERT",
+  "source_states": [
+    "OPERATOR_REPORTED",
+    "SCREENSHOT_OBSERVED",
+    "EA_NATIVE_OBSERVED",
+    "UNKNOWN"
+  ],
+  "stories": [
+    "BASEMENT_1",
+    "BASEMENT_2",
+    "UNKNOWN_STORY"
+  ],
+  "fact_names": [
+    "upper_story_exists",
+    "lowest_existing_basement",
+    "wall_geometry_visible",
+    "room_recognized",
+    "floor_present",
+    "pool_glass_intact",
+    "exterior_glass_rejected",
+    "stairs_blocked",
+    "upper_landing_clear",
+    "lower_landing_clear",
+    "library_checkpoint_fresh"
+  ],
+  "invariants": [
+    "STORY_UNCHANGED_NO_LOWER_ELEVATION",
+    "GRID_NOT_FLOOR_PROOF",
+    "WALL_GEOMETRY_NOT_ROOM_PROOF",
+    "POOL_GLASS_PRESERVED",
+    "BASEMENT_EXTERIOR_NOT_DECORATIVE_INTERIOR",
+    "STAIRS_REQUIRE_CONNECTED_LANDINGS",
+    "LIBRARY_CHECKPOINT_BEFORE_MUTATION",
+    "PLAYER_ACTION_NOT_AGENT_CONTROL",
+    "UNKNOWN_NOT_GAME_CERTIFIED"
+  ],
+  "forbidden_suggestions": [
+    "LOWER_ROOM",
+    "LOWER_STORY",
+    "BUILD_THIRD_BASEMENT",
+    "ERASE_POOL",
+    "REPLACE_SUCCESSFUL_GLASS",
+    "APPLY_GLASS_TO_REJECTED_EXTERIOR",
+    "SLEDGE_AROUND_STAIRS",
+    "FORCE_MOVEOBJECTS"
+  ],
+  "steps": {
+    "room": "TEST_SMALL_INSET_ENCLOSED_ROOM_ON_SAME_STORY",
+    "floor": "SELECT_EXISTING_ROOM_AND_BUILD_FLOOR_ON_SAME_STORY",
+    "stair": "CHECK_BOTH_STAIR_LANDINGS_AND_HEADROOM",
+    "verify": "VERIFY_ROOM_ENCLOSURE_AND_FLOOR_ON_SAME_STORY",
+    "backup": "SAVE_TO_MY_LIBRARY_AND_VERIFY_CHECKPOINT"
+  }
+}
