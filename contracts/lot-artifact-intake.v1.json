@@ -50,5 +50,21 @@
     "EXECUTE_TS4SCRIPT",
     "PUBLISH_PRIVATE_PATHS",
     "CLAIM_POOL_WALL_SPATIAL_POSITION_FROM_UNDECODED_BINARY"
-  ]
+  ],
+  "native_tray_metadata": {
+    "state": "BOUNDED_EXCHANGE_PROTOBUF_HEADER_AND_LOT_METADATA",
+    "parser": "betterinstincts/lot_artifact_intake.py#parse_trayitem_metadata",
+    "outputs": [
+      "item_kind",
+      "label",
+      "lot_dimensions"
+    ],
+    "provenance": "Game-shipped Exchange protobuf field numbers; independently documented by MIT-licensed TrayTrim stixez/TrayTrim, format facts only, no code copied",
+    "not_proved": [
+      "ROOM_GRID",
+      "FLOOR_TILES",
+      "POOL_COORDINATES",
+      "WALL_POSITIONS"
+    ]
+  }
 }
