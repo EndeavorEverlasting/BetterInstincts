@@ -2,6 +2,23 @@
 
 **Proof state:** Offline/local desktop application candidate stacked on PR #357, not a playable Sims mod or live-certification. Patch/build compatibility for the entire ecosystem is NOT claimed.
 
+## Content refresh and safe game-restart lifecycle (#410)
+
+**Canonical product name:** BetterInstincts Mod Manager (BIMM). Its desktop UI already uses this title. BIMM now has a read-only `refresh-plan` command for external Tray lots/rooms/households, package CC/gameplay mods, script mods, and unknown assets.
+
+**User-observed:** On December 13, the externally imported 30×20 `gibbi point gym & pool` did not appear after returning to the main menu, but appeared in My Library after a full game-process restart. The earlier magenta outlines vanished by re-placing the original saved Library lot *without* restart. These distinct recoveries do not prove all content always requires a restart. EA's Gallery guide notes a restart may be necessary when installed content is missing (https://help.ea.com/en/articles/the-sims/the-sims-4/gallery/).
+
+Example, no Mods root or Windows game required:
+
+```sh
+python -m scripts.bimm refresh-plan --asset-name "gym.trayitem" --import-complete --game-running yes --visible no --main-menu-retry
+python -m scripts.bimm refresh-plan --kind SCRIPT_MOD --import-complete --game-running yes --visible unknown
+```
+
+The decision is **read-only**: all results include `execute_allowed=false`. Unknown import/type/visibility/process evidence yields instead of pretending a restart is necessary. If missing content warrants a restart candidate, future host-controlled close/relaunch requires fresh, independently observed completed save/current revision, ≥15s desktop-wide inactivity with dual checks, user not busy or dictating, current process and safe scene, exclusive interop lease, reconciled effects and explicit restart opt-in. Even all caller-reported green facts demand separate host authority and post-restart visibility verification. **No forced kill, silent save, repeated failed restarts, game/user save edits, Tray or foreign Mods mutations, daemon or automatic host restart.** Actual host integration and independently certified restart remain #360/#171.
+
+The existing BIMM installer still only owns its managed Mods/BIMM folder and .package/.ts4script releases. Automatic safe Tray intake and native visibility detection remain future feature work.
+
 ## Delivered candidate
 
 - **Seeded catalog:** six publisher/mod/community cards with official creator/source/repository links. No invented download versions, release hashes or patch support. All default cards are discover-only.
