@@ -1,0 +1,71 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-BASEMENT-DISTANT-POOL-20261213",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Correct block-cluster diagnosis with new full-lot video: pool is distant on opposite side from failed wall, so nearby pool shell/proximity is contradicted; distinguish global pool/terrain/foundation-level configuration hypotheses from observed local wall-topology effects without falsely claiming confirmed root cause.",
+  "affected_concepts": [
+    "OBSERVATION",
+    "CLAIM",
+    "GAME_SCENE",
+    "ACTION_PROPOSAL",
+    "PROOF_RECEIPT",
+    "CONTROL_PERMIT"
+  ],
+  "relevant_canonical_owners": [
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/ONTOLOGY.md",
+    "docs/DOCTRINE.md",
+    "docs/LEDGER.md",
+    "docs/BASEMENT_RECOVERY.md",
+    "betterinstincts/basement_recovery.py"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-014",
+    "BI-ONT-015",
+    "BI-ONT-016",
+    "BI-ONT-017",
+    "BI-ONT-018"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "FULL_LOT_VIDEO_OBSERVATION_NOT_NATIVE_POOL_TERRAIN_ENGINE_CONFIG_CERT",
+  "player_save_control_impact": "Read-only source-tagged context on operator-supplied clip; no SendInput, no game changes, no pool manipulation, no terrain edits, no saves or OS configuration modifications.",
+  "expected_outcome": "Stable regression against defaulting to proximity diagnosis when a video explicitly shows pool and failure at opposite sides; keep lot-wide pool/terrain/level-system hypotheses as untested, track observed local adjacency-dependent placement separately.",
+  "negative_tests": [
+    "Reject pool-adjacent root-cause inference for source-tagged distant pool",
+    "Do not equate distant pool with absence of possible global pool-system effects",
+    "Do not promote operator inference of settings to verified EA native configuration",
+    "Do not infer terrain/foundation settings from aerial pixels",
+    "Require video capture alias for observed location",
+    "Disallow raw private Drive URL in public fixtures",
+    "Unknown location does not prove near or far",
+    "No source claim that engine bug is fixed or floor/stairs connected"
+  ],
+  "rollback_path": "Remove advisory-only extension from canonical basement helper; preserve user-owned original video and unchanged Sims lot.",
+  "unresolved_unknowns": [
+    "Exact EA engine terrain/foundation/pool cluster state not available from a screenshot",
+    "Which lot-level subsystem, if any, causes distant wall-placement conflict is not yet identified",
+    "No independent native live patch or room/floor/stairs certification"
+  ],
+  "files_expected": [
+    "contracts/basement-recovery.v1.json",
+    "betterinstincts/basement_recovery.py",
+    "scripts/basement_recovery.py",
+    "tests/test_basement_recovery.py",
+    "tests/fixtures/basement_spatial_context_case_412.json",
+    "contracts/native-gameplay-decisions/BI-BASEMENT-DISTANT-POOL-20261213.v1.json",
+    "docs/BASEMENT_RECOVERY.md",
+    "docs/LEDGER.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decision_rationale": "Operator corrected a demonstrably wrong spatial inference with new 30.6s wide-view video. Incorporate correction directly into existing basement proof system without introducing a new house-state owner."
+}

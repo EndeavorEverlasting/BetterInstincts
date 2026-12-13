@@ -1,0 +1,16 @@
+{
+  "schema": "betterinstincts.basement-spatial-context/v1",
+  "lot": "GIBBI POINT GYM & POOL",
+  "story": "BASEMENT_2",
+  "clip_alias": "CLIP_C_20261213_174054",
+  "frame_ms": 7000,
+  "pool_to_failure_relation": "OPPOSITE_SIDE",
+  "relation_source": "VIDEO_FRAME_OBSERVED",
+  "candidate_systems": [
+    "LOCAL_BLOCK_CLUSTER_TOPOLOGY",
+    "LOT_WIDE_POOL_SYSTEM",
+    "TERRAIN_SYSTEM_CONFIGURATION",
+    "FOUNDATION_OR_LEVEL_CONFIGURATION"
+  ],
+  "prior_local_wall_replay_observed": true
+}

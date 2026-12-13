@@ -201,3 +201,75 @@ def assess_reproduction(record: Mapping, *, cfg: dict | None = None) -> dict:
         "forbidden_claims": spec["forbidden_claims"],
         "proof_ceiling": cfg["proof_ceiling"],
     }
+
+def assess_spatial_context(record: Mapping, *, cfg: dict | None = None) -> dict:
+    """Assess reported lot locality without claiming a Sims engine diagnosis.
+
+    A pool across the house contradicts *local shell adjacency* as the
+    default explanation. It does not exonerate a possible lot-wide system.
+    All settings and native block topology remain uninspected.
+    """
+    import re
+
+    cfg = cfg or load_contract()
+    spec = cfg["spatial_context"]
+    if not isinstance(record, Mapping) or record.get("schema") != spec["schema"]:
+        raise BasementRecoveryError("SPATIAL_CONTEXT_SCHEMA_INVALID")
+    if set(record) != {
+        "schema", "lot", "story", "clip_alias", "frame_ms", "pool_to_failure_relation",
+        "relation_source", "candidate_systems", "prior_local_wall_replay_observed",
+    }:
+        raise BasementRecoveryError("SPATIAL_CONTEXT_FIELDS_INVALID")
+    if record["lot"] != "GIBBI POINT GYM & POOL" or record["story"] not in {"BASEMENT_1", "BASEMENT_2"}:
+        raise BasementRecoveryError("SPATIAL_CONTEXT_LOT_STORY_INVALID")
+    alias = record["clip_alias"]
+    if not isinstance(alias, str) or not re.fullmatch(r"[A-Z][A-Z0-9_]{4,79}", alias):
+        raise BasementRecoveryError("SPATIAL_CONTEXT_CAPTURE_ALIAS_INVALID")
+    frame_ms = record["frame_ms"]
+    if type(frame_ms) is not int or not (0 <= frame_ms <= 120_000):
+        raise BasementRecoveryError("SPATIAL_CONTEXT_FRAME_TIME_INVALID")
+    relation = record["pool_to_failure_relation"]
+    source = record["relation_source"]
+    if relation not in spec["site_relation_values"] or source not in spec["source_values"]:
+        raise BasementRecoveryError("SPATIAL_CONTEXT_RELATION_INVALID")
+    if source == "UNKNOWN" and relation != "UNKNOWN":
+        raise BasementRecoveryError("SPATIAL_CONTEXT_UNKNOWN_CANNOT_ATTEST_RELATION")
+    if relation != "UNKNOWN" and source == "UNKNOWN":
+        raise BasementRecoveryError("SPATIAL_CONTEXT_RELATION_UNSOURCED")
+    candidates = record["candidate_systems"]
+    if (not isinstance(candidates, list) or not candidates
+            or any(not isinstance(c, str) for c in candidates)
+            or len(candidates) != len(set(candidates))
+            or any(c not in spec["cause_candidates"] for c in candidates)):
+        raise BasementRecoveryError("SPATIAL_CONTEXT_CANDIDATES_INVALID")
+    prior = record["prior_local_wall_replay_observed"]
+    if type(prior) is not bool:
+        raise BasementRecoveryError("SPATIAL_CONTEXT_PRIOR_REPLAY_UNTYPED")
+
+    proximity = {
+        "OPPOSITE_SIDE": "LOCAL_POOL_PROXIMITY_DISFAVORED_BY_OBSERVED_DISTANCE",
+        "NEARBY": "LOCAL_POOL_PROXIMITY_POSSIBLE_NOT_CAUSALITY",
+        "UNKNOWN": "LOCAL_POOL_PROXIMITY_UNKNOWN",
+    }[relation]
+    return {
+        "schema": spec["schema"],
+        "status": "LOCATION_CORRECTION_RECONCILED",
+        "story": record["story"],
+        "source": {"clip_alias": alias, "frame_ms": frame_ms, "relation_source": source},
+        "spatial_relation": relation,
+        "pool_proximity_assessment": proximity,
+        "cause_hypotheses": {candidate: "HYPOTHESIS_NOT_NATIVE_CERTIFIED" for candidate in candidates},
+        "observed_local_wall_topology_response": (
+            "PRIOR_BEFORE_AFTER_VIDEO_SUPPORTED_NOT_ROOT_CAUSE"
+            if prior else "NOT_ESTABLISHED"
+        ),
+        "pool_system_ruled_out": False,
+        "terrain_or_level_settings_verified": False,
+        "root_cause": "UNDETERMINED",
+        "native_game_fix": False,
+        "game_input_authorized": False,
+        "before_structure_change": cfg["steps"]["backup"],
+        "next_diagnostic": "CONTROL_LOCAL_WALL_GEOMETRY_AND_LEVEL_TERRAIN_STATE_SEPARATELY_ON_BACKED_UP_COPY",
+        "forbidden_inferences": spec["forbidden_inferences"],
+        "proof_ceiling": spec["root_cause_proof_ceiling"],
+    }

@@ -198,5 +198,101 @@ class BasementBlockClusterVideoTests(unittest.TestCase):
         with self.assertRaisesRegex(br.BasementRecoveryError, "REPRO_EXACT_ERROR_MISSING"):
             br.assess_reproduction(case)
 
+
+class DistantPoolSpatialContextTests(unittest.TestCase):
+    """Clip C corrects a local-proximity theory without proving system settings."""
+
+    def context(self):
+        import json
+        from pathlib import Path
+        return json.loads(
+            (Path(__file__).parent / "fixtures" / "basement_spatial_context_case_412.json")
+            .read_text(encoding="utf-8")
+        )
+
+    def test_video_shows_pool_on_opposite_side_and_disfavors_nearby_pool(self):
+        result = br.assess_spatial_context(self.context())
+        self.assertEqual(result["spatial_relation"], "OPPOSITE_SIDE")
+        self.assertEqual(result["pool_proximity_assessment"],
+                         "LOCAL_POOL_PROXIMITY_DISFAVORED_BY_OBSERVED_DISTANCE")
+        self.assertEqual(result["status"], "LOCATION_CORRECTION_RECONCILED")
+        self.assertFalse(result["game_input_authorized"])
+
+    def test_distant_pool_does_not_rule_out_lotwide_pool_system(self):
+        result = br.assess_spatial_context(self.context())
+        self.assertFalse(result["pool_system_ruled_out"])
+        self.assertEqual(result["cause_hypotheses"]["LOT_WIDE_POOL_SYSTEM"],
+                         "HYPOTHESIS_NOT_NATIVE_CERTIFIED")
+
+    def test_terrain_and_foundation_remain_hypotheses_not_settings_observations(self):
+        result = br.assess_spatial_context(self.context())
+        self.assertFalse(result["terrain_or_level_settings_verified"])
+        self.assertEqual(result["cause_hypotheses"]["TERRAIN_SYSTEM_CONFIGURATION"],
+                         "HYPOTHESIS_NOT_NATIVE_CERTIFIED")
+        self.assertEqual(result["cause_hypotheses"]["FOUNDATION_OR_LEVEL_CONFIGURATION"],
+                         "HYPOTHESIS_NOT_NATIVE_CERTIFIED")
+        self.assertEqual(result["root_cause"], "UNDETERMINED")
+        self.assertFalse(result["native_game_fix"])
+
+    def test_prior_local_wall_replay_is_kept_separate_from_engine_cause(self):
+        result = br.assess_spatial_context(self.context())
+        self.assertEqual(result["observed_local_wall_topology_response"],
+                         "PRIOR_BEFORE_AFTER_VIDEO_SUPPORTED_NOT_ROOT_CAUSE")
+        self.assertEqual(result["before_structure_change"],
+                         "SAVE_TO_MY_LIBRARY_AND_VERIFY_CHECKPOINT")
+
+    def test_unknown_relation_does_not_infer_nearby_pool(self):
+        case = self.context()
+        case["pool_to_failure_relation"] = "UNKNOWN"
+        case["relation_source"] = "UNKNOWN"
+        result = br.assess_spatial_context(case)
+        self.assertEqual(result["pool_proximity_assessment"], "LOCAL_POOL_PROXIMITY_UNKNOWN")
+
+    def test_nearby_other_case_does_not_assert_pool_causality(self):
+        case = self.context()
+        case["pool_to_failure_relation"] = "NEARBY"
+        result = br.assess_spatial_context(case)
+        self.assertEqual(result["pool_proximity_assessment"],
+                         "LOCAL_POOL_PROXIMITY_POSSIBLE_NOT_CAUSALITY")
+        self.assertEqual(result["root_cause"], "UNDETERMINED")
+
+    def test_unknown_source_cannot_attest_opposite_relation(self):
+        case = self.context()
+        case["relation_source"] = "UNKNOWN"
+        with self.assertRaisesRegex(br.BasementRecoveryError, "UNKNOWN_CANNOT_ATTEST"):
+            br.assess_spatial_context(case)
+
+    def test_raw_private_google_drive_url_is_not_an_accepted_capture_alias(self):
+        case = self.context()
+        case["clip_alias"] = "https://drive.google.com/file/d/example"
+        with self.assertRaisesRegex(br.BasementRecoveryError, "CAPTURE_ALIAS_INVALID"):
+            br.assess_spatial_context(case)
+
+    def test_malformed_candidates_fail_closed(self):
+        case = self.context()
+        case["candidate_systems"] = [{"config": "pool"}]
+        with self.assertRaisesRegex(br.BasementRecoveryError, "CANDIDATES_INVALID"):
+            br.assess_spatial_context(case)
+
+    def test_no_overwriting_original_lot_or_accidental_third_basement(self):
+        case = self.context()
+        case["story"] = "BASEMENT_3"
+        with self.assertRaisesRegex(br.BasementRecoveryError, "LOT_STORY_INVALID"):
+            br.assess_spatial_context(case)
+
+    def test_unexpected_fields_cannot_smuggle_engine_certification(self):
+        case = self.context()
+        case["native_fix_certified"] = True
+        with self.assertRaisesRegex(br.BasementRecoveryError, "FIELDS_INVALID"):
+            br.assess_spatial_context(case)
+
+    def test_cli_reads_explicit_fixture_without_game_access(self):
+        from pathlib import Path
+        from scripts.basement_recovery import spatial_context_file
+        path = Path(__file__).parent / "fixtures" / "basement_spatial_context_case_412.json"
+        result = spatial_context_file(path)
+        self.assertEqual(result["source"]["clip_alias"], "CLIP_C_20261213_174054")
+        self.assertFalse(result["native_game_fix"])
+
 if __name__ == "__main__":
     unittest.main()

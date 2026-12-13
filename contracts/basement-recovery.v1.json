@@ -83,5 +83,35 @@
       "FLOOR_PRESENT_CERTIFIED",
       "STAIRS_TRAVERSABLE_CERTIFIED"
     ]
+  },
+  "spatial_context": {
+    "schema": "betterinstincts.basement-spatial-context/v1",
+    "site_relation_values": [
+      "OPPOSITE_SIDE",
+      "NEARBY",
+      "UNKNOWN"
+    ],
+    "source_values": [
+      "VIDEO_FRAME_OBSERVED",
+      "OPERATOR_REPORTED",
+      "UNKNOWN"
+    ],
+    "witness_locus": "WALL_CLOSURE_AREA",
+    "cause_candidates": [
+      "LOCAL_BLOCK_CLUSTER_TOPOLOGY",
+      "LOT_WIDE_POOL_SYSTEM",
+      "TERRAIN_SYSTEM_CONFIGURATION",
+      "FOUNDATION_OR_LEVEL_CONFIGURATION"
+    ],
+    "root_cause_proof_ceiling": "OBSERVED_DISTANT_SPATIAL_RELATION_NOT_EA_SYSTEM_ROOT_CAUSE",
+    "forbidden_inferences": [
+      "POOL_ADJACENCY_FROM_SAME_LOT",
+      "POOL_CANNOT_AFFECT_DISTANT_WALL",
+      "POOL_SYSTEM_CAUSE_CONFIRMED",
+      "TERRAIN_SYSTEM_CAUSE_CONFIRMED",
+      "FOUNDATION_CAUSE_CONFIRMED",
+      "GLOBAL_ENGINE_SETTINGS_READ",
+      "USER_CLIP_PROVES_NATIVE_FIX"
+    ]
   }
 }
