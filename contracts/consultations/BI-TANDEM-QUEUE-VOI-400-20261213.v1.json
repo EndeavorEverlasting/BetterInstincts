@@ -3,7 +3,7 @@
   "id": "BI-TANDEM-QUEUE-VOI-400-20261213",
   "ontology": "contracts/ontology.v1.json",
   "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
-  "proposed_capability": "From the operator's privatized Dec-12 screenshots, add a pure VOI/SLAM queue-suggestion rule for task-teleport-task alternation when independently calibrated travel strictly exceeds three active Sim seconds. Preserve native EA first, BIB consent and old certification STOP. Source-only advisory code does not implement a game event feed, teleport effect or screenshot capture.",
+  "proposed_capability": "From the operator's privatized Dec-12 screenshots, add a pure VOI/SLAM queue-suggestion rule for task-teleport-task alternation when independently calibrated travel strictly exceeds three active Sim seconds. Preserve native EA first, BIB consent and old certification STOP. Source-only advisory code does not implement a game event feed, teleport effect or screenshot capture. Source Windows PowerShell read-only diagnostic for a supported exact process/mod/event receipt is authorized for implementation, but not native game live certification.",
   "affected_concepts": [
     "GAME_BUILD",
     "HOST_SESSION",
@@ -58,7 +58,8 @@
     "Native teleport unavailable blocks",
     "Player owns queue or scene uncertain blocks",
     "No direct game effect, save action or neural learning claim",
-    "Repeated task identifiers and unexpected fields fail"
+    "Repeated task identifiers and unexpected fields fail",
+    "Windows read-only probe requires exact process/build, mod SHA and live native event receipt; no mode changes, no game effects, no auto approval."
   ],
   "rollback_path": "Revert isolated source branch; no user save, game mod, OS setting, resident service or caller state mutated; existing route/queue owners unchanged.",
   "unresolved_unknowns": [
@@ -71,7 +72,9 @@
     "tests/test_queue_travel_intent.py",
     "contracts/native-gameplay-decisions/BI-TANDEM-QUEUE-VOI-400-20261213.v1.json",
     "docs/evidence/TANDEM-QUEUE-VOI-20261213.md",
-    "docs/evidence/TANDEM-QUEUE-VOI-20261213.svg"
+    "docs/evidence/TANDEM-QUEUE-VOI-20261213.svg",
+    "scripts/windows_bib_native_certification.ps1",
+    "tests/test_windows_bib_native_source.py"
   ],
   "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
   "decision_rationale": "Use existing queue, SLAM and native-gameplay owners; add no second listener, no desktop clicker or permission bypass. Native source remains required as separately certified host obligation."
