@@ -16,3 +16,7 @@ Build/Buy observations can optionally pass `lot_model` to `build_floor_activity`
 **P08 live-game gate:** independently certify exact-patch floor/room geometry, indoor/outdoor boundaries, object presence and style observations on a protected-safe lab session; offline CI cannot close BI-002.
 
 **Prompt routing:** Moonwake **P95 → P124 → P78** (glossary/documentation diet); Trifecta **P08** live proof, **P82** measured offline tests, **P07** integration. See [prompt provenance](PROMPT_INVOCATIONS.md).
+
+## Lowest-basement room/floor/stair correction (2026-12-13)
+
+For visible walls or a dark build grid without a native recognized room/floor, **do not infer an indoor slab, and do not recommend lowering the story**. A basement exterior wall and a pool-facing glass surface have different Build Mode constraints. The read-only, source-tagged [basement recovery diagnostic](BASEMENT_RECOVERY.md) and its [machine contract](../contracts/basement-recovery.v1.json) preserve room enclosure, floor presence, stair landings, existing upper floor and successful pool glass as independent states. The [operator incident](https://github.com/EndeavorEverlasting/BetterInstincts/issues/412) is a regression fixture; actual game certification remains a separate host gate.
