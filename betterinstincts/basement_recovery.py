@@ -238,6 +238,7 @@ def assess_spatial_context(record: Mapping, *, cfg: dict | None = None) -> dict:
         raise BasementRecoveryError("SPATIAL_CONTEXT_RELATION_UNSOURCED")
     candidates = record["candidate_systems"]
     if (not isinstance(candidates, list) or not candidates
+            or any(not isinstance(c, str) for c in candidates)
             or len(candidates) != len(set(candidates))
             or any(c not in spec["cause_candidates"] for c in candidates)):
         raise BasementRecoveryError("SPATIAL_CONTEXT_CANDIDATES_INVALID")
