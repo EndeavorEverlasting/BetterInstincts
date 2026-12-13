@@ -181,6 +181,37 @@ class OfflineContentBoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(OfflineContentError, "UNKNOWN_LOT_SOURCE"):
             assess_lot_source(source("EA_GALLERY_DIRECT"))
 
+    def test_cli_offline_route_denial_and_local_library_recovery(self):
+        import io
+        from contextlib import redirect_stdout
+        from scripts.offline_content_boundary import main
+        output = io.StringIO()
+        with redirect_stdout(output):
+            code = main(["route", "--target", "rune.tab"])
+        self.assertEqual(code, 2)
+        self.assertEqual(json.loads(output.getvalue())["state"], "DENY_ONLINE_RED_ZONE")
+        output = io.StringIO()
+        with redirect_stdout(output):
+            code = main(["route", "--target", "library_home", "--local-library-verified"])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(output.getvalue())["state"], "LOCAL_LIBRARY_ADVISORY_ONLY")
+
+    def test_cli_readonly_archive_inspection_has_no_import_effect(self):
+        import io
+        from contextlib import redirect_stdout
+        from scripts.offline_content_boundary import main
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "lot.zip"
+            bundle(path)
+            output = io.StringIO()
+            with redirect_stdout(output):
+                code = main(["inspect", "--archive", str(path)])
+            self.assertEqual(code, 0)
+            receipt = json.loads(output.getvalue())
+            self.assertEqual(receipt["state"], "OFFLINE_TRAY_STRUCTURE_VERIFIED")
+            self.assertFalse(receipt["import_allowed"])
+            self.assertEqual([p.name for p in Path(td).iterdir()], ["lot.zip"])
+
     def test_archive_path_and_zip_corruption_fail_closed(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "bad.zip"
