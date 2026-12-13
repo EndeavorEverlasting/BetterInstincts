@@ -1,0 +1,21 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "id": "BI-BIB-BUILD-DEMONSTRATIONS-20261213",
+  "purpose": "Typed portable BIB semantic observation and reusable venue advisory; native installed Sims callback is host-certified separately.",
+  "files": [
+    {
+      "path": "betterinstincts/build_demonstrations.py",
+      "route": "POLICY_ONLY",
+      "reason": "Portable event validation, bounded local store, and supplied venue ranking; no Sims process, save, screen or player queue effects.",
+      "game_effect_claim": "NONE",
+      "successor_issue": 371
+    },
+    {
+      "path": "betterinstincts/host_listener.py",
+      "route": "HOST_LAB_ONLY",
+      "reason": "Adds opt-in observational ingress to the existing bounded host listener, without auto-start, UI capture or native game authority.",
+      "game_effect_claim": "NONE",
+      "autonomy_runtime": false
+    }
+  ]
+}
