@@ -14,6 +14,9 @@ def main(argv=None):
     parser.add_argument("--pack", action="append", default=[])
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("sources")
+    capabilities = sub.add_parser("capabilities", help="Read-only optional DLC status; never blocks the base game")
+    capabilities.add_argument("--feature", action="append", default=[], help="feature_id=EP01,GP02; omit packs for base-only")
+    capabilities.add_argument("--confirm-no-packs", action="store_true", help="Explicitly attest zero enabled packs; omission means UNKNOWN")
     sub.add_parser("map")
     health = sub.add_parser("health", help="Read-only local Mod Health assessment")
     health.add_argument("--external-report", help="Explicit normalized local advice JSON (never uploaded)")
@@ -69,6 +72,29 @@ def main(argv=None):
     recovery = sub.add_parser("recover")
     recovery.add_argument("--game-stopped", action="store_true")
     args = parser.parse_args(argv)
+    if args.command == "capabilities":
+        from betterinstincts.pack_capabilities import evaluate_capabilities, PackCapabilityError
+        try:
+            if args.confirm_no_packs and args.pack:
+                raise PackCapabilityError("CONFLICTING_EMPTY_AND_REPORTED_PACKS")
+            requirements = {"core": []}
+            for entry in args.feature:
+                if "=" not in entry:
+                    raise PackCapabilityError("INVALID_FEATURE_REQUIREMENT")
+                name, csv = entry.split("=", 1)
+                if name in requirements:
+                    raise PackCapabilityError("DUPLICATE_FEATURE_ID")
+                requirements[name] = csv.split(",") if csv else []
+            known = [] if args.confirm_no_packs else (args.pack if args.pack else None)
+            report = evaluate_capabilities(
+                requirements, known,
+                source="PLAYER_REPORTED" if known is not None else "UNOBSERVED",
+            )
+            print(json.dumps(report, indent=2))
+            return 0
+        except PackCapabilityError as exc:
+            print(json.dumps({"status": "INVALID_INPUT", "code": str(exc)}))
+            return 2
     if args.command == "map":
         from betterinstincts.modlab import inspect_mods_root
         if not args.mods_root:
