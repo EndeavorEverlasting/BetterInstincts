@@ -1,0 +1,78 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-TRAY-LOCAL-READBACK-402-20261213",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Source-native read-only inspection of an operator-selected Sims 4 Tray folder and corresponding creator lot ZIP to distinguish direct-root extraction, nested wrapper, collisions, installed My Library readback and exact-game-native listener integration. Do not auto move files, restart Sims or imply a game event without host evidence.",
+  "affected_concepts": [
+    "GAME_BUILD",
+    "GAME_SCENE",
+    "PLAYER_INTENT",
+    "OBSERVATION",
+    "ACQUISITION_SOURCE",
+    "CONTROL_PERMIT",
+    "HOST_SESSION",
+    "GAME_OBJECT",
+    "GAME_PROCESS_INSTANCE"
+  ],
+  "relevant_canonical_owners": [
+    "AGENTS.md",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/DOCTRINE.md",
+    "docs/OFFLINE_CONTENT_BOUNDARY.md",
+    "contracts/offline-content-boundary.v1.json",
+    "betterinstincts/offline_content_boundary.py",
+    "docs/BUILD_LIBRARY_CHECKPOINT.md",
+    "betterinstincts/build_library_checkpoint.py",
+    "docs/NATIVE_GAMEPLAY_ARCHITECTURE.md",
+    "betterinstincts/host_listener.py",
+    "betterinstincts/ea_geometry_intake.py"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012",
+    "BI-ONT-014",
+    "BI-ONT-016"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "SOURCE_ONLY_READONLY_TRAY_AUDIT_NOT_INSTALLED_SIMS_LIBRARY_OR_GAME_EVENT; WINDOWS_EXACT_BUILD_AND_PROFILE_CERT_PENDING",
+  "player_save_control_impact": "Explicitly supplied creator ZIP and operator selected Tray directory only. Local read-only file hashes; optional read-only Windows Known Folder path resolution. No game restart, automated extraction/move/copy, save changes, EA asset copying, network/Gallery/Rune activation, account/Windows setting mutations, or gameplay effect.",
+  "expected_outcome": "A reproducible CLI and typed receipt independently detect a valid extracted creator lot in direct Tray root, a single extra root folder, incomplete/colliding files, or ambiguous game-root selection. A durable local-agent handoff retains exact expected next host-native evidence without returning implementation to the operator.",
+  "negative_tests": [
+    "ZIP path is URL/online listing instead of local file",
+    "Tray missing or unknown or symlink",
+    "Mismatched creator ZIP basename/hashes and case collisions",
+    "Exact files present only one directory too deep",
+    "Files split across Tray root and wrapper directories",
+    "Nested unsafe symlinks/oversize and ambiguous duplicate wrappers",
+    "Native Windows KnownFolder unavailable or unsupported; must not fabricate current user root",
+    "No game listener proof from filesystem copy or mere reload",
+    "No UI navigation into Gallery/Rune, no install automation, no gameplay writes"
+  ],
+  "rollback_path": "Revert source branch/PR; leave operator Tray, downloaded ZIP, Windows profile, installed Sims, libraries, mods and saves unchanged; never delete or auto-clean user data.",
+  "unresolved_unknowns": [
+    "Newly extracted ZIP is not mounted in this runtime; user-reported extraction is not independent host validation",
+    "Exact Windows Documents KnownFolder or OneDrive redirection is not available in off-host runner",
+    "Whether live Sims My Library refreshes instantly versus requiring a controlled restart is game/version/runtime dependent",
+    "No native game-owned lot-library load callback or live BIB event receipt is proven for this Windows process"
+  ],
+  "files_expected": [
+    "contracts/native-gameplay-decisions/BI-TRAY-LOCAL-READBACK-402-20261213.v1.json",
+    "betterinstincts/tray_install_audit.py",
+    "scripts/tray_install_audit.py",
+    "tests/test_tray_install_audit.py",
+    "docs/handoff/BI-OFFLINE-TRAY-NATIVE-LIBRARY-2026-12-13.md",
+    "plans/active/BI-OFFLINE-TRAY-NATIVE-LIBRARY-402.execution.v1.json",
+    "docs/OFFLINE_CONTENT_BOUNDARY.md",
+    "docs/LEDGER.md",
+    "docs/ROADMAP.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decision_rationale": "Extend existing Gallery/Rune red-zone and creator archive validator, not a second content learner; preserve exact author/operator and Windows gameplay evidence limits."
+}
