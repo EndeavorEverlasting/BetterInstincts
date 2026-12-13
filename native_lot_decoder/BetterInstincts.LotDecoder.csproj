@@ -8,5 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="LlamaLogic.Architecture" Version="1.0.0" />
+    <!-- 1.128.90.1 is no longer available on NuGet; pin tested available compatible dependency. -->
+    <PackageReference Include="LlamaLogic.Protobuf" Version="1.129.39" />
   </ItemGroup>
 </Project>
