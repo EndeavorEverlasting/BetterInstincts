@@ -1,0 +1,12 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "files": [
+    {
+      "path": "betterinstincts/fairy_wing_exception.py",
+      "route": "POLICY_ONLY",
+      "reason": "Bounded read-only diagnostic classifier emits source-unattributed Fairy wing carry signature and local source gate without any real game interaction or mutation.",
+      "game_effect_claim": "NONE",
+      "successor_issue": 394
+    }
+  ]
+}
