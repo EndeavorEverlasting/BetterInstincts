@@ -38,7 +38,8 @@
     "OPEN_RUNE_PROFILE",
     "OPEN_MARKETPLACE",
     "OPEN_GALLERY_COMMUNITY",
-    "OPEN_ONLINE_ACCOUNT"
+    "OPEN_ONLINE_ACCOUNT",
+    "OPEN_EA_STORE"
   ],
   "observed": {
     "run_id": "bi002-lablab-reboot",
