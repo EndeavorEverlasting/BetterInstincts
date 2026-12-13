@@ -90,6 +90,7 @@
         "TRAY-1"
       ],
       "prove": [
+        "In local My Library set View Content By All (not Maxis-only); Category Lots; clear stale search; Include Custom Content only when applicable. Do not select online Gallery/Rune tab.",
         "Current offline game My Library view refreshed or operator-driven safe save/restart if necessary",
         "local lot card identity actually visible",
         "installed game build/pack/dependencies observed",
