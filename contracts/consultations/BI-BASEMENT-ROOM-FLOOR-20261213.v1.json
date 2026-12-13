@@ -62,7 +62,9 @@
     "betterinstincts/basement_recovery.py",
     "tests/test_basement_recovery.py",
     "docs/BASEMENT_RECOVERY.md",
-    "docs/ROOM_CENSUS.md"
+    "docs/ROOM_CENSUS.md",
+    "scripts/basement_recovery.py",
+    "contracts/native-gameplay-decisions/BI-BASEMENT-RECOVERY-20261213.v1.json"
   ],
   "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
   "decision_rationale": "New operator screenshots demonstrate repeated mistaken elevation recommendations and unrecognized lower-floor room geometry. Reuse canonical house-state/room-census/build-integrity concepts; add pure advisory with testable regressions."
