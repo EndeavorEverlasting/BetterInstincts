@@ -268,3 +268,8 @@ composition. For a Shell-wrapper mismatch, prefer fixed argv invocation or
 a scoped authenticated GitHub API commit; do not weaken the OS/save boundary
 or demand the operator submit a form. Preserve the prior instructions and
 this superseding correction in Git history.
+
+
+## 2026-12-13 — Offline-first Gallery/Rune red zone (#402)
+
+Operator explicitly forbids all agent-directed access to **Gallery, Rune/account creator profiles, EA Connect, Marketplace/Store and other Sims in-game online features**, regardless of internet availability or expected community content. This is the default for every game lifecycle, build discovery, learning, host UI and operator suggestion. Never suggest using the in-game online Gallery, creator account tab, sign-in or F4 Gallery fallback as a step in a task. Local **My Library/Tray** is a separate offline identity even if displayed in Gallery-like chrome; preserve local lookup and Save-to-My-Library structural checkpoints under their existing player-first safeguards. Native installed packs/lot resources are read-only discovery, not permission to copy EA assets. Creator-distributed ZIP lot archives may be reviewed **outside the game** only with genuine creator/source evidence, pack requirements and offline file hashes; agents never auto-download into the game, auto-install/import, or write other Mods/saves. Canonical machine guard `contracts/offline-content-boundary.v1.json`, implementation `betterinstincts/offline_content_boundary.py`, scene/HUD/host-menu integrations and adversarial tests; see `docs/OFFLINE_CONTENT_BOUNDARY.md`. Portable policy is not installed or Windows native proof.
