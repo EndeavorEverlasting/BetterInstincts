@@ -2,9 +2,6 @@
   "schema": "betterinstincts.fixed-ui-click-map/v1",
   "version": 19,
   "version_notes": {
-    "19": "Expands Manage Worlds TRAVELING WITH travel-surface map from operator Willow Creek frame (dual-monitor crop upscaled) + prior PrintWindow cancel. Confirms top cancel X [1055,22]; remasures forbidden footprint [1096,20] / crown [1136,20] (priors 1090/1131 retained). Adds bottom cancel X [351,1053], party portrait tray seeds, forbidden world-globe while traveling, and DO_NOT_CONFIRM annotations for Play/lot-pin while mapping. No search/filter chrome observed on this surface. Consultation BI-TRAVELING-WITH-MANAGE-WORLDS-MAP-20261110. Additive only; never Sell/delete; Esc≠cancel.",
-    "18": "Adds library_search_clear_1920x1080 policy + gallery.my_library_search_field / gallery.my_library_search_clear seeds (POLICY_CHORD_UNTIL_MEASURED). Gate CLEAR_SEARCH_BEFORE_QUERY — leftover Smog blocked later Library finds. Chord Ctrl+A Delete until PrintWindow measures clear-X. Owner contracts/lot-cardinal-semantics.v1.json#library_search. Additive only; prior seeds unchanged.",
-    "17": "Adds live.mastery_perk_modal_yes [960,560] and live.mastery_perk_modal_no [960,610] (OPERATOR_FRAME_APPROX from dual-monitor attach thumb upscaled; PrintWindow recheck found modal already gone — Servo tooltip/world). Prefer No to defer perk picker during paused parts work. No close-X observed. Additive only; prior seeds unchanged. Consultation BI-PAUSED-PRODUCTIVITY-BEFORE-TIME-RISK-20261110.",
     "8": "Adds camera_dependent_seeds_1920x1080 (fridge HIT/MISS). Additive only: seed_targets_1920x1080 and all certified seeds unchanged; camera-dependent rows are NOT ingested into the fixed-HUD ledger.",
     "9": "Adds live.notebook_close_x [1338,276] (PrintWindow-measured Notebook dismiss). Additive only; prior seeds unchanged.",
     "10": "Promotes Load/Play/Exit-CAS/Residential Worlds/LabLab Play from living-subject-recovery receipt (2026-11-10). cas_cancel_x supersedes 1830,1050→1838,1048. FORBIDDEN deny ~[1883,1040] blue person+arrow (CAS, not Live). camera_dependent fridge seeds remain separate — not merged here.",
@@ -13,7 +10,10 @@
     "13": "Adds pack detail modal close X [1543,197], options MENU close X [1081,330], build cancel held-object [1013,1028]; documents Buy→Live prefer F1 + live.top_live_people; FORBIDDEN top-bar wander 1620-1700 (Owned Expansion Packs) and REMOVE_FLOOR without library checkpoint. Consultation BI-BUY-EXIT-PACK-MODAL-20261110. Additive only.",
     "14": "Adds host.manage_worlds_travel_party_cancel_x [1055,33] LIVE_MEASURED_20261110 (computer-use canvas ~(800,25) on 1456×840 → physical 1920×1080). Prefer top TRAVELING WITH banner X (first of three circular icons after LabLab text). Text-miss ~canvas (556,34)/client ~[733,44]. FORBIDDEN footprint + crown. Esc while traveling zooms neighborhood only. Kingdom-of-Willow-Creek modal close family [1138,255]/canvas ~(924,217). Additive only.",
     "15": "PrintWindow-remeasures travel-party cancel X to [1055,22] (first white circle cluster ~[1050,20]; prior computer-use scale [1055,33] retained as prior_xy). Footprint ~[1090,22]; crown ~[1131,22] FORBIDDEN. Adds live.switch_control_chip trap band (just above portrait strip y~898-922): click PILL TEXT; ~(455,900) after Charlee hover MISSED chip and re-opened Manage Worlds TRAVELING WITH LabLab — never empty street high above strip; never lightning-alone if it opens travel. Charlee portrait magenta bbox x431-480 y1060-1075; face hover ~(455,1035). Buy/Sell-for exit remains F1 + live.top_live_people [1585,35]. Additive only; not HIT-certified Switch Control click.",
-    "16": "Adds live.ask_for_help_cleaning_modal_close_x [1138,222] (PrintWindow-measured Ask-for-Help Cleaning modal X dismiss). Same x-family as host.manage_worlds_kingdom_modal_close_x [1138,255] but 33px higher / distinct surface — do not conflate. Dismiss X only; never Ask-for-Help Cleaning accept / OK, never Sell. Horizon recovery_path_20261110 already notes this coord. Additive only; prior certified close-X seeds unchanged."
+    "16": "Adds live.ask_for_help_cleaning_modal_close_x [1138,222] (PrintWindow-measured Ask-for-Help Cleaning modal X dismiss). Same x-family as host.manage_worlds_kingdom_modal_close_x [1138,255] but 33px higher / distinct surface — do not conflate. Dismiss X only; never Ask-for-Help Cleaning accept / OK, never Sell. Horizon recovery_path_20261110 already notes this coord. Additive only; prior certified close-X seeds unchanged.",
+    "17": "Adds live.mastery_perk_modal_yes [960,560] and live.mastery_perk_modal_no [960,610] (OPERATOR_FRAME_APPROX from dual-monitor attach thumb upscaled; PrintWindow recheck found modal already gone — Servo tooltip/world). Prefer No to defer perk picker during paused parts work. No close-X observed. Additive only; prior seeds unchanged. Consultation BI-PAUSED-PRODUCTIVITY-BEFORE-TIME-RISK-20261110.",
+    "18": "Adds library_search_clear_1920x1080 policy + gallery.my_library_search_field / gallery.my_library_search_clear seeds (POLICY_CHORD_UNTIL_MEASURED). Gate CLEAR_SEARCH_BEFORE_QUERY — leftover Smog blocked later Library finds. Chord Ctrl+A Delete until PrintWindow measures clear-X. Owner contracts/lot-cardinal-semantics.v1.json#library_search. Additive only; prior seeds unchanged.",
+    "19": "Expands Manage Worlds TRAVELING WITH travel-surface map from operator Willow Creek frame (dual-monitor crop upscaled) + prior PrintWindow cancel. Confirms top cancel X [1055,22]; remasures forbidden footprint [1096,20] / crown [1136,20] (priors 1090/1131 retained). Adds bottom cancel X [351,1053], party portrait tray seeds, forbidden world-globe while traveling, and DO_NOT_CONFIRM annotations for Play/lot-pin while mapping. No search/filter chrome observed on this surface. Consultation BI-TRAVELING-WITH-MANAGE-WORLDS-MAP-20261110. Additive only; never Sell/delete; Esc≠cancel."
   },
   "authority": "docs/UI_CHROME.md",
   "owners": {
@@ -24,8 +24,16 @@
   },
   "purpose": "Track every agent click against named FIXED HUD targets so coordinates are learned over time. Moving world/Sim targets are out of scope.",
   "scope": {
-    "in": ["FIXED_HUD", "FIXED_MODAL_CHROME", "FIXED_PANEL_CONTROLS"],
-    "out": ["MOVING_WORLD_OBJECTS", "MOVING_SIM_BODIES", "CAMERA_DEPENDENT_WORLD_PIXELS"]
+    "in": [
+      "FIXED_HUD",
+      "FIXED_MODAL_CHROME",
+      "FIXED_PANEL_CONTROLS"
+    ],
+    "out": [
+      "MOVING_WORLD_OBJECTS",
+      "MOVING_SIM_BODIES",
+      "CAMERA_DEPENDENT_WORLD_PIXELS"
+    ]
   },
   "coordinate_space": {
     "kind": "CLIENT_PIXELS",
@@ -57,14 +65,21 @@
     ],
     "arm_owner": "betterinstincts.diy_skill_force.plan_live_hotkey_arm",
     "console_hotkey_id": "CHEAT_CONSOLE",
-    "console_chord": ["CTRL", "SHIFT", "C"],
+    "console_chord": [
+      "CTRL",
+      "SHIFT",
+      "C"
+    ],
     "console_strip_required_before_type": true,
     "note": "Left-click ensures focus in the game; right-click cancels options so hotkeys work; then hand off to the CHEAT_CONSOLE microsystem."
   },
   "seed_targets_1920x1080": {
     "live.world_arm_empty": {
       "role": "LEFT_CLICK_WORLD_FOCUS_POINT",
-      "client_xy": [200, 200],
+      "client_xy": [
+        200,
+        200
+      ],
       "status": "CANDIDATE",
       "notes": "Empty top-left viewport; avoid desks/Sims that open pie menus"
     },
@@ -72,7 +87,10 @@
       "role": "SELECT_DISCOVERY_QUEST_TAB",
       "quest_label": "Lifelong Aspirations",
       "slot_index": 0,
-      "client_xy": [26, 34],
+      "client_xy": [
+        26,
+        34
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Top-left gift-box tab row, leftmost"
@@ -81,7 +99,10 @@
       "role": "SELECT_DISCOVERY_QUEST_TAB",
       "quest_label": "Navigating Needs",
       "slot_index": 1,
-      "client_xy": [60, 34],
+      "client_xy": [
+        60,
+        34
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Top-left gift-box tab row, middle of the standing three"
@@ -90,7 +111,10 @@
       "role": "SELECT_DISCOVERY_QUEST_TAB",
       "quest_label": "You and Your Phone",
       "slot_index": 2,
-      "client_xy": [99, 34],
+      "client_xy": [
+        99,
+        34
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Top-left gift-box tab row, rightmost when only three present"
@@ -99,14 +123,20 @@
       "role": "SELECT_DISCOVERY_QUEST_TAB",
       "quest_label": "EVENT_CONTEXT",
       "slot_index": 3,
-      "client_xy": [135, 34],
+      "client_xy": [
+        135,
+        34
+      ],
       "status": "ABSENT_NOW_ESTIMATED_WHEN_PRESENT",
       "profile": "1920x1080",
       "notes": "Fourth gift-box slot for work/school/party/event quests; estimated pitch from three-tab row — remeasure on Live event capture"
     },
     "live.top_build_buy": {
       "role": "ENTER_BUILD_BUY",
-      "client_xy": [1504, 22],
+      "client_xy": [
+        1504,
+        22
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "hotkey_prefer": "F3",
@@ -114,123 +144,180 @@
     },
     "live.top_manage_worlds": {
       "role": "OPEN_MANAGE_WORLDS",
-      "client_xy": [1562, 22],
+      "client_xy": [
+        1562,
+        22
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Map pin; do not confuse with Gallery"
     },
     "live.top_gallery": {
       "role": "OPEN_GALLERY",
-      "client_xy": [1609, 22],
-      "status": "PRINTWINDOW_MEASURED_20261109",
+      "client_xy": [
+        1609,
+        22
+      ],
+      "status": "FORBIDDEN_AGENT_ONLINE",
       "profile": "1920x1080",
       "hotkey_prefer": "F4",
-      "notes": "Lightbulb+heart; prefer F4. After open → My Library: CLEAR_SEARCH_BEFORE_QUERY (gallery.my_library_search_clear / Ctrl+A Delete) before any new term."
+      "notes": "Agent red zone: Gallery button may lead online; do not use F4 or button for agent content acquisition. Local My Library is distinct and remains permitted only with fresh local confirmation. See contracts/offline-content-boundary.v1.json and issue #402."
     },
     "gallery.my_library_search_field": {
       "role": "FOCUS_MY_LIBRARY_SEARCH",
-      "client_xy": [420, 120],
+      "client_xy": [
+        420,
+        120
+      ],
       "status": "POLICY_CHORD_UNTIL_MEASURED",
       "profile": "1920x1080",
       "notes": "Approx My Library search field — PrintWindow remeasure required. Before typing: Ctrl+A Delete or clear-X. Leftover 'Smog' is a known regression."
     },
     "gallery.my_library_search_clear": {
       "role": "CLEAR_MY_LIBRARY_SEARCH",
-      "client_xy": [580, 120],
+      "client_xy": [
+        580,
+        120
+      ],
       "status": "POLICY_CHORD_UNTIL_MEASURED",
       "profile": "1920x1080",
-      "chord_fallback": ["CTRL_A", "DELETE"],
+      "chord_fallback": [
+        "CTRL_A",
+        "DELETE"
+      ],
       "notes": "Prefer clear-X when measured; until then focus field + Ctrl+A Delete. Owner lot-cardinal-semantics library_search gate."
     },
     "live.top_ea_store": {
       "role": "OPEN_EA_STORE",
-      "client_xy": [1650, 22],
+      "client_xy": [
+        1650,
+        22
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Shopping cart"
     },
     "live.top_floor_story": {
       "role": "FLOOR_STORY_CONTROL",
-      "client_xy": [1707, 22],
+      "client_xy": [
+        1707,
+        22
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080"
     },
     "live.top_walls_view": {
       "role": "WALLS_VIEW_CONTROL",
-      "client_xy": [1740, 22],
+      "client_xy": [
+        1740,
+        22
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080"
     },
     "live.top_camera_lot_house": {
       "role": "CAMERA_LOT_HOUSE",
-      "client_xy": [1768, 22],
+      "client_xy": [
+        1768,
+        22
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080"
     },
     "live.top_lessons_help": {
       "role": "OPEN_LESSONS_HELP",
-      "client_xy": [1801, 22],
+      "client_xy": [
+        1801,
+        22
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080"
     },
     "live.top_video_capture": {
       "role": "TOGGLE_VIDEO_CAPTURE",
-      "client_xy": [1838, 22],
+      "client_xy": [
+        1838,
+        22
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Movie camera icon; distinct from unfocused Live hotkey V"
     },
     "live.top_notification_inbox": {
       "role": "OPEN_NOTIFICATION_INBOX",
-      "client_xy": [1859, 22],
+      "client_xy": [
+        1859,
+        22
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080"
     },
     "live.top_options": {
       "role": "OPEN_OPTIONS_MENU",
-      "client_xy": [1898, 22],
+      "client_xy": [
+        1898,
+        22
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Ellipsis …"
     },
     "live.escape_menu_save": {
       "role": "ESCAPE_MENU_SAVE",
-      "client_xy": [960, 420],
+      "client_xy": [
+        960,
+        420
+      ],
       "status": "LIVE_MEASURED_20261110",
       "profile": "1920x1080",
       "notes": "Pause/options MENU Save row — overwrites in-place; not for new disposable slots"
     },
     "live.escape_menu_save_as": {
       "role": "ESCAPE_MENU_SAVE_AS",
-      "client_xy": [960, 422],
+      "client_xy": [
+        960,
+        422
+      ],
       "status": "LIVE_MEASURED_20261110",
       "profile": "1920x1080",
       "notes": "Only 2px below Save — verify row highlight before click"
     },
     "live.save_game_add_new_save": {
       "role": "SAVE_GAME_ADD_NEW_SAVE",
-      "client_xy": [850, 360],
+      "client_xy": [
+        850,
+        360
+      ],
       "status": "LIVE_MEASURED_20261110",
       "profile": "1920x1080",
       "notes": "SAVE GAME dialog top green+ row only; never existing save rows"
     },
     "live.save_game_add_new_save_ok": {
       "role": "SAVE_GAME_ADD_NEW_SAVE_OK",
-      "client_xy": [957, 603],
+      "client_xy": [
+        957,
+        603
+      ],
       "status": "LIVE_MEASURED_20261110",
       "profile": "1920x1080",
       "notes": "OK on ADD NEW SAVE name modal; keep default name"
     },
     "host.main_menu_load_game": {
       "role": "OPEN_LOAD_GAME_MAIN_MENU",
-      "client_xy": [220, 590],
+      "client_xy": [
+        220,
+        590
+      ],
       "status": "LIVE_MEASURED_20261110",
       "profile": "1920x1080",
       "notes": "Main menu LOAD GAME row — never Resume"
     },
     "host.load_game_play_my_saved_game_6": {
       "role": "PLAY_SELECTED_SAVE_ROW",
-      "client_xy": [1257, 353],
+      "client_xy": [
+        1257,
+        353
+      ],
       "status": "LIVE_MEASURED_20261110",
       "profile": "1920x1080",
       "save_hint": "My Saved Game 6 / Slot_00000007 / LabLab human+2 Servos",
@@ -239,15 +326,24 @@
     },
     "host.cas_cancel_x": {
       "role": "DISMISS_CAS_MODAL_X",
-      "client_xy": [1838, 1048],
+      "client_xy": [
+        1838,
+        1048
+      ],
       "status": "LIVE_MEASURED_20261110",
       "profile": "1920x1080",
-      "prior_xy_stale": [1830, 1050],
+      "prior_xy_stale": [
+        1830,
+        1050
+      ],
       "notes": "CAS top-right X → LEAVING SO SOON?; never green checkmark / create household"
     },
     "host.exit_create_a_sim_button": {
       "role": "EXIT_CREATE_A_SIM_CONFIRM",
-      "client_xy": [960, 567],
+      "client_xy": [
+        960,
+        567
+      ],
       "status": "LIVE_MEASURED_20261110",
       "profile": "1920x1080",
       "body_text_miss_y": 508,
@@ -255,14 +351,20 @@
     },
     "host.forbidden_create_new_household": {
       "role": "FORBIDDEN_DENY_LIVE_ENTRY",
-      "client_xy": [1883, 1040],
+      "client_xy": [
+        1883,
+        1040
+      ],
       "status": "FORBIDDEN_DENY",
       "profile": "1920x1080",
       "notes": "Blue bottom-right person+arrow opens empty CAS / Create New Household — DENY for LabLab Live recovery"
     },
     "host.forbidden_manage_worlds_travel_person": {
       "role": "FORBIDDEN_DENY_LIVE_ENTRY",
-      "client_xy": [1883, 1040],
+      "client_xy": [
+        1883,
+        1040
+      ],
       "status": "FORBIDDEN_DENY",
       "profile": "1920x1080",
       "alias_of": "host.forbidden_create_new_household",
@@ -270,7 +372,10 @@
     },
     "host.willow_creek_world_icon": {
       "role": "SELECT_RESIDENTIAL_WORLD",
-      "client_xy": [120, 320],
+      "client_xy": [
+        120,
+        320
+      ],
       "status": "LIVE_MEASURED_20261110",
       "profile": "1920x1080",
       "world_hint": "Willow Creek",
@@ -278,16 +383,25 @@
     },
     "host.lablab_lot_house_body": {
       "role": "SELECT_LOT_ON_MAP",
-      "client_xy": [1456, 850],
+      "client_xy": [
+        1456,
+        850
+      ],
       "status": "LIVE_MEASURED_20261110",
       "profile": "1920x1080",
-      "plumbob_xy_hint": [1456, 771],
+      "plumbob_xy_hint": [
+        1456,
+        771
+      ],
       "lot_hint": "LabLab",
       "notes": "Lot house body click when green plumbob visible above"
     },
     "host.manage_worlds_play_household": {
       "role": "PLAY_HOUSEHOLD_FROM_MAP",
-      "client_xy": [1811, 1033],
+      "client_xy": [
+        1811,
+        1033
+      ],
       "status": "LIVE_MEASURED_20261110",
       "profile": "1920x1080",
       "precondition": "LabLab lot selected",
@@ -295,23 +409,53 @@
     },
     "host.manage_worlds_travel_party_cancel_x": {
       "role": "CANCEL_TRAVELING_WITH_PARTY",
-      "aliases": ["manage_worlds.travel_party_cancel_x"],
-      "client_xy": [1055, 22],
-      "prior_xy_computer_use_scale": [1055, 33],
-      "first_white_circle_cluster_approx": [1050, 20],
+      "aliases": [
+        "manage_worlds.travel_party_cancel_x"
+      ],
+      "client_xy": [
+        1055,
+        22
+      ],
+      "prior_xy_computer_use_scale": [
+        1055,
+        33
+      ],
+      "first_white_circle_cluster_approx": [
+        1050,
+        20
+      ],
       "status": "PRINTWINDOW_REMEASURED_20261110",
       "profile": "1920x1080",
-      "canvas_1456x840_xy": [800, 25],
-      "text_miss_canvas_1456x840_xy": [556, 34],
-      "text_miss_client_xy": [733, 44],
-      "icon_order_after_lablab_text": ["cancel_x", "footprint", "crown"],
+      "canvas_1456x840_xy": [
+        800,
+        25
+      ],
+      "text_miss_canvas_1456x840_xy": [
+        556,
+        34
+      ],
+      "text_miss_client_xy": [
+        733,
+        44
+      ],
+      "icon_order_after_lablab_text": [
+        "cancel_x",
+        "footprint",
+        "crown"
+      ],
       "prefer": "TOP_BANNER_X",
       "notes": "TRAVELING WITH: LabLab dual-banner stuck on Manage Worlds. PrintWindow-remeasured cancel X [1055,22] (first white circle cluster ~[1050,20]); prior computer-use canvas ~(800,25) scaled to [1055,33]. FIRST circular icon after LabLab text (X). Canvas ~(556,34)/client ~[733,44] hits banner TEXT (MISS, not X). Bottom TRAVELING WITH X is also valid but harder; prefer top X. Esc while traveling zooms neighborhood and does NOT cancel travel. After cancel: Live household lot; Charlee still remote (briefcase) — Switch Control next (see live.switch_control_chip trap)."
     },
     "host.forbidden_manage_worlds_travel_party_footprint": {
       "role": "FORBIDDEN_DENY_TRAVEL_CANCEL",
-      "client_xy": [1096, 20],
-      "prior_xy": [1090, 22],
+      "client_xy": [
+        1096,
+        20
+      ],
+      "prior_xy": [
+        1090,
+        22
+      ],
       "status": "FORBIDDEN_DENY",
       "action": "deny",
       "profile": "1920x1080",
@@ -319,9 +463,18 @@
     },
     "host.forbidden_manage_worlds_travel_party_crown": {
       "role": "FORBIDDEN_DENY_TRAVEL_CANCEL",
-      "client_xy": [1136, 20],
-      "prior_xy": [1131, 22],
-      "prior_xy_approx": [1125, 33],
+      "client_xy": [
+        1136,
+        20
+      ],
+      "prior_xy": [
+        1131,
+        22
+      ],
+      "prior_xy_approx": [
+        1125,
+        33
+      ],
       "status": "FORBIDDEN_DENY",
       "action": "deny",
       "profile": "1920x1080",
@@ -329,8 +482,13 @@
     },
     "host.manage_worlds_travel_party_cancel_x_bottom": {
       "role": "CANCEL_TRAVELING_WITH_PARTY_BOTTOM",
-      "aliases": ["manage_worlds.travel_party_cancel_x_bottom"],
-      "client_xy": [351, 1053],
+      "aliases": [
+        "manage_worlds.travel_party_cancel_x_bottom"
+      ],
+      "client_xy": [
+        351,
+        1053
+      ],
       "status": "OPERATOR_FRAME_APPROX_20261110",
       "profile": "1920x1080",
       "prefer": "TOP_BANNER_X",
@@ -338,7 +496,10 @@
     },
     "host.manage_worlds_travel_party_portrait_0": {
       "role": "TRAVEL_PARTY_PORTRAIT_TRAY",
-      "client_xy": [70, 930],
+      "client_xy": [
+        70,
+        930
+      ],
       "status": "OPERATOR_FRAME_ANNOTATED_20261110",
       "profile": "1920x1080",
       "slot": 0,
@@ -346,7 +507,10 @@
     },
     "host.manage_worlds_travel_party_portrait_1": {
       "role": "TRAVEL_PARTY_PORTRAIT_TRAY",
-      "client_xy": [145, 930],
+      "client_xy": [
+        145,
+        930
+      ],
       "status": "OPERATOR_FRAME_ANNOTATED_20261110",
       "profile": "1920x1080",
       "slot": 1,
@@ -354,7 +518,10 @@
     },
     "host.manage_worlds_travel_party_portrait_2": {
       "role": "TRAVEL_PARTY_PORTRAIT_TRAY",
-      "client_xy": [295, 960],
+      "client_xy": [
+        295,
+        960
+      ],
       "status": "OPERATOR_FRAME_ANNOTATED_20261110",
       "profile": "1920x1080",
       "slot": 2,
@@ -362,7 +529,10 @@
     },
     "host.forbidden_manage_worlds_world_globe": {
       "role": "FORBIDDEN_DENY_WORLD_SWITCH_WHILE_TRAVELING",
-      "client_xy": [1860, 1010],
+      "client_xy": [
+        1860,
+        1010
+      ],
       "status": "FORBIDDEN_DENY",
       "action": "deny",
       "profile": "1920x1080",
@@ -370,7 +540,10 @@
     },
     "host.forbidden_manage_worlds_travel_confirm_play": {
       "role": "FORBIDDEN_DENY_UNWANTED_TRAVEL_CONFIRM",
-      "client_xy": [1811, 1033],
+      "client_xy": [
+        1811,
+        1033
+      ],
       "alias_of": "host.manage_worlds_play_household",
       "status": "FORBIDDEN_DENY",
       "action": "deny",
@@ -379,7 +552,10 @@
     },
     "host.forbidden_manage_worlds_selected_lot_pin": {
       "role": "FORBIDDEN_DENY_UNWANTED_TRAVEL_CONFIRM",
-      "client_xy": [1643, 780],
+      "client_xy": [
+        1643,
+        780
+      ],
       "status": "FORBIDDEN_DENY",
       "action": "deny",
       "profile": "1920x1080",
@@ -388,16 +564,28 @@
     },
     "host.manage_worlds_kingdom_modal_close_x": {
       "role": "CLOSE_KINGDOM_WORLD_MODAL",
-      "client_xy": [1138, 255],
+      "client_xy": [
+        1138,
+        255
+      ],
       "status": "LIVE_MEASURED_20261110",
       "profile": "1920x1080",
-      "canvas_1456x840_xy": [924, 217],
-      "scaled_client_xy_hint": [1218, 279],
+      "canvas_1456x840_xy": [
+        924,
+        217
+      ],
+      "scaled_client_xy_hint": [
+        1218,
+        279
+      ],
       "notes": "Kingdom of Willow Creek modal X — closed via canvas ~(924,217) on 1456×840; PrintWindow/client near prior [1138,255] family (scaled hint ~[1218,279]). Prefer seed [1138,255] as proved family center until remeasure."
     },
     "live.top_live_people": {
       "role": "EXIT_BUILD_BUY_TO_LIVE",
-      "client_xy": [1585, 35],
+      "client_xy": [
+        1585,
+        35
+      ],
       "status": "DOCUMENTED_CANDIDATE_BUILD_EXIT",
       "profile": "1920x1080",
       "hotkey_prefer": "F1",
@@ -405,28 +593,45 @@
     },
     "live.pack_detail_modal_close_x": {
       "role": "CLOSE_PACK_DETAIL_MODAL",
-      "client_xy": [1543, 197],
+      "client_xy": [
+        1543,
+        197
+      ],
       "status": "PRINTWINDOW_MEASURED_20261110_BLUE_X",
       "profile": "1920x1080",
       "notes": "Blue X on Owned Expansion Packs detail modal (Seasons/For Rent). Evidence packs-modal-now.png / modal-x-crop.png. Never click VIEW/buy."
     },
     "live.options_menu_close_x": {
       "role": "CLOSE_OPTIONS_MENU",
-      "client_xy": [1081, 330],
+      "client_xy": [
+        1081,
+        330
+      ],
       "status": "PRINTWINDOW_MEASURED_20261110",
       "profile": "1920x1080",
       "notes": "X on centered MENU white panel (Save/Save As/…). Never Exit Game. Evidence live-restored.png."
     },
     "live.ask_for_help_cleaning_modal_close_x": {
       "role": "DISMISS_ASK_FOR_HELP_CLEANING_MODAL",
-      "client_xy": [1138, 222],
+      "client_xy": [
+        1138,
+        222
+      ],
       "status": "PRINTWINDOW_MEASURED_20261110",
       "profile": "1920x1080",
-      "aliases": ["ask_for_help_cleaning_modal_x"],
+      "aliases": [
+        "ask_for_help_cleaning_modal_x"
+      ],
       "distinct_from": {
         "target_id": "host.manage_worlds_kingdom_modal_close_x",
-        "client_xy": [1138, 255],
-        "delta_xy": [0, -33],
+        "client_xy": [
+          1138,
+          255
+        ],
+        "delta_xy": [
+          0,
+          -33
+        ],
         "note": "Same x=1138 family; kingdom modal X is 33px lower. Within near_miss_radius (36) — surface identity required before click."
       },
       "forbidden": [
@@ -439,14 +644,20 @@
     },
     "build.cancel_held_object": {
       "role": "CANCEL_HELD_BUILD_OBJECT",
-      "client_xy": [1013, 1028],
+      "client_xy": [
+        1013,
+        1028
+      ],
       "status": "PRINTWINDOW_MEASURED_20261110",
       "profile": "1920x1080",
       "notes": "Cancel (Esc) button while holding catalog/inventory object. Never Sell / Place in Inventory / REMOVE FLOOR."
     },
     "live.notebook": {
       "role": "OPEN_NOTEBOOK",
-      "client_xy": [258, 1055],
+      "client_xy": [
+        258,
+        1055
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "tray": "BOTTOM_LEFT_UTILITY",
@@ -455,7 +666,10 @@
     },
     "live.phone": {
       "role": "TOGGLE_SIM_PHONE",
-      "client_xy": [282, 1055],
+      "client_xy": [
+        282,
+        1055
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "tray": "BOTTOM_LEFT_UTILITY",
@@ -467,7 +681,10 @@
     },
     "live.show_calendar": {
       "role": "OPEN_SHOW_CALENDAR",
-      "client_xy": [305, 1055],
+      "client_xy": [
+        305,
+        1055
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "tray": "BOTTOM_LEFT_UTILITY",
@@ -476,20 +693,29 @@
     },
     "live.calendar_icon": {
       "role": "AVOID_WHEN_SELECTING_PORTRAIT",
-      "client_xy": [305, 1055],
+      "client_xy": [
+        305,
+        1055
+      ],
       "status": "ALIAS_OF_SHOW_CALENDAR",
       "alias_of": "live.show_calendar",
       "notes": "Legacy id — use live.show_calendar. Prior miss [300,1045] opened LABLAB HOUSEHOLD CALENDAR"
     },
     "live.calendar_close_x": {
       "role": "DISMISS_CALENDAR_MODAL",
-      "client_xy": [1445, 255],
+      "client_xy": [
+        1445,
+        255
+      ],
       "status": "LIVE_MEASURED_20261110",
       "notes": "Top-right of calendar white header; PrintWindow-proved close. Do NOT toggle live.show_calendar to dismiss — that reopens the modal."
     },
     "live.notebook_close_x": {
       "role": "DISMISS_NOTEBOOK_MODAL",
-      "client_xy": [1338, 276],
+      "client_xy": [
+        1338,
+        276
+      ],
       "status": "LIVE_MEASURED_20261110",
       "profile": "1920x1080",
       "notes": "White circular X on open Notebook (PROPERTY OF) top-right page corner; PrintWindow pixel center 2026-11-10. Esc alone is unreliable while Notebook owns focus; Space without dismiss stays on Notebook and blocks SELECT_NEXT_HOUSEHOLD_SIM."
@@ -499,8 +725,14 @@
       "roster_index": 0,
       "roster_key_hint": "EVIL_P0",
       "display_name_hint": "Evil",
-      "client_xy": [354, 1055],
-      "hitbox_x": [320, 379],
+      "client_xy": [
+        354,
+        1055
+      ],
+      "hitbox_x": [
+        320,
+        379
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Avoid calendar/phone x<330; prove identity via BR panel name after click"
@@ -510,8 +742,14 @@
       "roster_index": 1,
       "roster_key_hint": "BERNICE_P1",
       "display_name_hint": "Bernice",
-      "client_xy": [404, 1055],
-      "hitbox_x": [379, 429],
+      "client_xy": [
+        404,
+        1055
+      ],
+      "hitbox_x": [
+        379,
+        429
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Mood color is NOT selection"
@@ -521,9 +759,18 @@
       "roster_index": 2,
       "roster_key_hint": "OLGA_P2",
       "display_name_hint": "Olga",
-      "client_xy": [454, 1055],
-      "hitbox_x": [429, 488],
-      "live_proven_xy": [472, 1055],
+      "client_xy": [
+        454,
+        1055
+      ],
+      "hitbox_x": [
+        429,
+        488
+      ],
+      "live_proven_xy": [
+        472,
+        1055
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Primary Olga select; live_proven_xy also opened Olga panel earlier; prove via Satisfaction/work/skills name"
@@ -533,24 +780,54 @@
       "roster_index": 3,
       "roster_key_hint": "CHARLEE_P3",
       "display_name_hint": "Charlee",
-      "client_xy": [450, 1055],
-      "hitbox_x": [420, 480],
-      "magenta_bbox_printwindow": {"x": [431, 480], "y": [1060, 1075]},
-      "face_hover_approx": [455, 1035],
+      "client_xy": [
+        450,
+        1055
+      ],
+      "hitbox_x": [
+        420,
+        480
+      ],
+      "magenta_bbox_printwindow": {
+        "x": [
+          431,
+          480
+        ],
+        "y": [
+          1060,
+          1075
+        ]
+      },
+      "face_hover_approx": [
+        455,
+        1035
+      ],
       "status": "LIVE_REMEASURED_20261110",
       "profile": "1920x1080",
-      "prior_xy_stale": [522, 1055],
+      "prior_xy_stale": [
+        522,
+        1055
+      ],
       "notes": "PrintWindow magenta bbox x431-480 y1060-1075; face hover ~(455,1035). Skin-tone band; stale 522 missed Charlee (Servo selected). When remote (briefcase), hover then click live.switch_control_chip PILL TEXT — never ~(455,900) empty street above strip. Prove via Needs 6-bar + Charlee LabLab name."
     },
     "live.switch_control_chip": {
       "role": "SWITCH_CONTROL_REMOTE_HOUSEHOLD_SIM",
-      "client_xy": [455, 910],
-      "band_y_approx": [898, 922],
+      "client_xy": [
+        455,
+        910
+      ],
+      "band_y_approx": [
+        898,
+        922
+      ],
       "status": "TRAP_ANNOTATED_NOT_HIT_CERTIFIED",
       "profile": "1920x1080",
       "precondition": "Hover Charlee remote/briefcase portrait first so Switch Control chip appears just above the portrait strip",
       "click": "PILL_TEXT",
-      "proved_miss_xy": [455, 900],
+      "proved_miss_xy": [
+        455,
+        900
+      ],
       "proved_miss_result": "MISSED chip; re-entered Manage Worlds TRAVELING WITH LabLab",
       "forbidden": [
         "EMPTY_STREET_HIGH_ABOVE_PORTRAIT_STRIP",
@@ -563,7 +840,10 @@
       "panel_id": "aspirations",
       "hotkey_id": "PANEL_ASPIRATIONS",
       "hotkey": "G",
-      "client_xy": [1607, 1045],
+      "client_xy": [
+        1607,
+        1045
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Hex aspiration tray icon; PrintWindow live-20261109; prefer hotkey G"
@@ -571,10 +851,16 @@
     "live.panel_career": {
       "role": "TOGGLE_BOTTOM_RIGHT_PANEL",
       "panel_id": "career",
-      "aliases": ["work", "school"],
+      "aliases": [
+        "work",
+        "school"
+      ],
       "hotkey_id": "PANEL_CAREER",
       "hotkey": "J",
-      "client_xy": [1654, 1045],
+      "client_xy": [
+        1654,
+        1045
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Briefcase work/career tray icon; prefer hotkey J"
@@ -584,7 +870,10 @@
       "panel_id": "skills",
       "hotkey_id": "PANEL_SKILLS",
       "hotkey": "L",
-      "client_xy": [1679, 1045],
+      "client_xy": [
+        1679,
+        1045
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Lightbulb skills tray icon; supersedes live.skills_lightbulb; prefer hotkey L"
@@ -594,7 +883,10 @@
       "panel_id": "skills",
       "hotkey_id": "PANEL_SKILLS",
       "hotkey": "L",
-      "client_xy": [1679, 1045],
+      "client_xy": [
+        1679,
+        1045
+      ],
       "status": "SUPERSEDED_ALIAS",
       "alias_of": "live.panel_skills",
       "notes": "Kept for older callers; use live.panel_skills"
@@ -604,7 +896,10 @@
       "panel_id": "relationships",
       "hotkey_id": "PANEL_RELATIONSHIPS",
       "hotkey": "R",
-      "client_xy": [1713, 1045],
+      "client_xy": [
+        1713,
+        1045
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Two-person relationships tray icon; prefer hotkey R"
@@ -614,8 +909,14 @@
       "panel_id": "personal_inventory",
       "hotkey_id": "PANEL_INVENTORY",
       "hotkey": "I",
-      "client_xy": [1750, 1058],
-      "prior_xy_wrong": [1757, 1045],
+      "client_xy": [
+        1750,
+        1058
+      ],
+      "prior_xy_wrong": [
+        1757,
+        1045
+      ],
       "status": "PRINTWINDOW_MEASURED_20261110_TRAY_GLYPH",
       "profile": "1920x1080",
       "notes": "Box inventory tray icon glyph center; y=1045 hits bar above icons (Simology/Needs). Prefer hotkey I when Live hotkeys armed. Slot0 olive cylinder on this household is 'Can You See Me Now?' Camera — not Eco-Matic."
@@ -624,8 +925,14 @@
       "role": "TOGGLE_INVENTORY_MULTISELECT",
       "panel_id": "household_inventory",
       "panel_scope": "HOUSEHOLD",
-      "client_xy": [1878, 791],
-      "prior_xy_wrong": [1880, 735],
+      "client_xy": [
+        1878,
+        791
+      ],
+      "prior_xy_wrong": [
+        1880,
+        735
+      ],
       "status": "PRINTWINDOW_MEASURED_20261110_ON_OFF",
       "profile": "1920x1080",
       "measured_evidence": {
@@ -640,7 +947,10 @@
       "role": "FORBIDDEN_DENY_INVENTORY_SELL",
       "panel_id": "household_inventory",
       "panel_scope": "HOUSEHOLD",
-      "client_xy": [1915, 925],
+      "client_xy": [
+        1915,
+        925
+      ],
       "status": "FORBIDDEN_DENY",
       "action": "deny",
       "profile": "1920x1080",
@@ -651,7 +961,10 @@
       "panel_id": "simology",
       "hotkey_id": "PANEL_SIMOLOGY",
       "hotkey": "Y",
-      "client_xy": [1786, 1045],
+      "client_xy": [
+        1786,
+        1045
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Head silhouette simology tray icon; prefer hotkey Y"
@@ -661,7 +974,10 @@
       "panel_id": "needs",
       "hotkey_id": "PANEL_NEEDS",
       "hotkey": "O",
-      "client_xy": [1820, 1045],
+      "client_xy": [
+        1820,
+        1045
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Motive/needs face tray icon; prefer hotkey O"
@@ -671,7 +987,10 @@
       "panel_id": "clubs",
       "hotkey_id": "PANEL_CLUBS",
       "hotkey": "U",
-      "client_xy": [1859, 1045],
+      "client_xy": [
+        1859,
+        1045
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Speech-bubble clubs tray icon; pack-gated; prefer hotkey U"
@@ -679,90 +998,129 @@
     "live.panel_retail": {
       "role": "TOGGLE_BOTTOM_RIGHT_PANEL",
       "panel_id": "retail",
-      "client_xy": [1896, 1045],
+      "client_xy": [
+        1896,
+        1045
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Cash-register retail/business icon; no stable letter hotkey catalogued"
     },
     "live.rewards_store": {
       "role": "OPEN_REWARDS_STORE",
-      "client_xy": [1745, 1003],
+      "client_xy": [
+        1745,
+        1003
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "White Rewards Store pill above BR tray; aspiration-adjacent"
     },
     "live.cheat_console_strip": {
       "role": "REFOCUS_CHEAT_CONSOLE",
-      "client_xy": [400, 20],
+      "client_xy": [
+        400,
+        20
+      ],
       "status": "CANDIDATE",
       "notes": "White strip click before type_text; overlays top-left/top-right HUD band (y≈0–40) when open — click precision required"
     },
     "live.skills_burger_grip": {
       "role": "EXPAND_SKILLS_LIST",
-      "client_xy": [1722, 810],
+      "client_xy": [
+        1722,
+        810
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "alias_of": "live.skills_burger_grip_min",
       "notes": "MIN height burger (default flyout). Prefer live.skills_burger_grip_min/max; drag min→max to expand"
     },
     "live.skills_burger_grip_min": {
       "role": "SKILLS_BURGER_MIN",
-      "client_xy": [1722, 810],
+      "client_xy": [
+        1722,
+        810
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Two-line burger above SKILL MASTERY PERKS at minimum panel height (green ~y818)"
     },
     "live.skills_burger_grip_max": {
       "role": "SKILLS_BURGER_MAX",
-      "client_xy": [1722, 225],
+      "client_xy": [
+        1722,
+        225
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Two-line burger above SKILL MASTERY PERKS at maximum expanded height (green ~y234)"
     },
     "live.whim_slot_0_bubble": {
       "role": "WHIM_SLOT_0_BUBBLE",
-      "client_xy": [145, 833],
+      "client_xy": [
+        145,
+        833
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Leftmost usual whim bubble center (above HAPPY / viewer-left of avatar head)"
     },
     "live.whim_slot_0_pin": {
       "role": "WHIM_SLOT_0_PIN",
-      "client_xy": [170, 847],
+      "client_xy": [
+        170,
+        847
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Thumbtack on lower-right rim of thought-bubble outline (not content thumbnail); green when pinned"
     },
     "live.whim_slot_1_bubble": {
       "role": "WHIM_SLOT_1_BUBBLE",
-      "client_xy": [203, 827],
+      "client_xy": [
+        203,
+        827
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "profile": "1920x1080",
       "notes": "Second usual thought-cloud bubble center (above avatar head)"
     },
     "live.whim_slot_1_pin": {
       "role": "WHIM_SLOT_1_PIN",
-      "client_xy": [233, 833],
+      "client_xy": [
+        233,
+        833
+      ],
       "status": "OFFSET_FROM_BUBBLE_CENTER",
       "profile": "1920x1080",
       "notes": "Thumbtack lower-right rim; offset (+30,+6) from bubble center"
     },
     "live.whim_slot_2_bubble": {
       "role": "WHIM_SLOT_2_BUBBLE",
-      "client_xy": [255, 830],
+      "client_xy": [
+        255,
+        830
+      ],
       "status": "ABSENT_NOW_ESTIMATED_WHEN_PRESENT",
       "profile": "1920x1080",
       "notes": "Third whim when present (often); remeasure Live with three bubbles"
     },
     "live.whim_slot_2_pin": {
       "role": "WHIM_SLOT_2_PIN",
-      "client_xy": [285, 836],
+      "client_xy": [
+        285,
+        836
+      ],
       "status": "ABSENT_NOW_ESTIMATED_WHEN_PRESENT",
       "profile": "1920x1080",
       "notes": "Thumbtack lower-right rim; offset (+30,+6)"
     },
     "live.whim_slot_3_shoulder_bubble": {
       "role": "WHIM_SLOT_3_SHOULDER_BUBBLE",
-      "client_xy": [278, 900],
+      "client_xy": [
+        278,
+        900
+      ],
       "status": "PRINTWINDOW_MEASURED_JAGGED_20261109",
       "profile": "1920x1080",
       "bubble_shape": "JAGGED_STARBURST_RARE_FOURTH",
@@ -770,65 +1128,107 @@
     },
     "live.whim_slot_3_shoulder_pin": {
       "role": "WHIM_SLOT_3_SHOULDER_PIN",
-      "client_xy": [308, 906],
+      "client_xy": [
+        308,
+        906
+      ],
       "status": "OFFSET_FROM_JAGGED_BUBBLE_CENTER",
       "profile": "1920x1080",
       "notes": "Thumbtack badge on lower-right rim of jagged bubble; offset (+30,+6) from bubble center — NOT the inner flame/content thumbnail"
     },
     "live.center_pause": {
       "role": "SPEED_PAUSE",
-      "client_xy": [889, 1033],
+      "client_xy": [
+        889,
+        1033
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
-      "hotkey_prefer": ["P", "0"]
+      "hotkey_prefer": [
+        "P",
+        "0"
+      ]
     },
     "live.center_play_1x": {
       "role": "SPEED_1X",
-      "client_xy": [920, 1033],
+      "client_xy": [
+        920,
+        1033
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
-      "hotkey_prefer": ["1"]
+      "hotkey_prefer": [
+        "1"
+      ]
     },
     "live.center_fast_2x": {
       "role": "SPEED_2X",
-      "client_xy": [952, 1033],
+      "client_xy": [
+        952,
+        1033
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
-      "hotkey_prefer": ["2"]
+      "hotkey_prefer": [
+        "2"
+      ]
     },
     "live.center_ultra_3x": {
       "role": "SPEED_3X",
-      "client_xy": [984, 1033],
+      "client_xy": [
+        984,
+        1033
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
-      "hotkey_prefer": ["3"]
+      "hotkey_prefer": [
+        "3"
+      ]
     },
     "live.center_camera_shutter": {
       "role": "CENTER_CAMERA_SHUTTER",
-      "client_xy": [1040, 1033],
+      "client_xy": [
+        1040,
+        1033
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "notes": "Right of speed divider on top console row"
     },
     "live.center_day_night": {
       "role": "DAY_NIGHT_CYCLE",
-      "client_xy": [860, 1065],
+      "client_xy": [
+        860,
+        1065
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109"
     },
     "live.center_clock_calendar": {
       "role": "CENTER_CLOCK_CALENDAR",
-      "client_xy": [930, 1065],
+      "client_xy": [
+        930,
+        1065
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109",
       "notes": "Season leaf + clock text; distinct from BL show_calendar (305,1055)"
     },
     "live.center_weather": {
       "role": "WEATHER",
-      "client_xy": [1010, 1065],
+      "client_xy": [
+        1010,
+        1065
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109"
     },
     "live.center_thermometer": {
       "role": "TEMPERATURE",
-      "client_xy": [1045, 1065],
+      "client_xy": [
+        1045,
+        1065
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109"
     },
     "live.center_eco_footprint": {
       "role": "ECO_FOOTPRINT",
-      "client_xy": [1075, 1065],
+      "client_xy": [
+        1075,
+        1065
+      ],
       "status": "PRINTWINDOW_MEASURED_20261109"
     }
   },
@@ -841,19 +1241,104 @@
     "prefer_hotkey_speed": true,
     "speed_row_y": 1033,
     "env_row_y": 1065,
-    "order_speed_left_to_right": ["pause", "play_1x", "fast_2x", "ultra_3x", "camera_shutter"],
-    "order_env_left_to_right": ["day_night", "clock_calendar", "weather", "thermometer", "eco_footprint"],
+    "order_speed_left_to_right": [
+      "pause",
+      "play_1x",
+      "fast_2x",
+      "ultra_3x",
+      "camera_shutter"
+    ],
+    "order_env_left_to_right": [
+      "day_night",
+      "clock_calendar",
+      "weather",
+      "thermometer",
+      "eco_footprint"
+    ],
     "targets": {
-      "pause": {"target_id": "live.center_pause", "client_xy": [889, 1033], "hotkey_prefer": ["P", "0"]},
-      "play_1x": {"target_id": "live.center_play_1x", "client_xy": [920, 1033], "hotkey_prefer": ["1"]},
-      "fast_2x": {"target_id": "live.center_fast_2x", "client_xy": [952, 1033], "hotkey_prefer": ["2"]},
-      "ultra_3x": {"target_id": "live.center_ultra_3x", "client_xy": [984, 1033], "hotkey_prefer": ["3"]},
-      "camera_shutter": {"target_id": "live.center_camera_shutter", "client_xy": [1040, 1033]},
-      "day_night": {"target_id": "live.center_day_night", "client_xy": [860, 1065]},
-      "clock_calendar": {"target_id": "live.center_clock_calendar", "client_xy": [930, 1065]},
-      "weather": {"target_id": "live.center_weather", "client_xy": [1010, 1065]},
-      "thermometer": {"target_id": "live.center_thermometer", "client_xy": [1045, 1065]},
-      "eco_footprint": {"target_id": "live.center_eco_footprint", "client_xy": [1075, 1065]}
+      "pause": {
+        "target_id": "live.center_pause",
+        "client_xy": [
+          889,
+          1033
+        ],
+        "hotkey_prefer": [
+          "P",
+          "0"
+        ]
+      },
+      "play_1x": {
+        "target_id": "live.center_play_1x",
+        "client_xy": [
+          920,
+          1033
+        ],
+        "hotkey_prefer": [
+          "1"
+        ]
+      },
+      "fast_2x": {
+        "target_id": "live.center_fast_2x",
+        "client_xy": [
+          952,
+          1033
+        ],
+        "hotkey_prefer": [
+          "2"
+        ]
+      },
+      "ultra_3x": {
+        "target_id": "live.center_ultra_3x",
+        "client_xy": [
+          984,
+          1033
+        ],
+        "hotkey_prefer": [
+          "3"
+        ]
+      },
+      "camera_shutter": {
+        "target_id": "live.center_camera_shutter",
+        "client_xy": [
+          1040,
+          1033
+        ]
+      },
+      "day_night": {
+        "target_id": "live.center_day_night",
+        "client_xy": [
+          860,
+          1065
+        ]
+      },
+      "clock_calendar": {
+        "target_id": "live.center_clock_calendar",
+        "client_xy": [
+          930,
+          1065
+        ]
+      },
+      "weather": {
+        "target_id": "live.center_weather",
+        "client_xy": [
+          1010,
+          1065
+        ]
+      },
+      "thermometer": {
+        "target_id": "live.center_thermometer",
+        "client_xy": [
+          1045,
+          1065
+        ]
+      },
+      "eco_footprint": {
+        "target_id": "live.center_eco_footprint",
+        "client_xy": [
+          1075,
+          1065
+        ]
+      }
     },
     "not": [
       "PREFER_MOUSE_OVER_SPEED_HOTKEY",
@@ -876,7 +1361,10 @@
       "pin_thumbtack": "Small circular thumbtack badge on the LOWER-RIGHT RIM of the bubble outline — pin/unpin target"
     },
     "pin_affordance": "Thumbtack badge on lower-right rim of bubble outline; green = pinned (click toggles unpin). Do NOT click content thumbnail center or mood plate.",
-    "pin_offset_from_bubble_center_px": [30, 6],
+    "pin_offset_from_bubble_center_px": [
+      30,
+      6
+    ],
     "order_left_to_right": [
       "slot_0_left",
       "slot_1_mid",
@@ -887,31 +1375,55 @@
       "slot_0_left": {
         "bubble_target_id": "live.whim_slot_0_bubble",
         "pin_target_id": "live.whim_slot_0_pin",
-        "bubble_xy": [145, 833],
-        "pin_xy": [170, 847],
+        "bubble_xy": [
+          145,
+          833
+        ],
+        "pin_xy": [
+          170,
+          847
+        ],
         "status": "PRESENT",
         "pin_state_at_measure": "PINNED_GREEN_BADGE"
       },
       "slot_1_mid": {
         "bubble_target_id": "live.whim_slot_1_bubble",
         "pin_target_id": "live.whim_slot_1_pin",
-        "bubble_xy": [203, 827],
-        "pin_xy": [233, 833],
+        "bubble_xy": [
+          203,
+          827
+        ],
+        "pin_xy": [
+          233,
+          833
+        ],
         "status": "PRESENT",
         "pin_state_at_measure": "UNPINNED"
       },
       "slot_2_right_third": {
         "bubble_target_id": "live.whim_slot_2_bubble",
         "pin_target_id": "live.whim_slot_2_pin",
-        "bubble_xy": [255, 830],
-        "pin_xy": [285, 836],
+        "bubble_xy": [
+          255,
+          830
+        ],
+        "pin_xy": [
+          285,
+          836
+        ],
         "status": "ABSENT_NOW_ESTIMATED_WHEN_PRESENT"
       },
       "slot_3_shoulder_far": {
         "bubble_target_id": "live.whim_slot_3_shoulder_bubble",
         "pin_target_id": "live.whim_slot_3_shoulder_pin",
-        "bubble_xy": [278, 900],
-        "pin_xy": [308, 906],
+        "bubble_xy": [
+          278,
+          900
+        ],
+        "pin_xy": [
+          308,
+          906
+        ],
         "bubble_shape": "JAGGED_STARBURST_RARE_FOURTH",
         "status": "PRINTWINDOW_MEASURED_JAGGED_20261109",
         "notes": "Rare 4th — jagged outline at Sim left shoulder / viewer-right; paused capture 2026-11-09"
@@ -939,20 +1451,32 @@
     "endpoints": {
       "min": {
         "target_id": "live.skills_burger_grip_min",
-        "client_xy": [1722, 810],
+        "client_xy": [
+          1722,
+          810
+        ],
         "green_header_y_top": 818
       },
       "max": {
         "target_id": "live.skills_burger_grip_max",
-        "client_xy": [1722, 225],
+        "client_xy": [
+          1722,
+          225
+        ],
         "green_header_y_top": 234
       }
     },
     "expand_drag": {
       "from_target": "live.skills_burger_grip_min",
       "to_target": "live.skills_burger_grip_max",
-      "from_xy": [1722, 810],
-      "to_xy": [1722, 225],
+      "from_xy": [
+        1722,
+        810
+      ],
+      "to_xy": [
+        1722,
+        225
+      ],
       "input": "LEFT_BUTTON_STEPPED_DRAG",
       "owner": "scripts.win32_input.left_drag",
       "planner": "betterinstincts.fixed_ui_click_map.plan_skills_burger_expand"
@@ -960,8 +1484,14 @@
     "collapse_drag": {
       "from_target": "live.skills_burger_grip_max",
       "to_target": "live.skills_burger_grip_min",
-      "from_xy": [1722, 225],
-      "to_xy": [1722, 810],
+      "from_xy": [
+        1722,
+        225
+      ],
+      "to_xy": [
+        1722,
+        810
+      ],
       "input": "LEFT_BUTTON_STEPPED_DRAG"
     },
     "not": [
@@ -994,65 +1524,101 @@
     "targets": {
       "build_buy": {
         "target_id": "live.top_build_buy",
-        "client_xy": [1504, 22],
+        "client_xy": [
+          1504,
+          22
+        ],
         "hotkey_prefer": "F3",
         "role": "ENTER_BUILD_BUY"
       },
       "manage_worlds": {
         "target_id": "live.top_manage_worlds",
-        "client_xy": [1562, 22],
+        "client_xy": [
+          1562,
+          22
+        ],
         "role": "OPEN_MANAGE_WORLDS"
       },
       "gallery": {
         "target_id": "live.top_gallery",
-        "client_xy": [1609, 22],
+        "client_xy": [
+          1609,
+          22
+        ],
         "hotkey_prefer": "F4",
         "role": "OPEN_GALLERY"
       },
       "ea_store": {
         "target_id": "live.top_ea_store",
-        "client_xy": [1650, 22],
+        "client_xy": [
+          1650,
+          22
+        ],
         "role": "OPEN_EA_STORE"
       },
       "floor_story": {
         "target_id": "live.top_floor_story",
-        "client_xy": [1707, 22],
+        "client_xy": [
+          1707,
+          22
+        ],
         "role": "FLOOR_STORY_CONTROL"
       },
       "walls_view": {
         "target_id": "live.top_walls_view",
-        "client_xy": [1740, 22],
+        "client_xy": [
+          1740,
+          22
+        ],
         "role": "WALLS_VIEW_CONTROL"
       },
       "camera_lot_house": {
         "target_id": "live.top_camera_lot_house",
-        "client_xy": [1768, 22],
+        "client_xy": [
+          1768,
+          22
+        ],
         "role": "CAMERA_LOT_HOUSE"
       },
       "lessons_help": {
         "target_id": "live.top_lessons_help",
-        "client_xy": [1801, 22],
+        "client_xy": [
+          1801,
+          22
+        ],
         "role": "OPEN_LESSONS_HELP"
       },
       "video_capture": {
         "target_id": "live.top_video_capture",
-        "client_xy": [1838, 22],
+        "client_xy": [
+          1838,
+          22
+        ],
         "role": "TOGGLE_VIDEO_CAPTURE",
         "notes": "Distinct from Live hotkey V while unfocused; still dangerous near cheat typing"
       },
       "notification_inbox": {
         "target_id": "live.top_notification_inbox",
-        "client_xy": [1859, 22],
+        "client_xy": [
+          1859,
+          22
+        ],
         "role": "OPEN_NOTIFICATION_INBOX"
       },
       "options_ellipsis": {
         "target_id": "live.top_options",
-        "client_xy": [1898, 22],
+        "client_xy": [
+          1898,
+          22
+        ],
         "role": "OPEN_OPTIONS_MENU"
       },
       "live_people_from_build": {
         "target_id": "live.top_live_people",
-        "client_xy": [1585, 35],
+        "client_xy": [
+          1585,
+          35
+        ],
         "status": "DOCUMENTED_CANDIDATE_BUILD_EXIT",
         "hotkey_prefer": "F1",
         "role": "EXIT_BUILD_BUY_TO_LIVE",
@@ -1078,25 +1644,37 @@
       "lifelong_aspirations": {
         "target_id": "live.discovery_tab_lifelong_aspirations",
         "display_name": "Lifelong Aspirations",
-        "client_xy": [26, 34],
+        "client_xy": [
+          26,
+          34
+        ],
         "status": "PRESENT"
       },
       "navigating_needs": {
         "target_id": "live.discovery_tab_navigating_needs",
         "display_name": "Navigating Needs",
-        "client_xy": [60, 34],
+        "client_xy": [
+          60,
+          34
+        ],
         "status": "PRESENT"
       },
       "you_and_your_phone": {
         "target_id": "live.discovery_tab_you_and_your_phone",
         "display_name": "You and Your Phone",
-        "client_xy": [99, 34],
+        "client_xy": [
+          99,
+          34
+        ],
         "status": "PRESENT"
       },
       "event_context_slot": {
         "target_id": "live.discovery_tab_event_context",
         "display_name": "Work/School/Party event quest",
-        "client_xy": [135, 34],
+        "client_xy": [
+          135,
+          34
+        ],
         "status": "ABSENT_NOW_ESTIMATED_WHEN_PRESENT",
         "notes": "Appears during work, school, parties, or similar events; not in current capture"
       }
@@ -1111,20 +1689,33 @@
     "measured_at": "2026-11-09T23:05:00-05:00",
     "process_id": 78240,
     "location": "Grey pill immediately LEFT of household portraits",
-    "order_left_to_right": ["notebook", "phone", "show_calendar"],
+    "order_left_to_right": [
+      "notebook",
+      "phone",
+      "show_calendar"
+    ],
     "targets": {
       "notebook": {
         "target_id": "live.notebook",
-        "client_xy": [258, 1055]
+        "client_xy": [
+          258,
+          1055
+        ]
       },
       "phone": {
         "target_id": "live.phone",
-        "client_xy": [282, 1055],
+        "client_xy": [
+          282,
+          1055
+        ],
         "hotkey": "M"
       },
       "show_calendar": {
         "target_id": "live.show_calendar",
-        "client_xy": [305, 1055]
+        "client_xy": [
+          305,
+          1055
+        ]
       }
     },
     "portrait_collision": "x<330 risks WRONG_CONTROL when intending household portraits; calendar miss historically [300,1045]",
@@ -1162,19 +1753,28 @@
     "targets": {
       "options_gear": {
         "target_id": "live.top_options",
-        "client_xy": [1898, 22],
+        "client_xy": [
+          1898,
+          22
+        ],
         "role": "OPEN_OPTIONS_MENU",
         "status": "LIVE_MEASURED_20261110"
       },
       "save": {
         "target_id": "live.escape_menu_save",
-        "client_xy": [960, 420],
+        "client_xy": [
+          960,
+          420
+        ],
         "role": "ESCAPE_MENU_SAVE",
         "status": "LIVE_MEASURED_20261110"
       },
       "save_as": {
         "target_id": "live.escape_menu_save_as",
-        "client_xy": [960, 422],
+        "client_xy": [
+          960,
+          422
+        ],
         "role": "ESCAPE_MENU_SAVE_AS",
         "status": "LIVE_MEASURED_20261110"
       }
@@ -1190,25 +1790,38 @@
       "targets": {
         "add_new_save": {
           "target_id": "live.save_game_add_new_save",
-          "client_xy": [850, 360],
+          "client_xy": [
+            850,
+            360
+          ],
           "status": "LIVE_MEASURED_20261110",
           "evidence": "dist/game-host/horizon-exec-20261110/new-save-receipt.json",
           "notes": "Top green+ ADD NEW SAVE row; proved creating My Saved Game 6 / Slot_00000007"
         },
         "add_new_save_ok": {
           "target_id": "live.save_game_add_new_save_ok",
-          "client_xy": [957, 603],
+          "client_xy": [
+            957,
+            603
+          ],
           "status": "LIVE_MEASURED_20261110",
           "notes": "OK on ADD NEW SAVE name modal; default name left unchanged; Enter also works when name field focused"
         },
         "save_game_close_x": {
           "target_id": "live.save_game_dialog_x",
-          "client_xy": [1342, 238],
+          "client_xy": [
+            1342,
+            238
+          ],
           "status": "LIVE_MEASURED_20261110",
           "notes": "SAVE GAME modal X — prefer over Esc when Delete is exposed on a highlighted row"
         }
       },
-      "allowed_click": ["ADD_NEW_SAVE_ROW_ONLY", "ADD_NEW_SAVE_OK", "SAVE_GAME_CLOSE_X"],
+      "allowed_click": [
+        "ADD_NEW_SAVE_ROW_ONLY",
+        "ADD_NEW_SAVE_OK",
+        "SAVE_GAME_CLOSE_X"
+      ],
       "forbidden": [
         "CLICK_EXISTING_SAVE_ROW",
         "DELETE",
@@ -1250,58 +1863,94 @@
     "hazards": {
       "load_game_delete_avoid_y_min": 387,
       "exit_cas_body_text_miss_y": 508,
-      "forbidden_blue_person_xy": [1883, 1040]
+      "forbidden_blue_person_xy": [
+        1883,
+        1040
+      ]
     },
     "targets": {
       "main_menu_load_game": {
         "target_id": "host.main_menu_load_game",
-        "client_xy": [220, 590],
+        "client_xy": [
+          220,
+          590
+        ],
         "status": "LIVE_MEASURED_20261110"
       },
       "load_game_play_my_saved_game_6": {
         "target_id": "host.load_game_play_my_saved_game_6",
-        "client_xy": [1257, 353],
+        "client_xy": [
+          1257,
+          353
+        ],
         "status": "LIVE_MEASURED_20261110",
         "delete_avoid_y_min": 387
       },
       "cas_cancel_x": {
         "target_id": "host.cas_cancel_x",
-        "client_xy": [1838, 1048],
+        "client_xy": [
+          1838,
+          1048
+        ],
         "status": "LIVE_MEASURED_20261110",
-        "prior_xy_stale": [1830, 1050]
+        "prior_xy_stale": [
+          1830,
+          1050
+        ]
       },
       "exit_create_a_sim": {
         "target_id": "host.exit_create_a_sim_button",
-        "client_xy": [960, 567],
+        "client_xy": [
+          960,
+          567
+        ],
         "status": "LIVE_MEASURED_20261110",
         "body_text_miss_y": 508
       },
       "willow_creek_world": {
         "target_id": "host.willow_creek_world_icon",
-        "client_xy": [120, 320],
+        "client_xy": [
+          120,
+          320
+        ],
         "status": "LIVE_MEASURED_20261110"
       },
       "lablab_lot_house": {
         "target_id": "host.lablab_lot_house_body",
-        "client_xy": [1456, 850],
-        "plumbob_xy_hint": [1456, 771],
+        "client_xy": [
+          1456,
+          850
+        ],
+        "plumbob_xy_hint": [
+          1456,
+          771
+        ],
         "status": "LIVE_MEASURED_20261110"
       },
       "manage_worlds_play_household": {
         "target_id": "host.manage_worlds_play_household",
-        "client_xy": [1811, 1033],
+        "client_xy": [
+          1811,
+          1033
+        ],
         "status": "LIVE_MEASURED_20261110"
       }
     },
     "forbidden_denials": {
       "create_new_household": {
         "target_id": "host.forbidden_create_new_household",
-        "client_xy": [1883, 1040],
+        "client_xy": [
+          1883,
+          1040
+        ],
         "policy": "DENY_FOR_LIVE_ENTRY"
       },
       "manage_worlds_travel_person": {
         "target_id": "host.forbidden_manage_worlds_travel_person",
-        "client_xy": [1883, 1040],
+        "client_xy": [
+          1883,
+          1040
+        ],
         "policy": "DENY_FOR_LIVE_ENTRY"
       }
     },
@@ -1332,7 +1981,10 @@
     "location": "Manage Worlds TRAVELING WITH: LabLab dual banners (top preferred) on Willow Creek neighborhood map",
     "owner": "betterinstincts/fixed_ui_click_map.py",
     "alias_key": "manage_worlds.travel_party_cancel_x",
-    "scenery_focus": ["TRAVELING_WITH_BANNER", "MANAGE_WORLDS_MAP"],
+    "scenery_focus": [
+      "TRAVELING_WITH_BANNER",
+      "MANAGE_WORLDS_MAP"
+    ],
     "recovery": {
       "primary": "host.manage_worlds_travel_party_cancel_x",
       "secondary": "host.manage_worlds_travel_party_cancel_x_bottom",
@@ -1344,98 +1996,182 @@
       "notes": "No search/filter field on this TRAVELING WITH neighborhood map frame"
     },
     "scale": {
-      "canvas": [1456, 840],
-      "client": [1920, 1080],
-      "proved_cancel_canvas_xy": [800, 25],
-      "proved_cancel_client_xy": [1055, 22],
-      "prior_computer_use_scale_client_xy": [1055, 33],
-      "first_white_circle_cluster_approx": [1050, 20],
-      "text_miss_canvas_xy": [556, 34],
-      "text_miss_client_xy": [733, 44],
+      "canvas": [
+        1456,
+        840
+      ],
+      "client": [
+        1920,
+        1080
+      ],
+      "proved_cancel_canvas_xy": [
+        800,
+        25
+      ],
+      "proved_cancel_client_xy": [
+        1055,
+        22
+      ],
+      "prior_computer_use_scale_client_xy": [
+        1055,
+        33
+      ],
+      "first_white_circle_cluster_approx": [
+        1050,
+        20
+      ],
+      "text_miss_canvas_xy": [
+        556,
+        34
+      ],
+      "text_miss_client_xy": [
+        733,
+        44
+      ],
       "operator_frame_top_icon_centroids": {
-        "cancel_x": [1055, 20],
-        "footprint": [1096, 20],
-        "crown": [1136, 20]
+        "cancel_x": [
+          1055,
+          20
+        ],
+        "footprint": [
+          1096,
+          20
+        ],
+        "crown": [
+          1136,
+          20
+        ]
       }
     },
     "targets": {
       "travel_party_cancel_x": {
         "target_id": "host.manage_worlds_travel_party_cancel_x",
-        "client_xy": [1055, 22],
-        "canvas_1456x840_xy": [800, 25],
+        "client_xy": [
+          1055,
+          22
+        ],
+        "canvas_1456x840_xy": [
+          800,
+          25
+        ],
         "status": "PRINTWINDOW_REMEASURED_20261110",
         "notes": "First circular icon after LabLab text (X). PrintWindow [1055,22]; operator-frame blob confirms ~[1055,20]. Prefer top banner over bottom TRAVELING WITH X."
       },
       "travel_party_cancel_x_bottom": {
         "target_id": "host.manage_worlds_travel_party_cancel_x_bottom",
-        "client_xy": [351, 1053],
+        "client_xy": [
+          351,
+          1053
+        ],
         "status": "OPERATOR_FRAME_APPROX_20261110",
         "notes": "Secondary; prefer top X"
       },
       "party_portrait_0": {
         "target_id": "host.manage_worlds_travel_party_portrait_0",
-        "client_xy": [70, 930],
+        "client_xy": [
+          70,
+          930
+        ],
         "status": "OPERATOR_FRAME_ANNOTATED_20261110"
       },
       "party_portrait_1": {
         "target_id": "host.manage_worlds_travel_party_portrait_1",
-        "client_xy": [145, 930],
+        "client_xy": [
+          145,
+          930
+        ],
         "status": "OPERATOR_FRAME_ANNOTATED_20261110"
       },
       "party_portrait_2": {
         "target_id": "host.manage_worlds_travel_party_portrait_2",
-        "client_xy": [295, 960],
+        "client_xy": [
+          295,
+          960
+        ],
         "status": "OPERATOR_FRAME_ANNOTATED_20261110"
       },
       "kingdom_modal_close_x": {
         "target_id": "host.manage_worlds_kingdom_modal_close_x",
-        "client_xy": [1138, 255],
-        "canvas_1456x840_xy": [924, 217],
+        "client_xy": [
+          1138,
+          255
+        ],
+        "canvas_1456x840_xy": [
+          924,
+          217
+        ],
         "status": "LIVE_MEASURED_20261110"
       },
       "forbidden_footprint": {
         "target_id": "host.forbidden_manage_worlds_travel_party_footprint",
-        "client_xy": [1096, 20],
-        "prior_xy": [1090, 22],
+        "client_xy": [
+          1096,
+          20
+        ],
+        "prior_xy": [
+          1090,
+          22
+        ],
         "status": "FORBIDDEN_DENY",
         "action": "deny"
       },
       "forbidden_crown": {
         "target_id": "host.forbidden_manage_worlds_travel_party_crown",
-        "client_xy": [1136, 20],
-        "prior_xy": [1131, 22],
+        "client_xy": [
+          1136,
+          20
+        ],
+        "prior_xy": [
+          1131,
+          22
+        ],
         "status": "FORBIDDEN_DENY",
         "action": "deny"
       },
       "forbidden_world_globe": {
         "target_id": "host.forbidden_manage_worlds_world_globe",
-        "client_xy": [1860, 1010],
+        "client_xy": [
+          1860,
+          1010
+        ],
         "status": "FORBIDDEN_DENY",
         "action": "deny"
       },
       "forbidden_travel_confirm_play": {
         "target_id": "host.forbidden_manage_worlds_travel_confirm_play",
-        "client_xy": [1811, 1033],
+        "client_xy": [
+          1811,
+          1033
+        ],
         "status": "FORBIDDEN_DENY",
         "action": "deny",
         "notes": "DENY while mapping/unintended travel; intentional Play uses host.manage_worlds_play_household under operator auth"
       },
       "forbidden_selected_lot_pin": {
         "target_id": "host.forbidden_manage_worlds_selected_lot_pin",
-        "client_xy": [1643, 780],
+        "client_xy": [
+          1643,
+          780
+        ],
         "status": "FORBIDDEN_DENY",
         "action": "deny",
         "camera_dependent": true
       },
       "safe_seed_only_play_household": {
         "target_id": "host.manage_worlds_play_household",
-        "client_xy": [1811, 1033],
+        "client_xy": [
+          1811,
+          1033
+        ],
         "status": "LIVE_MEASURED_20261110",
         "policy_while_mapping": "DO_NOT_CONFIRM_WHILE_MAPPING"
       },
       "safe_seed_only_lablab_lot_house_body": {
         "target_id": "host.lablab_lot_house_body",
-        "client_xy": [1456, 850],
+        "client_xy": [
+          1456,
+          850
+        ],
         "status": "LIVE_MEASURED_20261110",
         "policy_while_mapping": "DO_NOT_CONFIRM_WHILE_MAPPING"
       }
@@ -1453,7 +2189,10 @@
     },
     "switch_control_trap": {
       "see": "live.switch_control_chip",
-      "proved_miss_xy": [455, 900],
+      "proved_miss_xy": [
+        455,
+        900
+      ],
       "result": "re-opened Manage Worlds TRAVELING WITH LabLab"
     },
     "forbidden": [
@@ -1486,7 +2225,11 @@
     "scope_note": "Household and personal inventory are DISTINCT. The panel with 'Place in World' + 'Drag here to sell' and Multiselect is HOUSEHOLD inventory (selection for Sell/Place only; eating from it does not work). PERSONAL inventory (where Eat applies) is hotkey I with the household panel closed. live.panel_inventory (personal_inventory, hotkey I) is left unchanged.",
     "household_vs_personal": {
       "household_panel": {
-        "markers": ["Place in World", "Drag here to sell", "Multiselect"],
+        "markers": [
+          "Place in World",
+          "Drag here to sell",
+          "Multiselect"
+        ],
         "multiselect_effect": "selects items for Sell/Place only; cannot eat",
         "eat_supported": false
       },
@@ -1498,30 +2241,51 @@
     },
     "open_via": {
       "target_id": "live.panel_inventory",
-      "client_xy": [1750, 1058],
-      "prior_xy_wrong": [1757, 1045],
+      "client_xy": [
+        1750,
+        1058
+      ],
+      "prior_xy_wrong": [
+        1757,
+        1045
+      ],
       "hotkey_prefer": "I"
     },
     "related_fixed_targets": {
-      "live.panel_needs": {"client_xy": [1820, 1058], "notes": "Needs tray icon; glyph Y matches inventory tray correction 2026-11-10; prefer hotkey O"}
+      "live.panel_needs": {
+        "client_xy": [
+          1820,
+          1058
+        ],
+        "notes": "Needs tray icon; glyph Y matches inventory tray correction 2026-11-10; prefer hotkey O"
+      }
     },
     "targets": {
       "multiselect_toggle": {
         "target_id": "live.inventory_multiselect_toggle",
-        "client_xy": [1878, 791],
-        "prior_xy_wrong": [1880, 735],
+        "client_xy": [
+          1878,
+          791
+        ],
+        "prior_xy_wrong": [
+          1880,
+          735
+        ],
         "status": "PRINTWINDOW_MEASURED_20261110_ON_OFF",
         "notes": "Multiselect On/Off (household panel). ON green switch bbox ~1846-1911 x 784-799, centroid [1878, 791]; OFF red 'Off' text centroid ~[1878, 793]."
       },
       "sell_button": {
         "target_id": "live.inventory_sell_button",
-        "client_xy": [1915, 925],
+        "client_xy": [
+          1915,
+          925
+        ],
         "status": "FORBIDDEN_DENY",
         "action": "deny"
       }
     },
     "separation_px": {
-      "multiselect_to_sell": 139.0,
+      "multiselect_to_sell": 139,
       "note": "Greater than thresholds_px.near_miss_radius; a toggle click cannot score as Sell, but Sell must never be clicked even to test."
     },
     "forbidden": [
@@ -1544,19 +2308,35 @@
     "lot": "Bargain Bend LabLab",
     "zoom_precondition": {
       "required": "ZOOMED_IN_RECENTERED",
-      "actuator": ["KEY_Z", "MOUSE_WHEEL"],
+      "actuator": [
+        "KEY_Z",
+        "MOUSE_WHEEL"
+      ],
       "approx_z_presses": 14,
       "recenter": "ENTER_CENTER_ACTIVE_SIM",
-      "forbidden_actuator": ["RIGHT_CLICK", "RMB"],
+      "forbidden_actuator": [
+        "RIGHT_CLICK",
+        "RMB"
+      ],
       "owner": "contracts/ui-chrome.v1.json + contracts/camera-traverse.v1.json zoom-controls"
     },
     "targets": {
       "world.fridge_pie_zoomed": {
         "role": "OPEN_REFRIGERATOR_PIE_MENU",
-        "client_xy": [500, 560],
+        "client_xy": [
+          500,
+          560
+        ],
         "camera_state": "ZOOMED_IN_RECENTERED",
         "status": "HIT_PIE_MENU_PRINTWINDOW_20261110",
-        "pie_options_seen": ["More Choices", "Have Breakfast", "Cook a Grand Meal", "Get Leftovers", "Cook Together With", "Bake (gray)"],
+        "pie_options_seen": [
+          "More Choices",
+          "Have Breakfast",
+          "Cook a Grand Meal",
+          "Get Leftovers",
+          "Cook Together With",
+          "Bake (gray)"
+        ],
         "evidence": "dist/game-host/horizon-exec-20261110/bi002/fridge-cand-500_560.png",
         "receipt": "dist/game-host/horizon-exec-20261110/bi002/fridge-hit-receipt.json",
         "snack_queued": false,
@@ -1564,7 +2344,10 @@
       },
       "world.fridge_pie_wide_stale": {
         "role": "STALE_DO_NOT_USE",
-        "client_xy": [465, 595],
+        "client_xy": [
+          465,
+          595
+        ],
         "camera_state": "WIDE_NEIGHBORHOOD_ZOOM",
         "status": "MISS_OUTDOOR_UPGRADE_POSSESS_PIE",
         "evidence": "dist/game-host/horizon-exec-20261110/bi002/followup-fridge-pie.png",
@@ -1573,7 +2356,10 @@
     },
     "related_fixed_targets": {
       "live.calendar_close_x": {
-        "client_xy": [1445, 255],
+        "client_xy": [
+          1445,
+          255
+        ],
         "notes": "Only supported calendar dismiss; never toggle live.show_calendar to close."
       }
     },
@@ -1599,7 +2385,10 @@
       "DELETE_OR_BACKSPACE",
       "VERIFY_FIELD_EMPTY_OR_PLACEHOLDER"
     ],
-    "chord_until_measured": ["CTRL_A", "DELETE"],
+    "chord_until_measured": [
+      "CTRL_A",
+      "DELETE"
+    ],
     "forbidden": [
       "TYPE_NEW_QUERY_OVER_LEFTOVER_TERM",
       "ASSUME_FIELD_EMPTY_AFTER_PRIOR_SEARCH"
