@@ -1,0 +1,105 @@
+{
+  "schema": "betterinstincts.offline-content-boundary/v1",
+  "version": 1,
+  "owner_issue": 402,
+  "default": "NO_GAME_NETWORK_OR_ONLINE_NAVIGATION",
+  "red_zone_scenes": [
+    "gallery_home",
+    "gallery_detail",
+    "marketplace_home",
+    "rune_profile",
+    "rune_tab",
+    "ea_connect",
+    "online_store"
+  ],
+  "red_zone_controls": [
+    "live.top_gallery",
+    "gallery.online_tab",
+    "gallery.community_tab",
+    "gallery.rune_profile_tab",
+    "rune.tab",
+    "rune.profile",
+    "marketplace.open",
+    "ea.connect",
+    "ea.online_login",
+    "store.open",
+    "gallery",
+    "rune",
+    "marketplace",
+    "store",
+    "ea gallery",
+    "rune tab"
+  ],
+  "red_zone_prefixes": [
+    "online.",
+    "rune.",
+    "account.",
+    "marketplace.",
+    "ea."
+  ],
+  "local_controls": [
+    "gallery.my_library_search_field",
+    "gallery.my_library_search_clear",
+    "library.home",
+    "library.detail"
+  ],
+  "local_scenes": [
+    "library_home",
+    "library_detail"
+  ],
+  "external_source_types": [
+    "TRUSTED_CREATOR_ARCHIVE",
+    "GALLERY_LISTING_ONLY",
+    "UNVERIFIED_EXTERNAL_URL"
+  ],
+  "offline_source_types": [
+    "NATIVE_INSTALLED_RESOURCE",
+    "LOCAL_TRAY",
+    "VERIFIED_CREATOR_TRAY",
+    "LOCAL_LIBRARY_VISIBLE"
+  ],
+  "deny_online_game_navigation": true,
+  "deny_automatic_network": true,
+  "deny_automatic_download": true,
+  "deny_automatic_extraction": true,
+  "deny_automatic_install": true,
+  "never_copy_ea_assets": true,
+  "never_mutate_saves": true,
+  "archive": {
+    "max_file_bytes": 16000000,
+    "max_members": 64,
+    "max_uncompressed_bytes": 32000000,
+    "max_single_member_bytes": 12000000,
+    "allowed_lot_extensions": [
+      ".trayitem",
+      ".blueprint",
+      ".bpi"
+    ],
+    "allowed_metadata_extensions": [
+      ".txt",
+      ".md",
+      ".png",
+      ".jpg",
+      ".jpeg"
+    ],
+    "blocked_extensions": [
+      ".exe",
+      ".dll",
+      ".bat",
+      ".cmd",
+      ".ps1",
+      ".py",
+      ".js",
+      ".ts4script",
+      ".package",
+      ".lnk",
+      ".url"
+    ],
+    "required_lot_extensions": [
+      ".trayitem",
+      ".blueprint",
+      ".bpi"
+    ]
+  },
+  "proof_ceiling": "OFFLINE_ARCHIVE_AND_NAVIGATION_POLICY_NOT_NATIVE_LOT_OR_ONLINE_SERVICE_CERTIFIED"
+}
