@@ -25,10 +25,6 @@ Native gameplay: EA tuning/scripts; GUI lab-only. Assisted effects require disco
 
 P00/P01 world-traversal: see `docs/WORLD_TRAVERSAL_HARNESS.md`; BI-002 remains active.
 
-## Sims packs (#405)
-
-For gameplay help, assume relevant packs exist; don't ask ownership without a real unresolved gate. Runtime UNKNOWN is not absent. Missing optional DLC disables only dependent features; base game/mod continues. Assumptions never authorize installs or effects. See `docs/BIMM_PACK_CAPABILITIES.md`.
-
 ## Existing operator/agent handoffs
 
 - Judgment P04: `docs/handoff/BI-JUDGMENT-LEARNING-P04-2026-11-07.md`.
