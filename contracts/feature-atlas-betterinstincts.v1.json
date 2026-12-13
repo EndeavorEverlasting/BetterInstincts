@@ -4,7 +4,7 @@
   "parent_contract": "moonwake.platform-feature-atlas-input/v1",
   "owner_issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/417",
   "source_branch": "feat/417-cross-platform-lot-content-drive-intake",
-  "source_state": "CANDIDATE_SOURCE_NOT_MERGED_AT_RECORD_CREATION",
+  "source_state": "MERGED_READBACK_SOURCE_TESTED",
   "platforms": [
     {
       "id": "chatgpt-python",
@@ -60,61 +60,61 @@
     {
       "id": "lot-bundle-explicit-inspector",
       "owner": "betterinstincts/lot_artifact_intake.py",
-      "stage": "SOURCE_CANDIDATE_TEST_PENDING",
+      "stage": "SOURCE_MERGED_CI_VERIFIED_HOST_NATIVE_UNVERIFIED",
       "capability": "Explicit ZIP/Tray candidate lot grouping; checks SHA and safety; not geometry."
     },
     {
       "id": "native-lot-layout-decoder",
       "owner": "contracts/lot-geometry-source.v1.json",
-      "stage": "RESEARCH_STUB_NO_PARSER",
+      "stage": "PINNED_NET8_SOURCE_COMPILED_NOT_USER_LOT_CERTIFIED",
       "capability": "Native tile coordinates, room and pool layout require exact decoded EA resources."
     },
     {
       "id": "geometry-evidence-port",
       "owner": "betterinstincts/lot_geometry_adapter.py",
-      "stage": "SOURCE_CANDIDATE_TEST_PENDING",
+      "stage": "SOURCE_MERGED_CI_VERIFIED_HOST_NATIVE_UNVERIFIED",
       "capability": "Bounded source-hash-tagged coordinates and pool/wall distance; separate provider trust."
     },
     {
       "id": "profile-content-workspace",
       "owner": "betterinstincts/content_workspace.py",
-      "stage": "SOURCE_CANDIDATE_TEST_PENDING",
+      "stage": "SOURCE_MERGED_CI_VERIFIED_HOST_NATIVE_UNVERIFIED",
       "capability": "Private, append-only, per-profile content-addressed artifact store."
     },
     {
       "id": "google-drive-sync",
       "owner": "betterinstincts/lot_drive_sync.py",
-      "stage": "SOURCE_CANDIDATE_MOCK_TEST_ONLY",
+      "stage": "SOURCE_MERGED_FAKE_PROVIDER_TESTED_REAL_TRANSFER_UNVERIFIED",
       "capability": "Explicit private-folder create-only upload/readback and safe download quarantine; host token broker required."
     },
     {
       "id": "windows-intake-adapter",
       "owner": "scripts/windows/Invoke-BetterInstinctsLotIntake.ps1",
-      "stage": "SOURCE_PROTOTYPE_NOT_WINDOWS_CERTIFIED",
+      "stage": "SOURCE_MERGED_NOT_WINDOWS_HOST_TESTED",
       "capability": "Operator invokes same Python CLI via PowerShell; no EA folders mutated."
     },
     {
       "id": "private-drive-workspace",
       "owner": "private-google-drive",
-      "stage": "PROVIDER_FOLDER_READBACK_CONFIRMED",
+      "stage": "PROVIDER_FOLDER_READBACK_CONFIRMED_NO_LOT_SYNC",
       "capability": "Root and five subfolders private and verified; IDs not in public Git."
     },
     {
       "id": "feature-atlas-projection",
       "owner": "contracts/feature-atlas-betterinstincts.v1.json",
-      "stage": "SOURCE_CANDIDATE_NOT_AGGREGATED",
+      "stage": "SOURCE_MERGED_READBACK_NOT_AGGREGATED_TO_MOONWAKE_UI",
       "capability": "Per-platform status and native/source effect separation; Moonwake aggregator consumer not wired."
     },
     {
       "id": "windows-lot-file-picker",
       "owner": "scripts/lot_content_gui.py",
-      "stage": "SOURCE_PROTOTYPE_NOT_WINDOWS_CERTIFIED",
+      "stage": "SOURCE_MERGED_NOT_WINDOWS_HOST_TESTED",
       "capability": "Operator-controlled Tk file dialog, native Tray metadata preview, explicit private profile staging; no game or Drive effects."
     },
     {
       "id": "native-lot-architecture-decoder",
       "owner": "native_lot_decoder/Program.cs + betterinstincts/native_lot_bridge.py",
-      "stage": "SOURCE_CANDIDATE_PYTHON_MOCK_TESTED_CSHARP_UNCOMPILED",
+      "stage": "NET8_COMPILED_AND_NEGATIVE_INPUT_PASS_NOT_REAL_LOT_CERT",
       "capability": "Pinned MIT LlamaLogic.Architecture 1.0.0 exposes actual pool/room block types, HasFloor, levels/elevations and X/Z segment coordinates; requires .NET SDK and actual original on Windows host."
     }
   ],
@@ -135,5 +135,18 @@
     "No private Drive folder IDs or secrets in public atlas."
   ],
   "last_updated": "2026-12-13",
-  "proof_ceiling": "ATLAS_SOURCE_PROJECTION_NOT_HOST_OR_GAME_RUNTIME_CERT"
+  "proof_ceiling": "MERGED_SOURCE_CI_WITH_NET8_COMPILE_NO_USER_LOT_WINDOWS_OR_DRIVE_TRANSFER_CERT",
+  "source_merge": {
+    "pr": 418,
+    "head_sha": "2fe3c1109f0d3a216f37a2f78c5dea4ed39c6bf8",
+    "merge_sha": "57d62cbbe9e550f3a77f16fc48eb05e11f3eb67f",
+    "provider_readback": "main verified",
+    "ci": {
+      "python_tests": 2767,
+      "independent_desktop_safety": "PASS",
+      "native_lot_compile": "PASS",
+      "malformed_blueprint_rejection": "PASS",
+      "ontology_chronology": "PASS"
+    }
+  }
 }

@@ -1,0 +1,65 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-LOT-ATLAS-POSTMERGE-20261213",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Reconcile canonical BetterInstincts lot/CC feature atlas statuses after provider-confirmed #418 merge and source tests, without treating source compilation as actual Windows, Drive transfer or native user-lot gameplay execution.",
+  "affected_concepts": [
+    "OBSERVATION",
+    "CLAIM",
+    "PROOF_RECEIPT",
+    "HOST_SESSION",
+    "GAME_SCENE",
+    "ACTION_PROPOSAL",
+    "CONTROL_PERMIT"
+  ],
+  "relevant_canonical_owners": [
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/ONTOLOGY.md",
+    "docs/DOCTRINE.md",
+    "docs/FEATURE_ATLAS.md",
+    "docs/LOT_CONTENT_WORKSPACE.md",
+    "docs/LEDGER.md",
+    "contracts/feature-atlas-betterinstincts.v1.json"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-014",
+    "BI-ONT-015",
+    "BI-ONT-016",
+    "BI-ONT-017",
+    "BI-ONT-018"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "MAIN_BRANCH_MERGED_SOURCE_AND_CI_NOT_WINDOWS_DRIVE_LOT_OR_GAME_CERT",
+  "player_save_control_impact": "Status/provenance projection only. No games, profile files, private Drive contents, accounts or host installations are changed.",
+  "expected_outcome": "Machine atlas and markdown reflect PR 418 merged with full 2767 tests, independent safety and native .NET compile, while Windows host, original lot native decode and Drive content transfers remain not run.",
+  "negative_tests": [
+    "No promotion of C# source compilation to actual user lot decode",
+    "Do not claim live Windows GUI or mod installation",
+    "No cloud transfer without authenticated source/hash readback",
+    "No source state regression after verified merge",
+    "Private folder identifiers not public"
+  ],
+  "rollback_path": "Atlas change can be reverted without touching user assets or host status.",
+  "unresolved_unknowns": [
+    "User's actual latest original lot ZIP is not yet accessible",
+    "Windows host/admitted OAuth broker not connected",
+    "Native decoded GIBBI POINT floor/room/pool/terrain layout remains uncertified"
+  ],
+  "files_expected": [
+    "contracts/feature-atlas-betterinstincts.v1.json",
+    "docs/FEATURE_ATLAS.md",
+    "docs/LEDGER.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decision_rationale": "Provider-readback of merged #418 supersedes source candidate atlas states; operators need status integrity across lifecycle participants."
+}
