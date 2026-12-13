@@ -1,8 +1,8 @@
 # Existing lowest basement: room recognition, floor and stairs
 
-**Issue:** [#412](https://github.com/EndeavorEverlasting/BetterInstincts/issues/412)  
-**Machine contract:** [basement-recovery.v1.json](../contracts/basement-recovery.v1.json)  
-**Read-only executor:** [basement_recovery.py](../betterinstincts/basement_recovery.py) / [CLI](../scripts/basement_recovery.py)  
+**Issue:** [#412](https://github.com/EndeavorEverlasting/BetterInstincts/issues/412)
+**Machine contract:** [basement-recovery.v1.json](../contracts/basement-recovery.v1.json)
+**Read-only executor:** [basement_recovery.py](../betterinstincts/basement_recovery.py) / [CLI](../scripts/basement_recovery.py)
 **Canonical integration:** [room census](ROOM_CENSUS.md), [Build integrity](BUILD_INTEGRITY.md), [My Library guard](BUILD_LIBRARY_CHECKPOINT.md), [lot map](../contracts/lot-floor-map.v1.json). No second house model or new daemon.
 
 ## Verified operator observations, 13 December 2026
