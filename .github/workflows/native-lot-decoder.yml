@@ -1,0 +1,38 @@
+name: Native lot decoder independent source compile
+on:
+  pull_request:
+    paths:
+      - 'native_lot_decoder/**'
+      - '.github/workflows/native-lot-decoder.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-lot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout exact PR candidate
+        uses: actions/checkout@v4
+      - name: Install pinned .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore pinned MIT architecture dependency
+        run: dotnet restore native_lot_decoder/BetterInstincts.LotDecoder.csproj --verbosity quiet
+      - name: Compile native blueprint decoder with warnings as errors
+        run: dotnet build native_lot_decoder/BetterInstincts.LotDecoder.csproj --configuration Release --no-restore --warnaserror
+      - name: Reject malformed synthetic blueprint without reading EA files
+        shell: bash
+        run: |
+          mkdir -p "${RUNNER_TEMP}/lot-negative"
+          printf 'not a native blueprint' > "${RUNNER_TEMP}/lot-negative/case.blueprint"
+          set +e
+          dotnet run --no-restore --no-build --configuration Release --project native_lot_decoder/BetterInstincts.LotDecoder.csproj -- "${RUNNER_TEMP}/lot-negative/case.blueprint" >"${RUNNER_TEMP}/lot-negative/receipt.txt" 2>&1
+          outcome=$?
+          set -e
+          test "$outcome" -eq 2
+          grep -q 'BLUEPRINT_DECODE_FAILED_OR_UNSUPPORTED_LAYOUT' "${RUNNER_TEMP}/lot-negative/receipt.txt"
+          test ! -f "${RUNNER_TEMP}/lot-negative/case.blueprint.modified"
