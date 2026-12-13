@@ -72,5 +72,31 @@ class BIBBuildDemonstrationTests(unittest.TestCase):
         self.assertFalse(decision["execute_allowed"])
 
 
+class BIBListenerPortIntegrationTests(unittest.TestCase):
+    def test_active_listener_accepts_explicitly_opted_in_semantic_event(self):
+        from unittest.mock import patch
+        from betterinstincts import host_listener
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            with patch.multiple(host_listener, ROOT=root, OUTPUT=root / "dist" / "host-listener"):
+                host_listener.activate("session_demo")
+                try:
+                    with self.assertRaisesRegex(host_listener.HostListenerError, "OPT_IN_REQUIRED"):
+                        host_listener.observe_build_demonstration("session_demo", sample())
+                    receipt = host_listener.observe_build_demonstration(
+                        "session_demo", sample(), explicit_opt_in=True)
+                    self.assertTrue(receipt["store"]["recorded"])
+                    self.assertFalse(receipt["execute_clicks"])
+                    self.assertIsNone(receipt["control_permit"])
+                    replay = host_listener.observe_build_demonstration(
+                        "session_demo", sample(), explicit_opt_in=True)
+                    self.assertFalse(replay["store"]["recorded"])
+                finally:
+                    host_listener.deactivate("session_demo")
+                with self.assertRaisesRegex(host_listener.HostListenerError, "NOT_ACTIVE"):
+                    host_listener.observe_build_demonstration(
+                        "session_demo", sample(2), explicit_opt_in=True)
+
+
 if __name__ == "__main__":
     unittest.main()
