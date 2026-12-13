@@ -45,6 +45,7 @@ class HostMenuTests(unittest.TestCase):
         cfg = load_contract()
         self.assertIn("OPEN_RUNE_PROFILE", cfg["forbidden_always"])
         self.assertIn("OPEN_MARKETPLACE", cfg["forbidden_always"])
+        self.assertIn("OPEN_EA_STORE", cfg["forbidden_always"])
         self.assertEqual(cfg["offline_guard"]["canonical_red_zone"],
                          "contracts/offline-content-boundary.v1.json")
         with tempfile.TemporaryDirectory() as td:
