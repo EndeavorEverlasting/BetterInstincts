@@ -37,6 +37,20 @@ The machine-readable [offline lot candidates](../contracts/offline-lot-candidate
 
 These are discovery candidates, **not** assets copied into Git, installed into anyone's game or tested playable.
 
+
+### Local agent executable entrypoint
+
+For safe read-only target checking and creator ZIP inspection, local agents run:
+
+```powershell
+py -3 -m scripts.offline_content_boundary route --target gallery_home
+py -3 -m scripts.offline_content_boundary route --target rune.tab
+py -3 -m scripts.offline_content_boundary route --target library_home --local-library-verified
+py -3 -m scripts.offline_content_boundary inspect --archive "C:\\staging\\reviewed-lot.zip"
+```
+
+Red-zone commands return nonzero and a typed `DENY_ONLINE_RED_ZONE` receipt. A passing Library or ZIP receipt is not an input, install, copyright, pack compatibility, source authenticity, or game-effect permit. `inspect` accepts only an explicitly supplied offline ZIP path; the program performs no network lookup, browser authentication, extraction, or Tray installation. The file path is merely a command example, not evidence of a file existing on a host.
+
 ## Quality gates
 
 Source canaries: `python -m unittest tests.test_offline_content_boundary tests.test_scene_map tests.test_fixed_ui_click_map -v`; `python -m scripts.check_ontology --base-ref origin/main`; `python -m scripts.check_native_gameplay_authority --base-ref origin/main`; `python -m scripts.check_scene_contract`; full repository suite and independent exact-head review. Preserve red-zone and local-library negative tests as mandatory recurrence safeguards.
