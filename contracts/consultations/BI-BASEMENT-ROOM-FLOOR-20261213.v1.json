@@ -1,0 +1,69 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-BASEMENT-ROOM-FLOOR-20261213",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Read-only, typed basement geometry recovery assessment for already-existing lowest underground story: distinguish observed grid/walls from room enclosure and actual floor; protect pool glass, upper story and landing; prevent lower-elevation recurrence.",
+  "affected_concepts": [
+    "OBSERVATION",
+    "CLAIM",
+    "GAME_SCENE",
+    "ACTION_PROPOSAL",
+    "PROOF_RECEIPT",
+    "CONTROL_PERMIT"
+  ],
+  "relevant_canonical_owners": [
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/ONTOLOGY.md",
+    "docs/DOCTRINE.md",
+    "docs/LEDGER.md",
+    "docs/ROOM_CENSUS.md",
+    "docs/BUILD_INTEGRITY.md",
+    "docs/BUILD_LIBRARY_CHECKPOINT.md",
+    "betterinstincts/room_census.py",
+    "betterinstincts/build_integrity.py",
+    "betterinstincts/build_library_checkpoint.py"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012",
+    "BI-ONT-013",
+    "BI-ONT-014",
+    "BI-ONT-015",
+    "BI-ONT-016",
+    "BI-ONT-017",
+    "BI-ONT-018"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "OFFLINE_DIAGNOSTIC_NO_EA_GAME_ROOM_OR_STAIR_CERT",
+  "player_save_control_impact": "No SendInput, no Windows effects, no EA file edits, no automatic level/wall/floor/stair changes; all structural edits remain operator-controlled after Save-to-My-Library and per-game admission.",
+  "expected_outcome": "Repeatable diagnosis and safest first same-story floor/room verification action; source-tagged evidence and an explicit unknown outcome when native floor/room recognition is not proved.",
+  "negative_tests": [
+    "Visible grid does not prove a floor",
+    "Walls without a closed room do not prove indoor space",
+    "Do not recommend lowering an already-bottommost level",
+    "Cannot apply Seamless Glass Wall covering to structural exterior basement wall after rejection",
+    "Stairs blocked with room and floor present does not imply new basement",
+    "Uncertain screenshot-only observations cannot claim live EA geometry certification"
+  ],
+  "rollback_path": "Read-only diagnostic can be removed without changing lots or local save data; preserve successful pool and building. Branch never sends game input.",
+  "unresolved_unknowns": [
+    "EA runtime geometry and stair end clearance unknown until live player verification",
+    "Game patch and DLC-dependent build behavior not live tested"
+  ],
+  "files_expected": [
+    "contracts/basement-recovery.v1.json",
+    "betterinstincts/basement_recovery.py",
+    "tests/test_basement_recovery.py",
+    "docs/BASEMENT_RECOVERY.md",
+    "docs/ROOM_CENSUS.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decision_rationale": "New operator screenshots demonstrate repeated mistaken elevation recommendations and unrecognized lower-floor room geometry. Reuse canonical house-state/room-census/build-integrity concepts; add pure advisory with testable regressions."
+}
