@@ -1,0 +1,40 @@
+# BetterInstincts — Feature Atlas: Lot files, custom content and cloud mobility
+
+**Original issue:** [#417](https://github.com/EndeavorEverlasting/BetterInstincts/issues/417). **Cross-product authority:** [MoonWake Feature Atlas](https://github.com/EndeavorEverlasting/Moonwake/blob/main/docs/program/PLATFORM-FEATURE-ATLAS.md). **BetterInstincts projection:** [Machine-readable atlas](../contracts/feature-atlas-betterinstincts.v1.json), not a competing global owner.
+
+## One capability, independent source and platform proof
+
+An eligible host's executed, exact-source tests may qualify source functionality. Native availability is a different dimension; platforms do not unanimously vote on a source merge. The existing generic MoonWake projector is not yet connected to a live authenticated BI host feed.
+
+| Feature | Canonical BI owner | Source acceptance | Windows | ChatGPT/Python | Linux/macOS | Mobile | Provider/game acceptance |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Explicit lot ZIP/Tray inventory | lot_artifact_intake.py | #417 candidate | PowerShell prototype | Portable Python module | Portable Python source | Upload adapter not installed | Hash/ZIP metadata only, **not geometry** |
+| Genuine EA .blueprint geometry decoder | lot-geometry-source.v1.json | Research stub | Missing | Missing | Missing | Missing | Native positions still unknown |
+| Coordinate attestation/reducer | lot_geometry_adapter.py | #417 candidate | Decoder needed | Typed source-digest comparison | Portable Python | Unknown | Untrusted sidecar is not native proof |
+| Operator profile content store | content_workspace.py | #417 candidate | LOCALAPPDATA prototype | Private runtime staging | XDG and macOS roots | Not integrated | Does not modify EA files |
+| Private Google Drive transfer | lot_drive_sync.py | #417 candidate | Explicit token-broker transfer, untested on host | Optional injected token/client | Portable source | Not integrated | Folder verified; transfers need provider receipts |
+| PowerShell intake wrapper | Invoke-BetterInstinctsLotIntake.ps1 | #417 candidate | Source prototype, not host-tested | Not applicable | Not applicable | Not applicable | Windows runtime test pending |
+| Canonical private cloud workspace | Private Google Drive | Provider-created | Available through authenticated account | Available through connector | Available through credential broker | Available through account | Root + five child folders owner-only at creation |
+
+## Acceptance ladder
+
+1. **FILE_PRESENT:** an operator supplies an explicit exported My Library lot ZIP or individual Tray files; no silent scanning.
+2. **INVENTORY_VERIFIED:** bounded SHA/components and ZIP safety tests pass. This cannot establish native wall coordinates.
+3. **PROFILE_STAGED:** immutable content-addressed artifact is indexed under the existing installation profile; original persists; no EA folder mutation.
+4. **DRIVE_PROVIDER_READBACK:** explicitly authorized transfer returns matching server item, size, MD5, SHA app-property and parent. A dry run or cloud folder alone is not a completed sync.
+5. **GEOMETRY_DECODER_PROVED:** a source-hash-bound, independently reviewed EA native decoder yields pool/wall/floor tile data. Arbitrary supplied coordinates are only advisory.
+6. **HOST_AND_GAME_CERTIFIED:** exact Windows game patch, recognized floor, valid stairs and observed Sim movement. Independently prove each status.
+
+## Ownership and privacy
+
+The repository owns code, contracts, tests, synthetic fixtures and a public **status-only** atlas. It never stores the original user's lot, OAuth token, private Drive folder IDs or profile assets. installation_profiles.py owns user profile selection; lot_floor_map.py owns existing approved profile/lot map; this system must not create a second truth database.
+
+Private local roots: Windows LOCALAPPDATA/BetterInstincts/content, Linux XDG_DATA_HOME/betterinstincts/content, macOS ~/Library/Application Support/BetterInstincts/content. Each profile owns an append-only content-addressed object index. Uninstalling the app does not delete user data. Any later cleanup requires a separately verified, recoverable archive and operator approval.
+
+Google Drive originals, CC quarantine, profiles, live receipts and sync conflicts belong in the new **owner-only BetterInstincts — Canonical Workspace**. Its real folder IDs are provided in an authenticated private context, not the public repository. Cloud uploads and downloads are opt-in. A shared The Sims 4 collaboration folder is not an appropriate default for private operator profiles.
+
+## Motivation and limits
+
+At GIBBI POINT GYM & POOL an earlier screenshot-only diagnosis assumed an adjacent pool. The third operator video showed the pool on the opposite side of the lot. Actual uploaded native lot geometry can resolve such spatial questions once a verified binary decoder exists. For now, the ZIP intake identifies original components and hashes, and the coordinate adapter can compare evidence from a separately verified host decoder **without falsely claiming the binary was parsed here**.
+
+**Details:** [Lot content runbook](LOT_CONTENT_WORKSPACE.md), [case #412](https://github.com/EndeavorEverlasting/BetterInstincts/issues/412), [canonical lot geometry research owner](../contracts/lot-geometry-source.v1.json).
