@@ -65,7 +65,7 @@
     {
       "id": "create4sims-community-gym-pool",
       "name": "Community Gym & Pool",
-      "discovery": "PUBLIC_CREATOR_PATREON_WITH_TRAY_ATTACHMENT",
+      "discovery": "PUBLIC_CREATOR_PUBLISHED_CURSEFORGE_ZIP_FILE",
       "source_kind": "UNVERIFIED_EXTERNAL_URL",
       "source_url": "https://www.patreon.com/create4sims/posts/community-gym-no-140522772",
       "creator": "Create4Sims",
@@ -79,12 +79,17 @@
         "locker rooms",
         "fitness machines"
       ],
-      "archive_state": "CREATOR_ZIP_ATTACHMENT_LINK_FOUND_FETCH_NOT_COMPLETED",
+      "archive_state": "PUBLISHER_CURSEFORGE_ZIP_FILE_VERIFIED_IN_LISTING; ARCHIVE_BYTES_NOT_FETCHED_OR_HASHED",
       "native_pack_state": "NOT_NATIVE_GAME_PACK_ASSET_PROVEN",
       "game_build_qualified": false,
       "requires_online_game": false,
       "can_import_automatically": false,
-      "requires_lot_checkpoint_before_edit": true
+      "requires_lot_checkpoint_before_edit": true,
+      "discovered_creator_download": "https://www.curseforge.com/sims4/rooms-lots/community-gym-pool/files/7239279",
+      "creator_download_file_id": 7239279,
+      "creator_download_file_size_claim": "218.4 KB",
+      "creator_download_file_published": "2025-11-19",
+      "creator_license": "All Rights Reserved; creator explicitly says do not reupload or claim as your own"
     }
   ],
   "decision_policy": "Prefer actually verified installed native or My Library lots. Public listings never trigger Gallery/Rune, login, game network, or installs. Only separately acquired creator-authorized Tray archive that passes read-only inspection and operator-controlled import can become local, after pack and rights proof."
