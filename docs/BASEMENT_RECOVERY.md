@@ -1,5 +1,24 @@
 # Existing lowest basement: room recognition, floor and stairs
 
+## 2026-12-13 — CORRECTION: pool is distant from failed wall
+
+**Accepted source:** New operator-owned ~30.6-second Build Mode video `CLIP_C_20261213_174054` (original remains in private Google Drive; no raw link, original video or private file metadata is committed to Git). The video shows a wide overhead view: the pool occupies the **left/opposite side of the lot** while the red rejected wall segment is in the distant **right-hand multiwall/triangular-room region** (visible around 00:07). The operator explicitly confirms the pool is on the other side of the house.
+
+**Superseding location correction:** Do **not** present this as a **pool-adjacent basement-wall problem** or explain the error via *proximity to a pool shell*. Earlier EA community examples involving neighboring pool walls are **analogies, not evidence of proximity on this lot**. The user has not ruled out the **pool system itself**: a lot-level, floor-level or terrain-level configuration may affect distant regions. That hypothesis is NOT established by visual footage or by a community anecdote.
+
+**Current causal evidence:** The earlier second clip documents a *local wall topology intervention* changing wall-placement outcome (blocked → delete neighboring segment → later wall visible), with same-grid coordinates not natively calibrated. Clip C documents *spatial separation*. Combining those facts refutes a proximity-first explanation but does **not** identify an EA engine defect or prove a specific settings mismatch.
+
+**Candidate branches, explicitly distinct:**
+- `LOCAL_BLOCK_CLUSTER_TOPOLOGY`: evidence of geometry-dependent construction; precise underlying mechanism unverified.
+- `LOT_WIDE_POOL_SYSTEM`: untested global-pool hypothesis, not a nearby-shell claim.
+- `TERRAIN_SYSTEM_CONFIGURATION`: untested lot terrain/basement-room classification hypothesis.
+- `FOUNDATION_OR_LEVEL_CONFIGURATION`: untested inter-story block/height/foundation consistency hypothesis.
+
+**Safe discrimination:** On a fresh My Library-backed disposable copy, preserve all existing pool glass and upper floors. Use the exact same blocked grid endpoints in the distant corridor to control *only* local adjacent-wall topology (A/B/A/B), then inspect whether both regions share floor/terrain-level or foundation state without changing pool settings. Do not move/delete the pool or adjust terrain as a first response. If video/EA-level metadata can later distinguish block owners, classify global vs local effects before considering any native modification. A successful manual wall repair does not prove that a pool/terrain setting was changed.
+
+The read-only `assess_spatial_context` and `python -m scripts.basement_recovery --spatial-context <explicit-json>` use a versioned, private-source-alias fixture. `LOCAL_POOL_PROXIMITY_DISFAVORED_BY_OBSERVED_DISTANCE` coexists with `LOT_WIDE_POOL_SYSTEM: HYPOTHESIS_NOT_NATIVE_CERTIFIED`: **distance and global causality are separate axes**.
+
+
 **Issue:** [#412](https://github.com/EndeavorEverlasting/BetterInstincts/issues/412)
 **Machine contract:** [basement-recovery.v1.json](../contracts/basement-recovery.v1.json)
 **Read-only executor:** [basement_recovery.py](../betterinstincts/basement_recovery.py) / [CLI](../scripts/basement_recovery.py)
