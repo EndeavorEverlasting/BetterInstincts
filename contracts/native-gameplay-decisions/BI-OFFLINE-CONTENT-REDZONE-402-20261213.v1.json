@@ -1,0 +1,28 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "id": "BI-OFFLINE-CONTENT-REDZONE-402-20261213",
+  "purpose": "Block online Sims UI routes in source-only scene and fixed HUD policy, while preserving local My Library and adding read-only archive provenance inspection.",
+  "files": [
+    {
+      "path": "betterinstincts/offline_content_boundary.py",
+      "route": "POLICY_ONLY",
+      "reason": "Pure read-only offline archive and navigation governance cannot access Sims process, user files outside passed archive, network or game input.",
+      "game_effect_claim": "NONE",
+      "successor_issue": 402
+    },
+    {
+      "path": "betterinstincts/scenes.py",
+      "route": "POLICY_ONLY",
+      "reason": "Scene proposals now reject Gallery/Rune/Marketplace destinations without executing UI transitions or changing runtime/game state.",
+      "game_effect_claim": "NONE",
+      "successor_issue": 402
+    },
+    {
+      "path": "betterinstincts/fixed_ui_click_map.py",
+      "route": "HOST_LAB_ONLY",
+      "reason": "Read-only fixed HUD target mapping classifies online destinations forbidden and maintains deny receipts, without SendInput or automatic game control.",
+      "game_effect_claim": "NONE",
+      "autonomy_runtime": false
+    }
+  ]
+}
