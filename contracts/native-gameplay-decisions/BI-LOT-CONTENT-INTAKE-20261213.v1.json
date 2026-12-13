@@ -25,6 +25,12 @@
       "route": "NON_GAMEPLAY",
       "reason": "User-consented optional Google Drive transport with remote readback and local quarantine; never installs content in Sims or changes native game mechanics.",
       "game_effect_claim": "NONE"
+    },
+    {
+      "path": "betterinstincts/native_lot_bridge.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "Explicit read-only, bounded third-party .NET lot-file decoding host transport; cannot modify EA saves, game/input, or claim any Sims runtime effect. Binary source digest and output consistency independently checked.",
+      "game_effect_claim": "NONE"
     }
   ]
 }
