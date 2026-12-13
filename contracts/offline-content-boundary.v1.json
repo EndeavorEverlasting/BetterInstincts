@@ -22,7 +22,13 @@
     "marketplace.open",
     "ea.connect",
     "ea.online_login",
-    "store.open"
+    "store.open",
+    "gallery",
+    "rune",
+    "marketplace",
+    "store",
+    "ea gallery",
+    "rune tab"
   ],
   "red_zone_prefixes": [
     "online.",
@@ -49,7 +55,8 @@
   "offline_source_types": [
     "NATIVE_INSTALLED_RESOURCE",
     "LOCAL_TRAY",
-    "VERIFIED_CREATOR_TRAY"
+    "VERIFIED_CREATOR_TRAY",
+    "LOCAL_LIBRARY_VISIBLE"
   ],
   "deny_online_game_navigation": true,
   "deny_automatic_network": true,
