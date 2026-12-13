@@ -402,6 +402,41 @@ def observe_object_action(
             "execute_clicks": False, "control_permit": None}
 
 
+def observe_build_demonstration(
+    session_id: str, supplied_event: Mapping, *, explicit_opt_in: bool = False,
+) -> dict:
+    """Ingest one game-supplied Build/Buy semantic event without a gameplay effect.
+
+    A Windows/native adapter must separately prove exact-build source and
+    event delivery. This callable port does not auto-subscribe or start a
+    listener; it is independent of the autonomy tick while a session is active.
+    """
+    from betterinstincts.build_demonstrations import (
+        BuildDemonstrationError, record_event as record_build_event,
+    )
+
+    if explicit_opt_in is not True:
+        raise HostListenerError("EXPLICIT_BUILD_DEMONSTRATION_OPT_IN_REQUIRED")
+    path = _session_dir(session_id)
+    metadata = path / "session.json"
+    if metadata.is_symlink() or not metadata.is_file():
+        raise HostListenerError("BUILD_DEMONSTRATION_LISTENER_NOT_ACTIVE")
+    session = json.loads(metadata.read_text(encoding="utf-8"))
+    if session.get("state") != "ACTIVE":
+        raise HostListenerError("BUILD_DEMONSTRATION_LISTENER_NOT_ACTIVE")
+    if supplied_event.get("session_ref") != session_id:
+        raise HostListenerError("BUILD_DEMONSTRATION_SESSION_MISMATCH")
+    try:
+        receipt = record_build_event(
+            path / "bib-build-demonstrations.json", supplied_event,
+        )
+    except BuildDemonstrationError as exc:
+        raise HostListenerError("BUILD_DEMONSTRATION_INVALID:" + str(exc)) from exc
+    return {"schema": "betterinstincts.bib-build-observation-receipt/v1",
+            "session_id": session_id, "store": receipt,
+            "execute_clicks": False, "control_permit": None}
+
+
 def suggest_object_action(session_id: str, query: Mapping) -> dict:
     """Read-only queue candidate for an independently fresh object/menu snapshot."""
     from betterinstincts.object_action_catalog import (
