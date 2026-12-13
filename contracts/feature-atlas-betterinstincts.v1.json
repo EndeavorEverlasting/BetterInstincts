@@ -104,6 +104,12 @@
       "owner": "contracts/feature-atlas-betterinstincts.v1.json",
       "stage": "SOURCE_CANDIDATE_NOT_AGGREGATED",
       "capability": "Per-platform status and native/source effect separation; Moonwake aggregator consumer not wired."
+    },
+    {
+      "id": "windows-lot-file-picker",
+      "owner": "scripts/lot_content_gui.py",
+      "stage": "SOURCE_PROTOTYPE_NOT_WINDOWS_CERTIFIED",
+      "capability": "Operator-controlled Tk file dialog, native Tray metadata preview, explicit private profile staging; no game or Drive effects."
     }
   ],
   "critical_proof_dimensions": [
