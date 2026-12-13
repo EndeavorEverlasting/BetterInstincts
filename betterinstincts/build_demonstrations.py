@@ -135,10 +135,13 @@ def record_event(path: Path, supplied_event: Mapping) -> dict:
         updated, receipt = ingest(state, e)
         if not receipt["recorded"]:
             return receipt
+        raw = json.dumps(updated, indent=2, sort_keys=True) + "\n"
+        if len(raw.encode("utf-8")) > MAX_BYTES:
+            raise BuildDemonstrationError("STORE_SIZE_EXCEEDED")
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent,
                                          prefix=".bib-build-", suffix=".tmp", delete=False) as handle:
             temporary = Path(handle.name)
-            handle.write(json.dumps(updated, indent=2, sort_keys=True) + "\n")
+            handle.write(raw)
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temporary, path)
