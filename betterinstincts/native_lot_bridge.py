@@ -145,3 +145,64 @@ def decode_explicit(source: str | Path, *, runtime: str = "dotnet",
         "cloud_modified": False,
         "proof_ceiling": "SOURCE_ATTACHED_DECODE_NOT_EA_ENGINE_ROOT_CAUSE_OR_GAMEPLAY_CERT",
     }
+
+
+def compare_pool_to_wall(decoded: dict, *, wall_block_id: int,
+                         pool_block_id: int | None = None) -> dict:
+    """Compare attested blueprint pool/wall polygons in the native lot X/Z grid.
+
+    Target wall block identity comes from observed visual or selected native
+    evidence; this helper must not decide which wall failed from a screenshot.
+    """
+    if (not isinstance(decoded, dict)
+            or decoded.get("schema") != "betterinstincts.native-lot-bridge-result/v1"):
+        raise NativeLotBridgeError("NATIVE_COMPARISON_SOURCE_SCHEMA_INVALID")
+    if type(wall_block_id) is not int or not 0 <= wall_block_id <= 65535:
+        raise NativeLotBridgeError("NATIVE_TARGET_WALL_ID_INVALID")
+    if pool_block_id is not None and (type(pool_block_id) is not int or not 0 <= pool_block_id <= 65535):
+        raise NativeLotBridgeError("NATIVE_POOL_ID_INVALID")
+    blocks = decoded.get("blocks")
+    if not isinstance(blocks, list):
+        raise NativeLotBridgeError("NATIVE_COMPARISON_BLOCKS_MISSING")
+    candidates = [b for b in blocks if b.get("kind") == "POOL"]
+    if pool_block_id is not None:
+        candidates = [b for b in candidates if b.get("id") == pool_block_id]
+    if len(candidates) != 1:
+        raise NativeLotBridgeError("NATIVE_POOL_IDENTITY_AMBIGUOUS")
+    targets = [b for b in blocks if b.get("id") == wall_block_id and b.get("kind") == "STANDARD"]
+    if len(targets) != 1:
+        raise NativeLotBridgeError("NATIVE_TARGET_WALL_ID_NOT_FOUND")
+    pool, wall = candidates[0], targets[0]
+
+    def midpoint(block):
+        pts = [p for loop in block["loops"] for p in loop]
+        if not pts:
+            raise NativeLotBridgeError("NATIVE_BLOCK_POLYGON_EMPTY")
+        return ((min(p["x"] for p in pts) + max(p["x"] for p in pts)) / 2,
+                (min(p["z"] for p in pts) + max(p["z"] for p in pts)) / 2)
+
+    px, pz = midpoint(pool)
+    wx, wz = midpoint(wall)
+    size = decoded["lot_size"]
+    opposite = ((px < size["x"] / 4 and wx > 3 * size["x"] / 4)
+                or (wx < size["x"] / 4 and px > 3 * size["x"] / 4)
+                or (pz < size["z"] / 4 and wz > 3 * size["z"] / 4)
+                or (wz < size["z"] / 4 and pz > 3 * size["z"] / 4))
+    dx, dz = abs(px - wx), abs(pz - wz)
+    relation = ("OPPOSITE_LOT_REGIONS" if opposite else
+                "NEAR_IN_TILE_GRID_NOT_CAUSAL" if max(dx, dz) <= 2 else
+                "SEPARATED_NOT_OPPOSITE_QUARTILES")
+    return {
+        "schema": "betterinstincts.native-pool-wall-relationship/v1",
+        "source_component_sha256": decoded["source_component_sha256"],
+        "pool_block_id": pool["id"], "wall_block_id": wall["id"],
+        "pool_level": pool["level"], "wall_level": wall["level"],
+        "wall_has_floor": wall["has_floor"],
+        "separation_tiles": {"x": dx, "z": dz},
+        "relation": relation,
+        "pool_proximity_determined_from": "DECODED_NATIVE_BLOCK_LOOPS_WITH_SELECTED_TARGET",
+        "underlying_settings_root_cause": "NOT_ESTABLISHED",
+        "requires_independent_host_validation": True,
+        "gameplay_certified": False,
+        "proof_ceiling": "DECODED_LOT_SPATIAL_RELATION_NOT_ENGINE_CAUSALITY",
+    }
