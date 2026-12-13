@@ -164,6 +164,9 @@ def classify_click(
 def is_forbidden_target(target_id: str, *, cfg: Optional[dict] = None) -> bool:
     """True when the contract seed is a deny target (status FORBIDDEN*/action deny)."""
     cfg = cfg or load_contract()
+    from betterinstincts.offline_content_boundary import is_online_red_zone
+    if is_online_red_zone(str(target_id)):
+        return True
     row = (cfg.get("seed_targets_1920x1080") or {}).get(str(target_id).strip())
     if not isinstance(row, Mapping):
         return False
