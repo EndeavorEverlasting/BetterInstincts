@@ -87,7 +87,13 @@
     "docs/LEDGER.md",
     "contracts/lot-geometry-source.v1.json",
     "scripts/lot_content_gui.py",
-    "tests/test_lot_content_gui.py"
+    "tests/test_lot_content_gui.py",
+    "native_lot_decoder/BetterInstincts.LotDecoder.csproj",
+    "native_lot_decoder/Program.cs",
+    "betterinstincts/native_lot_bridge.py",
+    "scripts/lot_native.py",
+    "tests/test_native_lot_bridge.py",
+    "docs/NATIVE_LOT_DECODER.md"
   ],
   "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
   "decision_rationale": "Existing lot geometry owner is research stub; build reusable controlled intake and profile/cloud ports rather than another screen-only map, and preserve strict distinction between raw binary metadata, attested geometry and gameplay proof."
