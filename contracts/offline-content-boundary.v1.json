@@ -101,5 +101,22 @@
       ".bpi"
     ]
   },
-  "proof_ceiling": "OFFLINE_ARCHIVE_AND_NAVIGATION_POLICY_NOT_NATIVE_LOT_OR_ONLINE_SERVICE_CERTIFIED"
+  "proof_ceiling": "OFFLINE_ARCHIVE_AND_NAVIGATION_POLICY_NOT_NATIVE_LOT_OR_ONLINE_SERVICE_CERTIFIED",
+  "red_zone_roles": [
+    "open_gallery",
+    "open_online_gallery",
+    "open_gallery_community",
+    "open_marketplace",
+    "open_rune",
+    "open_rune_tab",
+    "open_rune_profile",
+    "ea_connect",
+    "connect",
+    "connect_online",
+    "online_login",
+    "open_online_account",
+    "open_store",
+    "open_online_store",
+    "open_ea_store"
+  ]
 }
