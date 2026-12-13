@@ -21,8 +21,7 @@ Native gameplay: EA tuning/scripts; GUI lab-only. Assisted effects require disco
 - **Performance:** bounded work; no per-frame global scans or unmeasured hooks.
 - **Evidence:** separate tests, build, PR, merge and gameplay. docs/SCENE_INTELLIGENCE.md owns independent cues; unknown denies.
 - **Continuity:** preserve intent and update docs/LEDGER.md, docs/ROADMAP.md and active sprint; no chat-only corrections.
-- Offline installation only; never EA Connect. Preserve lot-boundary, EA-file-first geometry and live-host policies in the mandatory detailed rules.
-- **Online red zone:** Gallery, Rune/profile, Marketplace, online Store, EA Connect and in-game online acquisition are **FORBIDDEN for all agent routes**. My Library/Tray is local, not a Gallery-network permission. Read `contracts/offline-content-boundary.v1.json`, `docs/OFFLINE_CONTENT_BOUNDARY.md`; run `tests.test_offline_content_boundary`. Never presume pack/lot is locally installed or auto-download/import external archives.
+- Offline: never EA Connect/Gallery/Rune/Marketplace; My Library/Tray is local. Retain lot-boundary, EA-file-first geometry and live-host rules.
 
 P00/P01 world-traversal: see `docs/WORLD_TRAVERSAL_HARNESS.md`; BI-002 remains active.
 
