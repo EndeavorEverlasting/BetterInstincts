@@ -38,6 +38,14 @@ Default host locations:
 
 Mobile/web file picker adapters should materialize user-selected files into a sandbox and then invoke the same bounded inspector; Android/iOS picker integration is not yet implemented. No recursive scan, daemon, autorun, cloud default, injection into EA, or altered OS service is permitted.
 
+## Windows native file-picker prototype
+
+Operators who prefer not to type source paths can launch the isolated Tk file picker from the repository:
+
+    py -3 -m scripts.lot_content_gui
+
+It lists existing BetterInstincts profile IDs (does not create a competing user registry), lets the operator choose a ZIP or Tray/CC file, safely previews component and native TrayMetadata results, and requires a second explicit confirmation to stage a copy in the chosen private profile. The source is rehashed before staging. It never uploads to Drive, installs to The Sims 4 or modifies game settings. Opening or cancelling the window is read-only. Windows GUI operation and operator usability are not native-certified by Linux CI.
+
 ## Windows PowerShell prototype
 
 From the repository root:
