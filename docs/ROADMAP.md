@@ -534,3 +534,7 @@ Teen progression has an opt-in, pack-aware policy evaluator in the existing skil
 
 ## Native mod manager — #356 (BI-MODLAB extension)
 First-party ecosystem version/dependency/conflict assessment; portable source candidate, then reviewed source adapters, configuration-scoped trial evidence, app presentation and separately admitted reversible updates. Not a new mandatory BI-002 dependency. See docs/MOD_MANAGER.md.
+
+## 2026-12-13 — Universal custom-content refresh (#410)
+
+BIMM owns the distinct external import → content visibility → refresh / restart-advice → independently verified game load lifecycle for Tray lot/room/household, package CC/mod and script mods. Current read-only source/CLI/Atlas work cannot restart Sims. Next native adapter: exact source and host import verification, legitimate save completion, player-first 15s idle and dual probes, opt-in, exclusive control, no unsaved edits/effects, verified process close/reopen, then visibility test without repeated failure loops. Protect game/user Saves and foreign Mods/Tray. Keep #364 stack and #360/#171 host owners.
