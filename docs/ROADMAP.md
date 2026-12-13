@@ -1,3 +1,7 @@
+## 2026-12-12 — Source-prove and live-certify Fairy wing carry recovery (#394)
+
+Use the [new read-only exception classifier](FAIRY_EXCEPTION_TRIAGE.md) to differentiate the exact `si_SatisfyConstraint_Fairy` / `object_CarryWingProxy` restore failure from unrelated errors without publishing logs. On the current Windows game host, inspect installed patch/EA source and compatible Mods evidence, compare a reversible baseline with the related May 2026 EA wing proxy fix, and isolate any offender on an authorized disposable lab save. Only implement an exact-build native repair after verified API/cancellation lifecycle evidence; independently test interaction restore, player interruption, no duplicate queue effects, rollback and install/uninstall. Preserve #371/#376 Brain native source ownership, #360 Feature Atlas and BI-002 independent trial priority. No blind updates or save/OS mutations.
+
 ## 2026-11-29 — Qualify Markov transition evidence
 
 Use the [Markov transition contract](MARKOV_TRANSITION.md) with the existing Bellman/KKT/GP mechanism. Verify a bounded producer using independently observed, disjoint chronological training/holdout counts and scoped current-state evidence; benchmark decision quality and computation before promotion. Preserve all existing history, hard feasibility, player priority and save guards. Native integration and game proof stay under #171 and do not replace BI-002's hunger trial.
