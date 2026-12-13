@@ -31,3 +31,11 @@ This invokes dotnet run with --no-restore and no shell; the bridge passes origin
 - **Privacy:** User lot binaries and decoded JSON belong in private profile/Drive, not tracked Git; native build bin/obj are ignored. No background restore or global SDK changes.
 
 The native successor is to check the actual versioned original GIBBI POINT lot: compare Pool blocks with opposite-side failed Wall blocks, relevant Plexes/PlexGroups, HasFloor and FloorHeightOffset, PoolSurfaces and TerrainHeights, then validate selected findings against the live game and independent evidence. Keep #412 and #417 open until those tests succeed.
+
+## Select and compare native wall versus pool block positions
+
+After the local agent has decoded a real lot and identified the target wall block from its lot tile polygons, it can request a deterministic spatial comparison:
+
+    python -m scripts.lot_native --source "C:\\path\\to\\GibbiPointOriginal.zip" --wall-block-id 12
+
+If more than one pool block is present, supply a known --pool-block-id to avoid conflating different pools. This comparator uses the chosen block's loop X/Z bounding-box centers and original lot dimensions. It returns OPPOSITE_LOT_REGIONS, NEAR_IN_TILE_GRID_NOT_CAUSAL, or SEPARATED_NOT_OPPOSITE_QUARTILES, together with the target block level/HasFloor and a source SHA. It does **not** select the failed wall automatically, and does not infer any terrain/pool-system root cause from geographic distance alone. The example block ID is illustrative, not an assertion about the user's unseen original.
