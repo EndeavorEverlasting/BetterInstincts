@@ -1,0 +1,171 @@
+{
+  "schema": "betterinstincts.offline-tray-native-handoff/v1",
+  "id": "BI-OFFLINE-TRAY-NATIVE-LIBRARY-402-20261213",
+  "repo": "EndeavorEverlasting/BetterInstincts",
+  "parent_issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/402",
+  "related_issues": [
+    "https://github.com/EndeavorEverlasting/BetterInstincts/issues/371",
+    "https://github.com/EndeavorEverlasting/BetterInstincts/issues/375",
+    "https://github.com/EndeavorEverlasting/BetterInstincts/issues/376"
+  ],
+  "source_base_pr": "https://github.com/EndeavorEverlasting/BetterInstincts/pull/404",
+  "execution_owner": "LOCAL_WINDOWS_AGENT",
+  "entrypoint": "docs/handoff/BI-OFFLINE-TRAY-NATIVE-LIBRARY-2026-12-13.md",
+  "parent_objective": "Keep Sims 4 offline-capable for all communities; permit user-approved creator ZIP lots to be locally read and verified in native My Library, then safely placed as a single autonomous gym/pool/arcade business. Bind reviewed build-learning evidence to BIB without requiring Gallery/Rune or falsifying native callbacks.",
+  "operator_observed": {
+    "date": "2026-12-13",
+    "user_report": "Operator manually extracted a downloaded creator gym/pool lot archive into the believed Sims 4 Tray root and will first check My Library without restarting; if not visible may safely save and reload game.",
+    "game_currently_running": "UNVERIFIED",
+    "tray_path": "UNKNOWN_OFF_HOST",
+    "archive_current_path": "UNKNOWN_OFF_HOST",
+    "tray_contents_independently_read": "NO",
+    "game_library_visibility": "TEST_IN_PROGRESS_OPERATOR",
+    "lot_placed_this_import": "NOT_OBSERVED",
+    "note": "The screenshot showing MOVERS & SHAKERS/lot traits does not by itself authenticate the newly extracted lot or a game callback."
+  },
+  "authority": {
+    "local_files_read": "ONLY_OPERATOR_SELECTED_TRAY_AND_ARCHIVE",
+    "native_windows_documents": "READ_ONLY_KNOWN_FOLDER_API_ON_HOST",
+    "network": "DENIED",
+    "gallery_rune_ea_account": "RED_ZONE_AGENT_NAVIGATION_DENIED",
+    "file_move_or_overwrite": "NOT_AUTHORIZED",
+    "game_restart": "NOT_AUTHORIZED_BY_HANDOFF",
+    "game_install_or_mod_change": "NOT_AUTHORIZED",
+    "save_or_business_venue_edit": "SEPARATE_OWNER_AND_LIBARY_CHECKPOINT",
+    "training_events": "ONLY_PROVED_GAME_OWNED_EVENTS_WITH_EXPLICIT_OPT_IN"
+  },
+  "lanes": [
+    {
+      "id": "SOURCE-1",
+      "host": "GITHUB_OR_LOCAL_PYTHON",
+      "state": "COMMITTED_SOURCE_CANDIDATE_PENDING_PROVIDER_CHECKS",
+      "depends_on": [],
+      "command": "python -m unittest tests.test_tray_install_audit -v",
+      "prove": [
+        "exact PR SHA",
+        "ontology consultation before source",
+        "native route policy-only",
+        "focused + full tests",
+        "independent review",
+        "source integration"
+      ]
+    },
+    {
+      "id": "WINDOWS-ROOT-1",
+      "host": "LOCAL_WINDOWS_AGENT",
+      "state": "PENDING_HOST_EVIDENCE",
+      "depends_on": [
+        "SOURCE-1"
+      ],
+      "command": "python -m scripts.tray_install_audit known-folder",
+      "prove": [
+        "KnownFolder Documents path",
+        "active game's actual user data root; separately verify with game evidence",
+        "OneDrive redirect if applicable",
+        "do not auto-select ambiguous roots"
+      ]
+    },
+    {
+      "id": "TRAY-1",
+      "host": "LOCAL_WINDOWS_AGENT",
+      "state": "PENDING_HOST_EVIDENCE",
+      "depends_on": [
+        "WINDOWS-ROOT-1"
+      ],
+      "command": "python -m scripts.tray_install_audit audit --archive <EXPLICIT_CREATOR_ZIP> --tray <VERIFIED_TRAY_ROOT>",
+      "prove": [
+        "ZIP SHA256 provenance",
+        "component-level byte matches in direct Tray",
+        "single wrapper directory if archive extractor created one",
+        "no collision or overwrite",
+        "read-only audit receipt"
+      ],
+      "on_block": "If wrapper detected, report exact proposed reviewed file set; do not move automatically."
+    },
+    {
+      "id": "LIBRARY-1",
+      "host": "LOCAL_WINDOWS_AGENT_AND_OPERATOR",
+      "state": "PENDING_LOCAL_GAME_READBACK",
+      "depends_on": [
+        "TRAY-1"
+      ],
+      "prove": [
+        "Current offline game My Library view refreshed or operator-driven safe save/restart if necessary",
+        "local lot card identity actually visible",
+        "installed game build/pack/dependencies observed",
+        "creator lot identity established independently"
+      ],
+      "forbidden": [
+        "IN_GAME_GALLERY_ONLINE",
+        "RUNE_PROFILE",
+        "EA_CONNECT",
+        "FORCE_RESTART"
+      ]
+    },
+    {
+      "id": "NATIVE-1",
+      "host": "LOCAL_WINDOWS_AGENT",
+      "state": "PENDING_EXACT_BUILD_SOURCE",
+      "depends_on": [
+        "LIBRARY-1"
+      ],
+      "prove": [
+        "inspect supported native game's lot/Tray library path or exact build APIs by source; no guessed callback",
+        "running Sims process/version and current installed bootstrap hash",
+        "link to existing #371 BIB listener opt-in without inventing an event",
+        "verified game-owned observation correlated with player and session, only if supported"
+      ],
+      "forbidden": [
+        "EA_ASSET_REDISTRIBUTION",
+        "GLOBAL_INPUT_HOOKS",
+        "FAKE_NATIVE_EVENT",
+        "UNAUTHORIZED_NATIVE_PATCH"
+      ]
+    },
+    {
+      "id": "BUILD-1",
+      "host": "LOCAL_WINDOWS_AGENT_AND_OPERATOR",
+      "state": "SEPARATE_AUTHORITY_REQUIRED",
+      "depends_on": [
+        "LIBRARY-1"
+      ],
+      "prove": [
+        "right lot, zoning, packs, furnished placement",
+        "complete all-floors/rooms census and Save to My Library before any agent Build/Buy",
+        "authorized business venue purchase and ticket kiosk",
+        "real workout/pool/arcade customer activity and incremental profit versus autonomy"
+      ],
+      "forbidden": [
+        "CLAIM_SUCCESS_FROM_FILE_COPY",
+        "AUTOMATIC_LOT_REPLACEMENT",
+        "UNPROTECTED_SAVE_CHANGE"
+      ]
+    }
+  ],
+  "source_proof_distinctions": [
+    "CODE_WRITTEN",
+    "TESTS_PASSED",
+    "INDEPENDENT_REVIEW",
+    "MERGED_TO_MAIN",
+    "WINDOWS_ROOT_VERIFIED",
+    "TRAY_COMPONENTS_VERIFIED",
+    "LOCAL_MY_LIBRARY_VISIBLE",
+    "GAME_BUILD_CERTIFIED",
+    "NATIVE_EVENT_OBSERVED",
+    "LOT_PLACED",
+    "BUSINESS_PROFIT_VERIFIED"
+  ],
+  "preserve": [
+    "operator-staged ZIP",
+    "Tray data",
+    "existing Sims save",
+    "placed Windenburg gym/pool",
+    "existing personal mods",
+    "FLOOR_2",
+    "player control",
+    "native game state",
+    "Creator attribution and copyright"
+  ],
+  "no_false_completion": "ZIP member hash match proves files, not loaded game library; My Library card proves local game discovery, not that any BIB native callback fired. Business and placement are further distinct gates.",
+  "first_action": "Reconcile PR #404 plus this stacked PR, inspect current Windows active game folder and exact ZIP; use read-only known-folder and audit commands, then independently check current My Library without restarting or online navigation."
+}
