@@ -12,7 +12,7 @@ On any runtime with the checked-out repository and Python 3.11+, execute:
 
     python -m scripts.lot_content inspect --source /explicit/path/GibbiPointOriginal.zip
 
-The response shows component kinds, SHA-256 and a **candidate** complete-lot status if one .blueprint, one .trayitem and at least one .bpi are present. It refuses ZIP traversal, disallowed file extensions, symlinks, unsupported nested files, duplicate case-insensitive names, oversized members and excessive compression ratios. **It does not parse or guess wall/room/pool positions from raw .blueprint.** Custom-content .package and .ts4script files are inventory-only quarantine candidates and never executed.
+The response shows component kinds, SHA-256, and **bounded native `.trayitem` Exchange metadata** when readable (lot identity/name, width and depth). A complete-lot status remains **candidate** until checked against the real game; the `.blueprint` wall/floor/pool contents are still opaque. It refuses ZIP traversal, disallowed file extensions, symlinks, unsupported nested files, duplicate case-insensitive names, oversized members and excessive compression ratios. **It does not parse or guess wall/room/pool positions from raw .blueprint.** Custom-content .package and .ts4script files are inventory-only quarantine candidates and never executed.
 
 For a single unzipped group, pass the **explicit directory** to the inspector. To stage that group, ZIP it first so original bytes are immutable as one artifact.
 
