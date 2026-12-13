@@ -16,21 +16,39 @@ if (args.Length != 1)
 
 try
 {
-    var input = Path.GetFullPath(args[0]);
-    if (!String.Equals(Path.GetExtension(input), ".blueprint", StringComparison.OrdinalIgnoreCase))
-        return Deny("BLUEPRINT_EXTENSION_REQUIRED");
-
-    var file = new FileInfo(input);
-    if (!file.Exists || (file.Attributes & FileAttributes.ReparsePoint) != 0)
-        return Deny("BLUEPRINT_FILE_UNSAFE");
-    if (file.Length < 12 || file.Length > 64L * 1024 * 1024)
-        return Deny("BLUEPRINT_SIZE_LIMIT");
-
-    // Only an explicitly provided staged, read-only source; the host bridge
-    // independently refuses paths in EA directories or under repository root.
-    byte[] source = File.ReadAllBytes(input);
-    if (source.LongLength != file.Length)
-        return Deny("BLUEPRINT_CHANGED_DURING_READ");
+    byte[] source;
+    if (args[0] == "-")
+    {
+        // Safe streaming mode for explicitly selected ZIP component: no
+        // extraction into a game, user or repository directory.
+        using var stdin = Console.OpenStandardInput();
+        using var buffer = new MemoryStream();
+        byte[] chunk = new byte[64 * 1024];
+        int count;
+        while ((count = stdin.Read(chunk, 0, chunk.Length)) > 0)
+        {
+            if (buffer.Length + count > 64L * 1024 * 1024)
+                return Deny("BLUEPRINT_STDIN_BUDGET");
+            buffer.Write(chunk, 0, count);
+        }
+        source = buffer.ToArray();
+        if (source.Length < 12)
+            return Deny("BLUEPRINT_STDIN_TOO_SMALL");
+    }
+    else
+    {
+        var input = Path.GetFullPath(args[0]);
+        if (!String.Equals(Path.GetExtension(input), ".blueprint", StringComparison.OrdinalIgnoreCase))
+            return Deny("BLUEPRINT_EXTENSION_REQUIRED");
+        var file = new FileInfo(input);
+        if (!file.Exists || (file.Attributes & FileAttributes.ReparsePoint) != 0)
+            return Deny("BLUEPRINT_FILE_UNSAFE");
+        if (file.Length < 12 || file.Length > 64L * 1024 * 1024)
+            return Deny("BLUEPRINT_SIZE_LIMIT");
+        source = File.ReadAllBytes(input);
+        if (source.LongLength != file.Length)
+            return Deny("BLUEPRINT_CHANGED_DURING_READ");
+    }
 
     var sourceSha = Convert.ToHexString(SHA256.HashData(source)).ToLowerInvariant();
     var blueprint = Blueprint.Decode(source.AsMemory());
