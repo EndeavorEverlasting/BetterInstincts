@@ -302,6 +302,33 @@ class OfflineContentBoundaryTests(unittest.TestCase):
                     from_step=None, from_scene=None, run_id=None, settle_sec=0.5,
                 )
 
+    def test_host_menu_plan_refuses_hidden_online_gate_and_resume(self):
+        from unittest.mock import patch
+        from scripts import host_menu
+        original = {
+            "state": "HOST_MENU_JOURNEY_PLANNED",
+            "steps": [{"id": "open_load_game", "to": "load_game_picker",
+                       "gate": "OPEN_ONLINE_ACCOUNT", "execution": "HOST_SENDINPUT",
+                       "click": [200, 575]}],
+        }
+        for gate in ("OPEN_ONLINE_ACCOUNT", "OPEN_GALLERY_COMMUNITY",
+                     "OPEN_RUNE_TAB", "OPEN_EA_STORE"):
+            changed = dict(original)
+            changed["steps"] = [{**original["steps"][0], "gate": gate}]
+            with self.subTest(gate=gate):
+                with patch.object(host_menu, "plan_journey", return_value=changed):
+                    with self.assertRaisesRegex(host_menu.GateError, "ONLINE_CONTENT_RED_ZONE"):
+                        host_menu.run_journey(journey="reboot", process_id=None,
+                                              execute=False, from_step=None,
+                                              from_scene=None, run_id=None, settle_sec=0.5)
+        resumed = dict(original)
+        resumed["steps"] = [{**original["steps"][0], "gate": "RESUME"}]
+        with patch.object(host_menu, "plan_journey", return_value=resumed):
+            with self.assertRaisesRegex(host_menu.GateError, "HOST_MENU_FORBIDDEN_GATE"):
+                host_menu.run_journey(journey="reboot", process_id=None,
+                                      execute=False, from_step=None,
+                                      from_scene=None, run_id=None, settle_sec=0.5)
+
     def test_cli_offline_route_denial_and_local_library_recovery(self):
         import io
         from contextlib import redirect_stdout
