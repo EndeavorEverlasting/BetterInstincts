@@ -6,6 +6,12 @@ Read with the compact root AGENTS.md before edits. These existing detailed rules
 
 Before edits/samples/experiments, read `docs/ONTOLOGY.md` + owners; commit `contracts/consultations/` first; run `scripts/semantic_preflight.py`. Read **docs/DOCTRINE.md**, **docs/LEDGER.md**, **docs/PROMPT_INVOCATIONS.md**. **plans/active/BI-001.md** merged; **plans/active/BI-002.md** owns game-lab gate.
 
+## Optional Sims DLC: no false user gate; graceful evidence fallback (#405)
+
+For Sims gameplay help, **assume the operator has relevant packs** unless they explicitly report otherwise or a specific unresolved causal dependency is independently established. Do not interrupt screenshot-led troubleshooting with a generic pack-ownership question. The December 13, 2026 gym/Build Mode pink-outline incident is the negative regression: the operator has *Businesses & Hobbies*, and the ownership question after a failed shortcut was unnecessary.
+
+At runtime, separate that conversational hypothesis from observed Sims pack state. UNKNOWN is never equivalent to confirmed absent. The BIMM read-only pack-capability evaluator and contract are `betterinstincts/pack_capabilities.py` and `contracts/bimm-pack-posture.v1.json`. Missing or unobserved optional packs disable **only** dependent features, retaining base game/mod and unrelated features. An unavailable/failed injected native probe produces UNKNOWN without a crash or an automatic interrogation. Existing exact-build required-release pack, dependency, hash, stopped-game and reversible install guards remain authoritative; assumptions do not authorize downloads, automatic changes or gameplay effects. See `docs/BIMM_PACK_CAPABILITIES.md`. The source-only adapter is NOT independently observed EA DLC detection or in-game proof; #360/#376 own native certification.
+
 ## Parent objective
 Community-native Sims 4 autonomy: needs, income, careers, personality. Player always first; offline prototypes are not playable mods.
 

@@ -1,0 +1,74 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-BIMM-PACK-PROVENANCE-20261213",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "source_main_sha": "ec4636f2971e95b0025ba23efbdd45495a66db20",
+  "proposed_capability": "Issue #405 under BIMM #364: distinguish conversational DLC assumptions from reported/observed runtime pack evidence; preserve core gameplay/mod manager availability when optional DLC is missing or unknown; add read-only capability status and no-invented-user-gate regression.",
+  "affected_concepts": [
+    "GAME_BUILD",
+    "OBSERVATION",
+    "CLAIM",
+    "PROOF_RECEIPT",
+    "PLAYER_INTENT",
+    "GAMEPLAY_IMPLEMENTATION_ROUTE"
+  ],
+  "relevant_canonical_owners": [
+    "AGENTS.md",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/ONTOLOGY.md",
+    "docs/DOCTRINE.md",
+    "docs/COMPATIBILITY.md",
+    "docs/BIMM.md",
+    "docs/BIMM_PLANNER.md",
+    "contracts/bimm-feature-map.v1.json",
+    "betterinstincts/bimm.py",
+    "scripts/bimm.py"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012",
+    "BI-ONT-013"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "SOURCE_EVALUATOR_AND_CLI_REGRESSION_ONLY_NOT_NATIVE_SIMS_PACK_DETECTION",
+  "player_save_control_impact": "Pure bounded status/evidence evaluation and CLI; no Sims/EA process, save, arbitrary profile/Mods folder read or write, installation, game control, auto download, OS setting or telemetry. Existing BIMM guard remains authoritative for release/cohort mutations.",
+  "expected_outcome": "Assistance defaults to pack-present hypothesis and does not demand ownership confirmation. A missing or unknown optional DLC scopes only the dependent feature to unavailable with explicit provenance, never declares game/core blocked; unknown is not equivalent to confirmed absent. CLI exposes read-only receipt; deterministic tests prevent regression.",
+  "negative_tests": [
+    "unknown packs are not zero packs",
+    "base feature available with zero or unknown DLC",
+    "only dependent feature unavailable with confirmed missing DLC",
+    "partial and full DLC select expected feature states",
+    "invalid and duplicate feature/pack declarations rejected",
+    "probe unavailable/failed yields unknown without game crash",
+    "no read/write to Sims data, profile or foreign Mods",
+    "reported data cannot grant auto install or native certification",
+    "repeated ownership questioning is not an evidence gate"
+  ],
+  "rollback_path": "Revert isolated stacked PR above #370; no game files or player state are changed.",
+  "unresolved_unknowns": [
+    "No authorized native in-process Sims DLC probe observed (#360/#376)",
+    "Inherited #370/#367/#365/#357 stack not merged or game certified",
+    "No live ChatGPT account instruction setting mutation"
+  ],
+  "files_expected": [
+    "contracts/consultations/BI-BIMM-PACK-PROVENANCE-20261213.v1.json",
+    "contracts/bimm-pack-posture.v1.json",
+    "contracts/native-gameplay-decisions/bimm-pack-capabilities.v1.json",
+    "betterinstincts/pack_capabilities.py",
+    "scripts/bimm.py",
+    "tests/test_pack_capabilities.py",
+    "docs/BIMM_PACK_CAPABILITIES.md",
+    "AGENTS.md",
+    "docs/LEDGER.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decided_at": "2026-12-13T20:59:00Z",
+  "decided_by": "ChatGPT connected GitHub adapter; operator correction; source-only"
+}

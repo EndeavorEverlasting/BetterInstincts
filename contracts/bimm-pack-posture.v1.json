@@ -1,0 +1,56 @@
+{
+  "schema": "betterinstincts.bimm.pack-posture/v1",
+  "version": 1,
+  "owner": "BIMM #364",
+  "correction_issue": 405,
+  "recorded_on": "2026-12-13",
+  "conversational_guidance": {
+    "default": "ASSUME_RELEVANT_PACKS_PRESENT_UNLESS_OPERATOR_SAYS_OTHERWISE",
+    "ownership_question": "DISALLOWED_AS_ROUTINE_TROUBLESHOOTING_GATE",
+    "exception": "ASK_ONLY_IF_AN_UNRESOLVED_CAUSAL_DEPENDENCY_MATERIALLY_REQUIRES_PLAYER_JUDGMENT_AND_NO_EXISTING_EVIDENCE_OR_READONLY_ADAPTER_CAN_RESOLVE_IT",
+    "assumption_is_runtime_evidence": false,
+    "failure_case": "Pink Sims Build Mode outline troubleshooting incorrectly asked whether Businesses & Hobbies was owned after shortcut/toggle failed; user confirms it is installed."
+  },
+  "runtime_evidence": {
+    "allowed_sources": [
+      "UNOBSERVED",
+      "PLAYER_REPORTED",
+      "NATIVE_ADAPTER_REPORTED"
+    ],
+    "unobserved_means_missing": false,
+    "reported_means_game_certified": false,
+    "adapters": "Injected, explicitly authorized game-specific, read-only provider only; no arbitrary EA, registry, profile or license scans.",
+    "on_probe_failure": "UNKNOWN_NO_CRASH_NO_OWNERSHIP_INTERROGATION"
+  },
+  "capabilities": {
+    "core_runtime": "AVAILABLE_WITH_OR_WITHOUT_OPTIONAL_DLC",
+    "optional_pack_missing": "DISABLE_ONLY_DEPENDENT_FEATURE_PRESERVE_CORE_AND_UNRELATED_MODULES",
+    "optional_pack_unknown": "DISABLE_ONLY_DEPENDENT_FEATURE_PENDING_EVIDENCE_KEEP_CORE_RUNNING",
+    "optional_pack_available": "REPORT_AVAILABLE_NOT_GAMEPLAY_CERTIFIED",
+    "required_release_dlc": "PRESERVE_EXISTING_EXACT_BUILD_AND_COHORT_INSTALL_GATES",
+    "never": [
+      "STOP_BASE_GAME",
+      "DELETE_SAVES",
+      "EDIT_FOREIGN_MODS",
+      "INFER_ENTITLEMENT",
+      "AUTO_INSTALL_ON_ASSUMPTION",
+      "BLOCK_PLAYER_UI_WITH_OWNERSHIP_PROMPT"
+    ]
+  },
+  "proof": {
+    "source_candidate": "PURE_EVALUATOR_AND_READONLY_CLI",
+    "native_probe_installed": false,
+    "gameplay_certified": false,
+    "next_owner": "Host-native gameplay source/pack observation #360/#376; manager #364; no second mod scanner"
+  },
+  "regressions": [
+    "unknown pack evidence distinct from confirmed zero packs",
+    "base core always admitted",
+    "missing optional pack disables only dependent feature",
+    "partial pack sets preserve unrelated capability",
+    "failed provider returns UNKNOWN without crash",
+    "malformed provenance denied",
+    "no install authority or native certification from reported packs",
+    "source-only proof not promoted to live game"
+  ]
+}
