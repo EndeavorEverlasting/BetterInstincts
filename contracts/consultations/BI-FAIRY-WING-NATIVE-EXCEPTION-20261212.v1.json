@@ -14,12 +14,13 @@
     "INCIDENT",
     "PLAYER_INTENT",
     "GOAL_THREAD",
-    "INTERACTION",
     "CONTROL_PERMIT",
     "ACTION_PROPOSAL",
     "MECHANIC_PATH",
     "NATIVE_MECHANIC_EVIDENCE",
-    "PROOF_RECEIPT"
+    "PROOF_RECEIPT",
+    "AFFORDANCE",
+    "ACTION_QUEUE"
   ],
   "relevant_canonical_owners": [
     "AGENTS.md",
