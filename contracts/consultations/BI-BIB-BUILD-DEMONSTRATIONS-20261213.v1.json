@@ -2,7 +2,7 @@
   "schema": "betterinstincts.ontology-consultation/v1",
   "id": "BI-BIB-BUILD-DEMONSTRATIONS-20261213",
   "ontology": "contracts/ontology.v1.json",
-  "ontology_blob_sha": "d6511f9e2a9f8dd6c63b8e339977abfe20a758e7",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
   "proposed_capability": "Use an existing gym or Gallery venue before new construction, and capture consented Build/Buy semantic demonstrations through the existing BIB listener. Preserve Windows native effect certification as a separate gate.",
   "affected_concepts": [
     "PLAYER_INTENT",
