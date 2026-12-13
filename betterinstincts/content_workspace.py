@@ -188,10 +188,18 @@ def stage_artifact(source: str | Path, *, profile_id: str,
     if source.is_symlink():
         raise ContentWorkspaceError("STAGE_SOURCE_SYMLINK")
     top = _validate_root(workspace_root() if root is None else Path(root))
-    # A path ancestor can become a symlink between initial inspection and mkdir.
-    home.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    home.mkdir(parents=True, exist_ok=True, mode=0o700)
+    # Validate each component BEFORE creation: mkdir(exist_ok=True) follows an
+    # existing profile symlink and must not become an out-of-worktree write.
     objects = home / "objects"
+    for child in (top, home.parent, home, objects):
+        if child.is_symlink():
+            raise ContentWorkspaceError("WORKSPACE_SYMLINK_PARENT_FORBIDDEN")
+    home.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if home.parent.is_symlink():
+        raise ContentWorkspaceError("WORKSPACE_SYMLINK_PARENT_FORBIDDEN")
+    home.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if home.is_symlink():
+        raise ContentWorkspaceError("WORKSPACE_SYMLINK_PARENT_FORBIDDEN")
     objects.mkdir(parents=True, exist_ok=True, mode=0o700)
     _validate_root(top)
     for child in (home.parent, home, objects):
