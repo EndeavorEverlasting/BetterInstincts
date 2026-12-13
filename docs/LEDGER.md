@@ -2593,3 +2593,8 @@ gameplay, Save As, native-mod ACK or graceful game exit.
 The parent stays active until independent bounded Windows host proof and
 appropriate merge/readback. No save, game or device mutations were made by
 this source-governance correction.
+
+
+## 2026-12-13 — BIB Build/Buy source-first demonstration ingress (#371/#375)
+
+A source-only BIB Build/Buy event validator and bounded deduplicated local store now have a callable opt-in ingress through the existing host listener, plus a reusable-venue metadata advisor. Portable unit canaries demonstrate consent, known authorship, linked independent outcome review, replay rejection and no gameplay-control permits. The listener port is not an installed game-owned callback; do not claim launch-to-exit learning, installed native adapter, built lot, business income or saved architecture. Preserve the all-floor My Library pre-mutation checkpoint and BI-002 host gate. See [BIB_BUILD_DEMONSTRATIONS.md](BIB_BUILD_DEMONSTRATIONS.md). Windows exact-build host certification remains a separate mandatory dimension.
