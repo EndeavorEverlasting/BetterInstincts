@@ -92,10 +92,15 @@ def gui() -> int:
                 "No Sims game folder or Google Drive file will be changed.", parent=root):
             return
         try:
-            # Re-inspection inside stage detects file changes since picker preview.
+            fresh = inspect_selection(selected["path"])
+            if fresh["source_sha256"] != selected["sha"]:
+                message.set("Source changed since preview; inspect again before staging.")
+                return
+            # stage_artifact checks the source a second time and verifies bytes
+            # against its own digest while copying into private content storage.
             result = stage_artifact(selected["path"], profile_id=profile_var.get(), apply=True)
-            if result["source_sha256"] != selected["sha"]:
-                message.set("Source changed since preview; stage halted for further review.")
+            if result["source_sha256"] != fresh["source_sha256"]:
+                message.set("Source changed during staging; review the private snapshot.")
                 return
             message.set("Private staging verified. Original unchanged; game and cloud unchanged.")
             show(result)
