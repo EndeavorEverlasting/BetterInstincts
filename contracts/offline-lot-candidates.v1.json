@@ -1,0 +1,91 @@
+{
+  "schema": "betterinstincts.offline-lot-candidates/v1",
+  "owner_issue": 402,
+  "provenance_note": "Only public creator/source metadata; not inspected user saves or a local game repository. Source URLs are locator/citation evidence, not executable or offline asset proof.",
+  "choices": [
+    {
+      "id": "movers-and-shakers-local",
+      "name": "Movers & Shakers",
+      "discovery": "OPERATOR_SCREENSHOT_LOCAL_MY_LIBRARY",
+      "source_kind": "LOCAL_TRAY",
+      "source_url": null,
+      "creator": "Maxis",
+      "lot_id": "UNVERIFIED_EXACT_BUILD",
+      "archive_state": "LOCAL_LIBRARY_ITEM_VISIBLE_NOT_TRAY_CONTENT_INSPECTED",
+      "native_pack_state": "UNKNOWN",
+      "game_build_qualified": false,
+      "requires_online_game": false,
+      "can_import_automatically": false,
+      "requires_lot_checkpoint_before_edit": true
+    },
+    {
+      "id": "lwiwanto-gym-pool-gallery-only",
+      "name": "Gym + Pool: Base Game",
+      "discovery": "PUBLIC_EA_GALLERY_LISTING",
+      "source_kind": "GALLERY_LISTING_ONLY",
+      "source_url": "https://www.ea.com/games/the-sims/the-sims-4/gallery/item/FV7t3u1ZTCy2a0HdlX7cdQ%3D%3D",
+      "creator": "lwiwanto",
+      "lot_size": "30x20",
+      "reported_lot_value_simoleons": 230862,
+      "reported_required_packs": [
+        "Get to Work"
+      ],
+      "archive_state": "NO_INDEPENDENT_CREATOR_TRAY_ARCHIVE_VERIFIED",
+      "native_pack_state": "NOT_NATIVE_GAME_PACK_ASSET_PROVEN",
+      "game_build_qualified": false,
+      "requires_online_game": true,
+      "can_import_automatically": false,
+      "requires_lot_checkpoint_before_edit": true
+    },
+    {
+      "id": "jeisse197-modern-small-gym",
+      "name": "Modern Small Gym",
+      "discovery": "PUBLIC_CREATOR_DOWNLOAD_PAGE",
+      "source_kind": "UNVERIFIED_EXTERNAL_URL",
+      "source_url": "https://www.thesimsresource.com/downloads/1347491",
+      "creator": "jeisse197",
+      "lot_size": "30x20",
+      "reported_lot_value_simoleons": 130781,
+      "reported_features": [
+        "outdoor pool",
+        "treadmills",
+        "weight training",
+        "boxing",
+        "reading",
+        "computer gaming"
+      ],
+      "reported_dependency": "Publisher says all expansion and stuff packs; compatibility must be checked against actual installed packs",
+      "archive_state": "PUBLISHER_DOWNLOAD_PAGE_FOUND_ZIP_BYTES_NOT_FETCHED_OR_HASHED",
+      "native_pack_state": "NOT_NATIVE_GAME_PACK_ASSET_PROVEN",
+      "game_build_qualified": false,
+      "requires_online_game": false,
+      "can_import_automatically": false,
+      "requires_lot_checkpoint_before_edit": true
+    },
+    {
+      "id": "create4sims-community-gym-pool",
+      "name": "Community Gym & Pool",
+      "discovery": "PUBLIC_CREATOR_PATREON_WITH_TRAY_ATTACHMENT",
+      "source_kind": "UNVERIFIED_EXTERNAL_URL",
+      "source_url": "https://www.patreon.com/create4sims/posts/community-gym-no-140522772",
+      "creator": "Create4Sims",
+      "reported_required_packs": [
+        "Base Game",
+        "Adventure Awaits"
+      ],
+      "reported_features": [
+        "pool",
+        "diving boards",
+        "locker rooms",
+        "fitness machines"
+      ],
+      "archive_state": "CREATOR_ZIP_ATTACHMENT_LINK_FOUND_FETCH_NOT_COMPLETED",
+      "native_pack_state": "NOT_NATIVE_GAME_PACK_ASSET_PROVEN",
+      "game_build_qualified": false,
+      "requires_online_game": false,
+      "can_import_automatically": false,
+      "requires_lot_checkpoint_before_edit": true
+    }
+  ],
+  "decision_policy": "Prefer actually verified installed native or My Library lots. Public listings never trigger Gallery/Rune, login, game network, or installs. Only separately acquired creator-authorized Tray archive that passes read-only inspection and operator-controlled import can become local, after pack and rights proof."
+}
