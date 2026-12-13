@@ -74,3 +74,36 @@ python -m scripts.semantic_preflight \
 - **NO REGRESSION:** never repeat the rejected lower-elevation advice; never suggest third basement, indiscriminate sledge/moveobjects, or remove a successful pool-facing glass treatment. A screenshot's grid is not a floor certificate.
 
 This incident belongs in the existing provenance owners instead of a parallel building truth database.
+
+## 2026-12-13 video-confirmed block-cluster reproduction (issue #412)
+
+**New evidence supersedes the screenshot-only missing-floor hypothesis as the immediate diagnosis.** The operator supplied two original private video clips of the same lot and *existing* basement story. The source files remain in private Google Drive; repository fixture `tests/fixtures/basement_block_cluster_case_412.json` uses opaque capture aliases only, preserving source ownership. Never push the raw footage, raw private Drive IDs, account data or filenames into a public checkout.
+
+**Observed from actual frames of the second clip** (`CLIP_B_20261213_173124`):
+- Approximately **00:06.3**: wall tool produces red **"Conflicting block clusters"** in the narrow diagonal corridor between a straight wall and a dense triangular room cluster. This differs from the separate *"Action not possible here"* wall-treatment error.
+- Approximately **00:12–00:16**: sledgehammer selects and removes an adjacent existing wall segment; the corridor visibly opens.
+- Approximately **00:24**: a newly drawn wall is visible where that corridor had been obstructed. No basement-level change is visible during this sequence.
+- The operator attests that the workaround succeeds at the previously obstructed location. Exact native wall-grid identifiers and floor/room topology are **not independently calibrated**, so record `OPERATOR_REPORTED_NOT_GEOMETRY_CALIBRATED`, not an EA engine graph proof.
+
+**Interpretation:** the before/after change is strong manual evidence of a *geometry-sensitive block-cluster placement conflict*. It does **not** prove that the game always assigns the region as "outside", that the underground story lacks a floor, or that a specific native EA data structure is defective. Foundation/platform and pool-adjacent block identities remain candidates pending direct game/build evidence. Never lower the existing story to "fix" this symptom.
+
+### Recovery zone and staged A/B test
+
+Use the **narrow diagonal corridor adjoining the little triangular rooms**, the exact region visible at the camera zoom in clip B, **not** the big pool, the outer retaining boundary or the rightmost open space. Prefer a nearby straight, non-pool, non-stair, non-exterior **interior** wall segment that creates the blocked join. Keep the camera and selected lowest-story level constant. The operator's successful site is an established positive control.
+
+1. **Before** any new structural change, use **Save to My Library** and confirm readback; preserve the original and the successful pool-facing glass.
+2. Select a **short one- or two-tile closure** in that corridor; note the precise two end grid intersections/direction. Attempt it in the original blocked state and capture red *Conflicting block clusters*. Distinguish a tool-preview red segment from a committed wall.
+3. After checkpointing, remove **only one chosen interfering interior segment** and retry the **same closure endpoints/direction**. Capture the green/accepted build and a post-click stable wall on the same story.
+4. Optional low-risk reversibility check in a **separate disposable copy**, not the preserved lot: restore the removed segment and confirm whether red returns; remove it again and confirm whether construction succeeds. A/B/A/B helps distinguish a true adjacency-dependent conflict from camera misclicks/hover previews.
+5. **Progressive micro-room workaround:** construct complete small rooms along the accepted path; expand/drag them toward each other; only delete a redundant partition **after** verifying both sides' floors remain recognized. If the game refuses to merge, keep the connecting partition until there is a separately recognized room/floor and passage.
+6. **Only after** an enclosed room/floor is confirmed, install stair links to the existing story immediately above and test actual Sims pathing. No floor, stair or Sim route success can be inferred merely from the wall being placeable.
+
+### Corroborated outside this lot
+
+[EA community case "Action not applied here"](https://forums.ea.com/discussions/the-sims-4-technical-issues-consoles-en/action-not-applied-here/11010882) independently discusses the *same combination* of pool-adjacent basement wall restrictions and *Conflicting block clusters*: deleting a detached wall and then expanding the connected room boundary can work, as can building another room and connecting it. The report is by a community contributor, **not** a verified EA engineering diagnosis. [2019 Kotaku construction account](https://kotaku.com/5-tips-you-might-not-know-for-building-in-the-sims-4-1833409109) documents the workaround of building a short wall elsewhere and moving it into the gap, with a warning that a visually filled gap may **not** become an engine-recognized room.
+
+### Native improvement boundary
+
+`assess_reproduction` and `python -m scripts.basement_recovery --reproduction <explicit-json>` validate the exact witness sequence and its provenance with no game side effects. They do **not** patch EA executable logic, certify build-cluster root cause, grant structural input, or make a fake floor. If a native mod adaptation is feasible after identifying a supported EA script/tuning hook in the exact installed patch, it requires independent owner review, reversible disposable-lot testing and save rollback. The immediate accessible win is the verified *manual construction workaround*, not a claimed released engine fix.
+
+**Regression protection:** always distinguish `WALL_PLACEMENT_REJECTED`, `NEIGHBOR_SEGMENT_REMOVED`, and `WALL_PRESENT_AFTER_RETRY` with ordered proof and source tags. A false-positive workaround, replay-order error, unrelated floor, undisclosed source URL, overclaimed exact-grid identity, missing checkpoint or in-game mutation without permit must never silently pass.
