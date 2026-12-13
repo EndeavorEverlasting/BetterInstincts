@@ -21,7 +21,7 @@ Native gameplay: EA tuning/scripts; GUI lab-only. Assisted effects require disco
 - **Performance:** bounded work; no per-frame global scans or unmeasured hooks.
 - **Evidence:** separate tests, build, PR, merge and gameplay. docs/SCENE_INTELLIGENCE.md owns independent cues; unknown denies.
 - **Continuity:** preserve intent and update docs/LEDGER.md, docs/ROADMAP.md and active sprint; no chat-only corrections.
-- Offline installation only; never EA Connect. Preserve lot-boundary, EA-file-first geometry and live-host policies in the mandatory detailed rules.
+- Offline: never EA Connect/Gallery/Rune/Marketplace; My Library/Tray is local. Retain lot-boundary, EA-file-first geometry and live-host rules.
 
 P00/P01 world-traversal: see `docs/WORLD_TRAVERSAL_HARNESS.md`; BI-002 remains active.
 
