@@ -33,7 +33,12 @@
     "OPEN_STORE",
     "FORCE_SIMS_ONLINE",
     "DOWNLOAD_HOUSEHOLD",
-    "ONLINE_LOGIN"
+    "ONLINE_LOGIN",
+    "OPEN_RUNE_TAB",
+    "OPEN_RUNE_PROFILE",
+    "OPEN_MARKETPLACE",
+    "OPEN_GALLERY_COMMUNITY",
+    "OPEN_ONLINE_ACCOUNT"
   ],
   "observed": {
     "run_id": "bi002-lablab-reboot",
@@ -297,6 +302,10 @@
     "forbid_ea_connect": true,
     "forbid_gallery_and_store": true,
     "scope": "ALL_AGENT_MENU_NAVIGATION",
-    "note": "Menu transitions and adapters cannot treat online feature activation as part of any offline game task."
+    "note": "No agent-guided Gallery/Rune/Marketplace/EA account navigation. Shared Gallery shell contains separately local My Library; native local library read and Save-to-My-Library checkpoint remain subject to distinct game safety gates.",
+    "forbid_rune_profile": true,
+    "forbid_marketplace": true,
+    "forbid_online_account": true,
+    "canonical_red_zone": "contracts/offline-content-boundary.v1.json"
   }
 }
