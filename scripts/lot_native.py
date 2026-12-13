@@ -9,16 +9,24 @@ import argparse
 import json
 
 from betterinstincts.lot_artifact_intake import LotArtifactError
-from betterinstincts.native_lot_bridge import NativeLotBridgeError, decode_explicit
+from betterinstincts.native_lot_bridge import NativeLotBridgeError, decode_explicit, compare_pool_to_wall
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True,
                         help="Explicit file path: single original blueprint or one-lot ZIP")
+    parser.add_argument("--wall-block-id", type=int,
+                        help="Optional selected target wall block ID; no automatic inference of failed wall")
+    parser.add_argument("--pool-block-id", type=int,
+                        help="Required only if multiple pools; omit when one decoded pool block")
     args = parser.parse_args(argv)
     try:
-        print(json.dumps(decode_explicit(args.source), sort_keys=True, indent=2))
+        decoded = decode_explicit(args.source)
+        report = (compare_pool_to_wall(decoded, wall_block_id=args.wall_block_id,
+                                       pool_block_id=args.pool_block_id)
+                  if args.wall_block_id is not None else decoded)
+        print(json.dumps(report, sort_keys=True, indent=2))
         return 0
     except (NativeLotBridgeError, LotArtifactError, OSError) as exc:
         code = str(exc)
