@@ -1,0 +1,53 @@
+{
+  "schema": "betterinstincts.fairy-wing-exception/v1",
+  "version": 1,
+  "issue": 394,
+  "parent_scope": "FAIRY_WING_PROXY_NATIVE_EXCEPTION",
+  "existing_owners": [
+    "docs/NATIVE_GAMEPLAY_ARCHITECTURE.md",
+    "docs/FAIRY_DUST.md",
+    "betterinstincts/installed_player_runtime.py",
+    "docs/LIVE_CERT.md"
+  ],
+  "signature": {
+    "interaction": "si_SatisfyConstraint_Fairy",
+    "object": "object_CarryWingProxy",
+    "cause": "satisfy_constraint_interaction",
+    "exception": "AttributeError_NoneType_attach_interaction",
+    "require_all_in_same_bounded_context": true
+  },
+  "source_provenance": {
+    "operator_screenshot": "USER_PROVIDED_UNATTRIBUTED",
+    "full_native_trace": "NOT_YET_READ",
+    "ea_patch_reference": "https://www.ea.com/games/the-sims/the-sims-4/news/update-5-12-2026",
+    "ea_relevant_changes": [
+      "wing proxy putdown identity check",
+      "pickup interaction same bucket as super interaction for CARRY_CANCEL_AOP",
+      "FairySatisfyConstraintSuperInteraction owning_interactions fallback on source cancel failure"
+    ],
+    "ea_current_installed_source": "UNKNOWN",
+    "mod_cause": "NOT_ESTABLISHED",
+    "mccc_role": "REPORTER_NOT_PROVEN_ROOT_CAUSE"
+  },
+  "read_only_cli": "python -m scripts.fairy_wing_exception --report <explicit-lastException.txt> --game-build <exact-four-part-label>",
+  "safety": {
+    "no_host_autodiscovery": true,
+    "no_log_persistence": true,
+    "no_screenshot_ingestion_in_repo": true,
+    "no_game_input": true,
+    "no_save_modification": true,
+    "no_mod_binary_patching": true,
+    "effect_authorized": false,
+    "hold_scope": "FAIRY_WING_PROXY_ONLY_ADVISORY",
+    "native_patch": "REQUIRES_EXACT_INSTALLED_EA_SOURCE_AND_A_B"
+  },
+  "acceptance": {
+    "signature_classifier": "DETERMINISTIC_OFFLINE_POLICY",
+    "source_patch_gate": "LOCAL_EA_EVIDENCE_REQUIRED",
+    "baseline": "VANILLA_CLEAN_ADMITTED_DISPOSABLE_SAVE",
+    "modified": "ISOLATED_TEST_MOD_CONFIG_AND_ATTESTED_NATIVE_TUNING_SOURCE",
+    "rollback": "DISABLE_ONLY_TEST_MOD_AND_VERIFY_DISPOSABLE_SAVE_LOAD",
+    "certification": "NATIVE_QUEUE_PLAYER_FIRST_AND_SUCCESSFUL_WING_CARRY_INTERACTION_WITH_NO_REPEAT_EXCEPTION"
+  },
+  "proof_ceiling": "OFFLINE_DIAGNOSTIC_NOT_LIVE_MOD_OR_NATIVE_PATCH"
+}
