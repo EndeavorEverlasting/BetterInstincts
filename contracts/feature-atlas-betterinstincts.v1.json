@@ -1,0 +1,139 @@
+{
+  "schema_version": "betterinstincts.feature-atlas-projection/v1",
+  "parent_feature_atlas": "EndeavorEverlasting/Moonwake/docs/program/PLATFORM-FEATURE-ATLAS.md",
+  "parent_contract": "moonwake.platform-feature-atlas-input/v1",
+  "owner_issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/417",
+  "source_branch": "feat/417-cross-platform-lot-content-drive-intake",
+  "source_state": "CANDIDATE_SOURCE_NOT_MERGED_AT_RECORD_CREATION",
+  "platforms": [
+    {
+      "id": "chatgpt-python",
+      "harness": "chatgpt",
+      "runtime": "linux-isolated-container",
+      "applicability": "APPLICABLE",
+      "native_stage": "NOT_TESTED_WITH_USER_LOT"
+    },
+    {
+      "id": "windows-powershell",
+      "harness": "host-operator",
+      "runtime": "windows",
+      "applicability": "APPLICABLE",
+      "native_stage": "PROTOTYPE_NOT_HOST_TESTED"
+    },
+    {
+      "id": "linux-cli",
+      "harness": "host-operator",
+      "runtime": "linux",
+      "applicability": "APPLICABLE",
+      "native_stage": "SOURCE_ONLY_PENDING_RUN"
+    },
+    {
+      "id": "macos-cli",
+      "harness": "host-operator",
+      "runtime": "macos",
+      "applicability": "APPLICABLE",
+      "native_stage": "SOURCE_ONLY_PENDING_RUN"
+    },
+    {
+      "id": "android-filepicker",
+      "harness": "mobile-agent",
+      "runtime": "android",
+      "applicability": "UNKNOWN",
+      "native_stage": "NOT_INTEGRATED"
+    },
+    {
+      "id": "ios-filepicker",
+      "harness": "mobile-agent",
+      "runtime": "ios",
+      "applicability": "UNKNOWN",
+      "native_stage": "NOT_INTEGRATED"
+    },
+    {
+      "id": "google-drive-provider",
+      "harness": "oauth-credential-broker",
+      "runtime": "drive-api",
+      "applicability": "APPLICABLE",
+      "native_stage": "FOLDER_CREATED_OWNER_ONLY_TRANSFER_NOT_LIVE_CERTIFIED"
+    }
+  ],
+  "features": [
+    {
+      "id": "lot-bundle-explicit-inspector",
+      "owner": "betterinstincts/lot_artifact_intake.py",
+      "stage": "SOURCE_CANDIDATE_TEST_PENDING",
+      "capability": "Explicit ZIP/Tray candidate lot grouping; checks SHA and safety; not geometry."
+    },
+    {
+      "id": "native-lot-layout-decoder",
+      "owner": "contracts/lot-geometry-source.v1.json",
+      "stage": "RESEARCH_STUB_NO_PARSER",
+      "capability": "Native tile coordinates, room and pool layout require exact decoded EA resources."
+    },
+    {
+      "id": "geometry-evidence-port",
+      "owner": "betterinstincts/lot_geometry_adapter.py",
+      "stage": "SOURCE_CANDIDATE_TEST_PENDING",
+      "capability": "Bounded source-hash-tagged coordinates and pool/wall distance; separate provider trust."
+    },
+    {
+      "id": "profile-content-workspace",
+      "owner": "betterinstincts/content_workspace.py",
+      "stage": "SOURCE_CANDIDATE_TEST_PENDING",
+      "capability": "Private, append-only, per-profile content-addressed artifact store."
+    },
+    {
+      "id": "google-drive-sync",
+      "owner": "betterinstincts/lot_drive_sync.py",
+      "stage": "SOURCE_CANDIDATE_MOCK_TEST_ONLY",
+      "capability": "Explicit private-folder create-only upload/readback and safe download quarantine; host token broker required."
+    },
+    {
+      "id": "windows-intake-adapter",
+      "owner": "scripts/windows/Invoke-BetterInstinctsLotIntake.ps1",
+      "stage": "SOURCE_PROTOTYPE_NOT_WINDOWS_CERTIFIED",
+      "capability": "Operator invokes same Python CLI via PowerShell; no EA folders mutated."
+    },
+    {
+      "id": "private-drive-workspace",
+      "owner": "private-google-drive",
+      "stage": "PROVIDER_FOLDER_READBACK_CONFIRMED",
+      "capability": "Root and five subfolders private and verified; IDs not in public Git."
+    },
+    {
+      "id": "feature-atlas-projection",
+      "owner": "contracts/feature-atlas-betterinstincts.v1.json",
+      "stage": "SOURCE_CANDIDATE_NOT_AGGREGATED",
+      "capability": "Per-platform status and native/source effect separation; Moonwake aggregator consumer not wired."
+    },
+    {
+      "id": "windows-lot-file-picker",
+      "owner": "scripts/lot_content_gui.py",
+      "stage": "SOURCE_PROTOTYPE_NOT_WINDOWS_CERTIFIED",
+      "capability": "Operator-controlled Tk file dialog, native Tray metadata preview, explicit private profile staging; no game or Drive effects."
+    },
+    {
+      "id": "native-lot-architecture-decoder",
+      "owner": "native_lot_decoder/Program.cs + betterinstincts/native_lot_bridge.py",
+      "stage": "SOURCE_CANDIDATE_PYTHON_MOCK_TESTED_CSHARP_UNCOMPILED",
+      "capability": "Pinned MIT LlamaLogic.Architecture 1.0.0 exposes actual pool/room block types, HasFloor, levels/elevations and X/Z segment coordinates; requires .NET SDK and actual original on Windows host."
+    }
+  ],
+  "critical_proof_dimensions": [
+    "SOURCE_CANDIDATE",
+    "OFFLINE_TESTED",
+    "MERGED_READBACK",
+    "HOST_NATIVE_TESTED",
+    "DRIVE_LIVE_TRANSFER_VERIFIED",
+    "EA_NATIVE_GEOMETRY_CERTIFIED",
+    "GAMEPLAY_LIVE_CERTIFIED"
+  ],
+  "global_invariants": [
+    "A single admitted platform may qualify its own executed source tests; native installation is independent.",
+    "Never collapse merged source into live gameplay.",
+    "Unverified lot metadata cannot claim room/pool geometry.",
+    "No pool-proximity claim without geometry.",
+    "No private Drive folder IDs or secrets in public atlas."
+  ],
+  "last_updated": "2026-12-13",
+  "proof_ceiling": "ATLAS_SOURCE_PROJECTION_NOT_HOST_OR_GAME_RUNTIME_CERT"
+}

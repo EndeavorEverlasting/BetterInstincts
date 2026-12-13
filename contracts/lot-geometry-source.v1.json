@@ -37,7 +37,12 @@
       "ui_name": "My Saved Game 6",
       "disk_name": "Slot_00000007.save",
       "path_template": "%USERPROFILE%\\Documents\\Electronic Arts\\The Sims 4\\saves\\Slot_00000007.save",
-      "forbid": ["DELETE", "OVERWRITE", "MUTATE", "OPEN_WITHOUT_OPERATOR_AUTH"]
+      "forbid": [
+        "DELETE",
+        "OVERWRITE",
+        "MUTATE",
+        "OPEN_WITHOUT_OPERATOR_AUTH"
+      ]
     },
     "my_library_tray_template": "%USERPROFILE%\\Documents\\Electronic Arts\\The Sims 4\\Tray",
     "tray_notes": [
@@ -59,7 +64,12 @@
       "path": "C:\\Users\\CheeksMcClappeth\\Documents\\Electronic Arts\\The Sims 4\\Tray",
       "exists": true,
       "file_count": 10,
-      "extensions_present": [".householdbinary", ".trayitem", ".sgi", ".hhi"],
+      "extensions_present": [
+        ".householdbinary",
+        ".trayitem",
+        ".sgi",
+        ".hhi"
+      ],
       "building_blueprint_extensions_present": false
     },
     "env": {
@@ -127,5 +137,18 @@
     "command": "python -c \"from betterinstincts.dbpf import read_package_index; import json; print(json.dumps(read_package_index(r'PATH_TO_DISPOSABLE_OR_AUTHED_SAVE'), indent=2)[:4000])\"",
     "success_bar": "INDEX_READ_ONLY status + TGI sample; still NOT floorplan decode",
     "follow_on": "If TGI types for zone/lot resources are identifiable, draft a separate READ_ONLY analyzer consultation before any decoder code"
+  },
+  "2026_12_13_cross_platform_intake": {
+    "status": "BOUNDED_UPLOADED_LOT_COMPONENT_INVENTORY_AND_UNVERIFIED_COORDINATE_PORT",
+    "owner_issue": 417,
+    "preexisting_status_preserved": true,
+    "source_parser_proof": "RESEARCH_STUB_NO_PARSER",
+    "binary_intake": "betterinstincts/lot_artifact_intake.py",
+    "coordinate_reducer": "betterinstincts/lot_geometry_adapter.py",
+    "per_installation_user_storage": "betterinstincts/content_workspace.py",
+    "drive_port": "betterinstincts/lot_drive_sync.py",
+    "geometry_claim_rule": "Only source-hash-bound EA-native decoder evidence with independent trusted provider receipt may promote real lot geometry. A .blueprint or BPI file inventory alone cannot establish positions.",
+    "first_live_source": "User-chosen exported My Library Tray bundle or ZIP, never read protected Slot_00000007 automatically",
+    "next_gate": "Integrate a rights-reviewed, exact-build, reversible, native .blueprint geometry decoder and verify pool/wall tile coordinates on the user's latest lot; current user-specific binary not yet supplied."
   }
 }

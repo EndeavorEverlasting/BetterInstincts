@@ -1,0 +1,70 @@
+{
+  "schema": "betterinstincts.lot-artifact-intake/v1",
+  "version": 1,
+  "authority": "contracts/lot-geometry-source.v1.json",
+  "implementation": "betterinstincts/lot_artifact_intake.py",
+  "supported_extensions": [
+    ".zip",
+    ".trayitem",
+    ".blueprint",
+    ".bpi",
+    ".room",
+    ".rmi",
+    ".package",
+    ".ts4script"
+  ],
+  "forbidden_extensions": [
+    ".save",
+    ".save.ver0",
+    ".exe",
+    ".dll",
+    ".bat",
+    ".ps1",
+    ".py"
+  ],
+  "limits": {
+    "max_input_bytes": 134217728,
+    "max_member_bytes": 67108864,
+    "max_total_decompressed_bytes": 268435456,
+    "max_members": 256,
+    "max_ratio": 100
+  },
+  "zip_policy": {
+    "allow_nested_folders": true,
+    "allow_recursive_archives": false,
+    "deny_symlinks": true,
+    "deny_absolute_paths": true,
+    "deny_windows_paths": true,
+    "deny_collisions_casefold": true
+  },
+  "native_geometry_decoder": "NOT_IMPLEMENTED_IN_THIS_ADAPTER",
+  "interpretation": {
+    "complete_lot_candidate": "SINGLE_TRAYITEM_SINGLE_BLUEPRINT_WITH_BPI_NOT_ID_CERTIFIED",
+    "raw_binary": "BUNDLE_COMPONENTS_AND_HASHES_ONLY",
+    "custom_content": "QUARANTINE_NO_EXECUTE"
+  },
+  "proof_ceiling": "RAW_TRAY_COMPONENT_INVENTORY_NOT_NATIVE_LOT_GEOMETRY",
+  "forbidden": [
+    "OPEN_OR_MUTATE_SIMS_SAVE",
+    "EXTRACT_TO_EA_TRAY",
+    "EXECUTE_TS4SCRIPT",
+    "PUBLISH_PRIVATE_PATHS",
+    "CLAIM_POOL_WALL_SPATIAL_POSITION_FROM_UNDECODED_BINARY"
+  ],
+  "native_tray_metadata": {
+    "state": "BOUNDED_EXCHANGE_PROTOBUF_HEADER_AND_LOT_METADATA",
+    "parser": "betterinstincts/lot_artifact_intake.py#parse_trayitem_metadata",
+    "outputs": [
+      "item_kind",
+      "label",
+      "lot_dimensions"
+    ],
+    "provenance": "Game-shipped Exchange protobuf field numbers; independently documented by MIT-licensed TrayTrim stixez/TrayTrim, format facts only, no code copied",
+    "not_proved": [
+      "ROOM_GRID",
+      "FLOOR_TILES",
+      "POOL_COORDINATES",
+      "WALL_POSITIONS"
+    ]
+  }
+}

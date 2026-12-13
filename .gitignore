@@ -26,3 +26,7 @@ localthumbcache.package
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Pinned .NET native lot decoder build outputs (never commit binaries)
+native_lot_decoder/bin/
+native_lot_decoder/obj/

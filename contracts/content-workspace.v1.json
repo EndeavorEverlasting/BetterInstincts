@@ -1,0 +1,45 @@
+{
+  "schema": "betterinstincts.content-workspace/v1",
+  "version": 1,
+  "profile_owner": "betterinstincts/installation_profiles.py",
+  "storage_owner": "betterinstincts/content_workspace.py",
+  "cloud_owner": "betterinstincts/lot_drive_sync.py",
+  "path_templates": {
+    "windows": "%LOCALAPPDATA%/BetterInstincts/content/profiles/<profile>/",
+    "linux": "$XDG_DATA_HOME/betterinstincts/content/profiles/<profile>/",
+    "macos": "~/Library/Application Support/BetterInstincts/content/profiles/<profile>/"
+  },
+  "manifest": "index.v1.json",
+  "objects": "objects/<sha256><extension>",
+  "limits": {
+    "max_staged_file_bytes": 134217728,
+    "max_profile_entries": 1000,
+    "max_index_file_bytes": 1048576
+  },
+  "cloud": {
+    "provider": "GOOGLE_DRIVE",
+    "folder_identity": "PROFILE_LOCAL_ONLY_NOT_PUBLIC_REPO",
+    "mode_default": "OFF",
+    "sync_trigger": "EXPLICIT_OPERATOR_OR_ADMITTED_LIFECYCLE_GATE",
+    "create_only": true,
+    "conflict_policy": "HOLD_NO_OVERWRITE",
+    "remote_delete": false,
+    "download_to_game": false,
+    "auth": "INJECTED_RUNTIME_TOKEN_NOT_PERSISTED",
+    "proof": "REMOTE_READBACK_REQUIRED_BEFORE_SYNCED_STATUS"
+  },
+  "uninstall": {
+    "behavior": "LEAVE_USER_ARTIFACTS_UNTOUCHED",
+    "recovery": "EXPORT_OR_ARCHIVE_WITH_USER_CONFIRMATION_FIRST"
+  },
+  "forbidden": [
+    "AUTO_SCAN_OR_WRITE_SIMS_SAVES",
+    "INSTALL_IN_EA_TRAY_OR_MODS",
+    "DELETE_OR_RESET_USER_ARTIFACTS",
+    "TRACK_BINARY_PROFILES_IN_GIT",
+    "COMMIT_DRIVE_FOLDER_IDS_OR_TOKENS",
+    "AUTO_UPLOAD_OR_AUTO_DOWNLOAD",
+    "SILENT_REMOTE_OVERWRITE",
+    "CLOUD_STATUS_FROM_LOCAL_MANIFEST_ALONE"
+  ]
+}

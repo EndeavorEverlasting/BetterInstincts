@@ -51,3 +51,10 @@ Preferences are not permissions. Mandatory save, player-presence, scene, version
 **Lot floor maps (2026-11-10):** each installation profile owns a private floor object map under `households/<profile-id>/floors/<lot-key>.json` (computers, laptops, robotics workstations, avoid-notes, Order/spawn paths). Toggle `learning.lot_floor_map_auto` defaults **true** — when the host observes Build/Buy with `lot_floor_profile_id` + `lot_floor_key`, `on_build_mode_entered` ensures the skeleton. Agents populate via OBJECT_PICK_IDENTIFY / `python -m scripts.lot_floor_map ingest-parts-buy`. Never Sims saves; never repo/dist as canonical. See `contracts/lot-floor-map.v1.json`.
 
 **Next proof gate:** local Windows/Linux settings GUI launch, persistence/rollback proof, then individually connect additional toggle consumers under their existing authority boundaries.
+
+
+## 2026-12-13 — Custom-content workspace and private Drive lifecycle (#417)
+
+Keep the existing installation-profiles registry authoritative for operator profile IDs, preferences and active profile. The new [Lot & Custom Content Workspace](LOT_CONTENT_WORKSPACE.md) adds **content-addressed, add-only operator file staging** under a separate profile-scoped data directory; it does not duplicate settings, override the Sims player identity or make EA's Tray/Mods folders a BetterInstincts storage root.
+
+Cross-platform read-only lot ZIP/Tray inspection, private staging and guarded Drive transfer are owned by the original modules described in the [BetterInstincts feature atlas](FEATURE_ATLAS.md). Windows has an explicit PowerShell prototype; source and CI proof remain separate from Windows host installation and in-game geometry decoding. The new private owner-only Drive workspace is not the preexisting shared Sims 4 collaboration directory. No automatic sync, background scan or content deletion is installed. Uninstall leaves user content recoverable.
