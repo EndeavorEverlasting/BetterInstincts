@@ -117,5 +117,40 @@ class NativeLotBridgeTests(unittest.TestCase):
         self.assertEqual(self.original.read_bytes(), self.blueprint)
 
 
+
+
+class NativeLotSpatialRelationTests(NativeLotBridgeTests):
+    def test_native_pool_and_selected_wall_are_opposite_regions(self):
+        from betterinstincts.native_lot_bridge import compare_pool_to_wall
+        decoded = decode_explicit(self.original, runner=self._fake())
+        result = compare_pool_to_wall(decoded, wall_block_id=12)
+        self.assertEqual(result["relation"], "OPPOSITE_LOT_REGIONS")
+        self.assertFalse(result["wall_has_floor"])
+        self.assertTrue(result["requires_independent_host_validation"])
+        self.assertEqual(result["underlying_settings_root_cause"], "NOT_ESTABLISHED")
+
+    def test_wrong_wall_id_cannot_forge_target_selection(self):
+        from betterinstincts.native_lot_bridge import compare_pool_to_wall
+        decoded = decode_explicit(self.original, runner=self._fake())
+        with self.assertRaisesRegex(NativeLotBridgeError, "TARGET_WALL_ID_NOT_FOUND"):
+            compare_pool_to_wall(decoded, wall_block_id=900)
+
+    def test_multiple_pools_require_explicit_identity(self):
+        from betterinstincts.native_lot_bridge import compare_pool_to_wall
+        decoded = decode_explicit(self.original, runner=self._fake())
+        second = dict(decoded["blocks"][0], id=6)
+        decoded["blocks"].append(second)
+        with self.assertRaisesRegex(NativeLotBridgeError, "POOL_IDENTITY_AMBIGUOUS"):
+            compare_pool_to_wall(decoded, wall_block_id=12)
+        result = compare_pool_to_wall(decoded, wall_block_id=12, pool_block_id=3)
+        self.assertEqual(result["pool_block_id"], 3)
+
+    def test_untyped_target_cannot_influence_native_comparison(self):
+        from betterinstincts.native_lot_bridge import compare_pool_to_wall
+        decoded = decode_explicit(self.original, runner=self._fake())
+        with self.assertRaisesRegex(NativeLotBridgeError, "TARGET_WALL_ID_INVALID"):
+            compare_pool_to_wall(decoded, wall_block_id=True)
+
+
 if __name__ == "__main__":
     unittest.main()
