@@ -14,13 +14,13 @@ For startup interruption, obtain the game gate from the **existing** \`scripts.s
 
 Before implementation the new consultation was committed alone at \`75cf38027ec9fa2cce1dc66098568be41ba1fde2\` on its own branch, pointing to canonical ontology blob \`7956c3c69b2c520cd0fdbca1ba3f34fe693738b6\`. Domain behavior follows on later commits. No protected instructions files were overwritten.
 
-## Falsifiable cases
+The bounded CLI is \`python -m scripts.tandem_source_continuation < private-envelope.json\`: exit 0 means an advisory source candidate exists, 20 means a blocked source gate, and 2 means invalid input. No game action or Git operation occurs inside the CLI.\n\n## Falsifiable cases
 
 Positive: a MoonWake code/build candidate plus admitted BetterInstincts consultation and unique writer returns \`CONTINUE_BOUNDED_SOURCE_WORK\` even if the player is busy, while returning \`YIELD_GAME_INPUT_TO_PLAYER\` for game effects. Negative: no consultation → \`RUN_EXISTING_SEMANTIC_PREFLIGHT\`; writer conflict → \`VERIFY_ONE_WRITER_LANE\`; STOP/canceled parent → no source work; unknown effect → no replay; forged approval grant or UI click action → rejected.
 
 ## Certification status and next native gate
 
-2026-12-13 isolated Python tests: **9/9 PASS**; \`py_compile\` PASS. An additional cross-repository isolated pipeline replay passed for a CI-zero-steps boundary and a busy player. Full BetterInstincts checkout, \`semantic_preflight\`, branch chronology, all repository tests, installed Windows host/EA callbacks, native game trial, independent review and merge remain **not executed/not observed** here.
+2026-12-13 isolated Python tests: **10/10 PASS**; \`py_compile\` PASS. An additional cross-repository isolated pipeline replay passed for a CI-zero-steps boundary and a busy player. Full BetterInstincts checkout, \`semantic_preflight\`, branch chronology, all repository tests, installed Windows host/EA callbacks, native game trial, independent review and merge remain **not executed/not observed** here.
 
 Native next gate: verify this branch's consultation chronology and semantic preflight for the four listed target files, run \`python -m unittest tests.test_tandem_source_continuation -v\` with the suite, review against #351 and other current writers, then publish/merge only under the existing protected review rules. Preserve #348 STOP and current goal-state readback before any future game effect.
 
