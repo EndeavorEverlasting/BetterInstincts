@@ -124,5 +124,92 @@ class LotArtifactIntakeTests(unittest.TestCase):
             inspect(link)
 
 
+
+def _vint(number: int) -> bytes:
+    pieces = []
+    while number > 127:
+        pieces.append((number & 127) | 128)
+        number >>= 7
+    pieces.append(number)
+    return bytes(pieces)
+
+
+def _field_varint(field: int, number: int) -> bytes:
+    return _vint(field << 3) + _vint(number)
+
+
+def _field_bytes(field: int, data: bytes) -> bytes:
+    return _vint((field << 3) | 2) + _vint(len(data)) + data
+
+
+def _synthetic_lot_metadata() -> bytes:
+    import struct
+    lot = _field_varint(2, 40) + _field_varint(3, 30)
+    specific = _field_bytes(1, lot)
+    metadata = (_field_varint(1, 1234) + _field_varint(2, 2)
+                + _field_bytes(4, b"Gibbi Point - synthetic")
+                + _field_bytes(10, specific))
+    return struct.pack("<II", 0, len(metadata)) + metadata
+
+
+class NativeTrayMetadataTests(unittest.TestCase):
+    """Actual protobuf wire format is tested independently of opaque blueprint bytes."""
+
+    def test_native_lot_record_identity_and_dimensions_not_floorplan(self):
+        from betterinstincts.lot_artifact_intake import parse_trayitem_metadata
+        result = parse_trayitem_metadata(_synthetic_lot_metadata())
+        self.assertEqual(result["item_kind"], "LOT")
+        self.assertEqual(result["lot_dimensions"], {"width": 40, "depth": 30})
+        self.assertEqual(result["label"], "Gibbi Point - synthetic")
+        self.assertEqual(result["metadata_proof"], "TRAYITEM_EXCHANGE_FIELDS_NOT_BLUEPRINT_GEOMETRY")
+
+    def test_zip_inspector_embeds_sourced_native_metadata_and_remains_non_geometry(self):
+        import tempfile
+        from betterinstincts.lot_artifact_intake import inspect
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "lot.zip"
+            with zipfile.ZipFile(path, "w") as writer:
+                writer.writestr("lot.trayitem", _synthetic_lot_metadata())
+                writer.writestr("lot.blueprint", b"opaque-data")
+                writer.writestr("lot.bpi", b"image")
+            result = inspect(path)
+        self.assertEqual(result["tray_lot_metadata"]["lot_dimensions"], {"width": 40, "depth": 30})
+        self.assertEqual(result["native_geometry_state"], "NOT_DECODED")
+        self.assertIsNone(result["pool_wall_relation"])
+
+    def test_malformed_protobuf_fails_closed(self):
+        from betterinstincts.lot_artifact_intake import parse_trayitem_metadata, LotArtifactError
+        import struct
+        for bad in [b"", b"\x00"*8, struct.pack("<II", 0, 2) + b"\xff\xff",
+                    struct.pack("<II", 2, 3) + b"abc"]:
+            with self.subTest(bad=bad), self.assertRaises(LotArtifactError):
+                parse_trayitem_metadata(bad)
+
+    def test_unsupported_household_metadata_never_claims_a_lot(self):
+        from betterinstincts.lot_artifact_intake import parse_trayitem_metadata
+        import struct
+        raw = _field_varint(2, 1) + _field_bytes(4, b"Household")
+        result = parse_trayitem_metadata(struct.pack("<II", 0, len(raw)) + raw)
+        self.assertEqual(result["item_kind"], "HOUSEHOLD")
+        self.assertIsNone(result["lot_dimensions"])
+
+    def test_bounded_protobuf_reader_rejects_truncated_nested_size(self):
+        from betterinstincts.lot_artifact_intake import parse_trayitem_metadata, LotArtifactError
+        import struct
+        raw = _field_varint(2, 2) + _vint((10 << 3) | 2) + _vint(200) + b"X"
+        with self.assertRaisesRegex(LotArtifactError, "TRAY_PROTOBUF_LENGTH_INVALID"):
+            parse_trayitem_metadata(struct.pack("<II", 0, len(raw)) + raw)
+
+    def test_unparseable_tray_item_is_not_silently_claimed_native(self):
+        from betterinstincts.lot_artifact_intake import inspect
+        import tempfile
+        with tempfile.TemporaryDirectory() as temp:
+            p = Path(temp) / "one.trayitem"
+            p.write_bytes(b"not-a-valid-trayitem")
+            result = inspect(p)
+        self.assertIsNone(result["tray_lot_metadata"])
+        self.assertEqual(result["native_geometry_state"], "NOT_DECODED")
+
+
 if __name__ == "__main__":
     unittest.main()
