@@ -89,6 +89,112 @@ def _row(name: str, size: int, digest: str) -> dict:
             "kind": KINDS[PurePosixPath(name).suffix.lower()]}
 
 
+
+def _varint(data: bytes, cursor: int) -> tuple[int, int]:
+    number = 0
+    for index in range(10):
+        if cursor >= len(data):
+            raise LotArtifactError("TRAY_PROTOBUF_TRUNCATED")
+        digit = data[cursor]
+        cursor += 1
+        if index == 9 and digit > 1:
+            raise LotArtifactError("TRAY_PROTOBUF_OVERFLOW")
+        number |= (digit & 0x7f) << (7 * index)
+        if not (digit & 0x80):
+            return number, cursor
+    raise LotArtifactError("TRAY_PROTOBUF_OVERFLOW")
+
+
+def _fields(data: bytes) -> dict[int, list[tuple[int, int | bytes]]]:
+    if len(data) > 1_048_576:
+        raise LotArtifactError("TRAY_METADATA_SIZE_LIMIT")
+    result: dict[int, list[tuple[int, int | bytes]]] = {}
+    offset = count = 0
+    while offset < len(data):
+        count += 1
+        if count > 2048:
+            raise LotArtifactError("TRAY_METADATA_FIELD_COUNT_LIMIT")
+        key, offset = _varint(data, offset)
+        number, wire = key >> 3, key & 7
+        if number == 0:
+            raise LotArtifactError("TRAY_PROTOBUF_FIELD_ZERO")
+        if wire == 0:
+            value, offset = _varint(data, offset)
+        elif wire in (1, 5):
+            size = 8 if wire == 1 else 4
+            if offset + size > len(data):
+                raise LotArtifactError("TRAY_PROTOBUF_TRUNCATED")
+            value = int.from_bytes(data[offset:offset + size], "little")
+            offset += size
+        elif wire == 2:
+            size, offset = _varint(data, offset)
+            if size > 1_048_576 or offset + size > len(data):
+                raise LotArtifactError("TRAY_PROTOBUF_LENGTH_INVALID")
+            value = data[offset:offset + size]
+            offset += size
+        else:
+            raise LotArtifactError("TRAY_PROTOBUF_WIRE_UNSUPPORTED")
+        result.setdefault(number, []).append((wire, value))
+    return result
+
+
+def _first(fields: dict, number: int, wire: int):
+    for kind, value in fields.get(number, []):
+        if kind == wire:
+            return value
+    return None
+
+
+def parse_trayitem_metadata(raw: bytes) -> dict:
+    """Read EA Exchange lot identity/size fields, not blueprint coordinates.
+
+    Field numbers follow the game-shipped Exchange protobuf schema, as also
+    documented by MIT-licensed TrayTrim (stixez). This is a separate bounded
+    parser and does not independently attest game geometry.
+    """
+    if len(raw) < 8 or len(raw) > 1_048_576:
+        raise LotArtifactError("TRAYITEM_SIZE_UNSUPPORTED")
+    version = int.from_bytes(raw[:4], "little")
+    length = int.from_bytes(raw[4:8], "little")
+    if version != 0 or length < 2 or length + 8 > len(raw):
+        raise LotArtifactError("TRAYITEM_HEADER_UNSUPPORTED")
+    fields = _fields(raw[8:8 + length])
+    typ = _first(fields, 2, 0)
+    if typ not in (1, 2, 3):
+        raise LotArtifactError("TRAYITEM_KIND_UNKNOWN")
+    title = _first(fields, 4, 2)
+    if title is not None:
+        try:
+            label = title.decode("utf-8", errors="strict")[:120]
+        except UnicodeDecodeError as exc:
+            raise LotArtifactError("TRAYITEM_LABEL_INVALID") from exc
+    else:
+        label = None
+    dims = None
+    specific = _first(fields, 10, 2)
+    if specific is not None and typ == 2:
+        wrapper = _fields(specific)
+        lot = _first(wrapper, 1, 2)
+        if lot is not None:
+            details = _fields(lot)
+            width, depth = _first(details, 2, 0), _first(details, 3, 0)
+            if type(width) is int and type(depth) is int and 4 <= width <= 128 and 4 <= depth <= 128:
+                dims = {"width": width, "depth": depth}
+    return {
+        "item_kind": {1: "HOUSEHOLD", 2: "LOT", 3: "ROOM"}[typ],
+        "label": label,
+        "lot_dimensions": dims,
+        "metadata_proof": "TRAYITEM_EXCHANGE_FIELDS_NOT_BLUEPRINT_GEOMETRY",
+    }
+
+
+def _maybe_metadata(raw: bytes) -> dict | None:
+    try:
+        return parse_trayitem_metadata(raw)
+    except LotArtifactError:
+        return None
+
+
 def _read_zip(path: Path) -> list[dict]:
     rows: list[dict] = []
     seen: set[str] = set()
@@ -120,7 +226,11 @@ def _read_zip(path: Path) -> list[dict]:
                     raise LotArtifactError("ZIP_TOTAL_UNCOMPRESSED_BUDGET")
                 with bundle.open(info, "r") as reader:
                     digest = _digest_stream(reader, info.file_size, max_bytes=MAX_MEMBER)
-                rows.append(_row(name, info.file_size, digest))
+                row = _row(name, info.file_size, digest)
+                if PurePosixPath(name).suffix.lower() == ".trayitem" and info.file_size <= 1_048_576:
+                    with bundle.open(info, "r") as read_meta:
+                        row["tray_metadata"] = _maybe_metadata(read_meta.read(1_048_577))
+                rows.append(row)
     except (zipfile.BadZipFile, zipfile.LargeZipFile, RuntimeError, OSError) as exc:
         raise LotArtifactError("ZIP_CONTENT_INVALID") from exc
     if not rows:
@@ -130,8 +240,11 @@ def _read_zip(path: Path) -> list[dict]:
 
 def _read_single(path: Path) -> dict:
     with path.open("rb") as reader:
-        return _row(path.name, path.stat().st_size,
-                    _digest_stream(reader, path.stat().st_size, max_bytes=MAX_INPUT))
+        row = _row(path.name, path.stat().st_size,
+                   _digest_stream(reader, path.stat().st_size, max_bytes=MAX_INPUT))
+    if path.suffix.lower() == ".trayitem" and path.stat().st_size <= 1_048_576:
+        row["tray_metadata"] = _maybe_metadata(path.read_bytes())
+    return row
 
 
 def _directory_rows(path: Path) -> list[dict]:
@@ -197,6 +310,8 @@ def inspect(source: str | Path) -> dict:
         "schema": "betterinstincts.lot-artifact-inspection/v1",
         "source_type": source_type, "source_sha256": digest, "bundle_status": status,
         "component_count": len(rows), "components": rows, "file_kind_counts": dict(kinds),
+        "tray_lot_metadata": next((row.get("tray_metadata") for row in rows
+                                  if row["kind"] == "TRAY_RECORD" and row.get("tray_metadata")), None),
         "native_geometry_state": "NOT_DECODED", "floor_grid": None, "pool_wall_relation": None,
         "safe_to_auto_install": False, "writes_to_sims": False,
         "proof_ceiling": "COMPONENT_INVENTORY_ONLY_NOT_LOT_GEOMETRY",
