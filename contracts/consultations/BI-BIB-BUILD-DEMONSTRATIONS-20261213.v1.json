@@ -1,0 +1,66 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-BIB-BUILD-DEMONSTRATIONS-20261213",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "d6511f9e2a9f8dd6c63b8e339977abfe20a758e7",
+  "proposed_capability": "Use an existing gym or Gallery venue before new construction, and capture consented Build/Buy semantic demonstrations through the existing BIB listener. Preserve Windows native effect certification as a separate gate.",
+  "affected_concepts": [
+    "PLAYER_INTENT",
+    "OBSERVATION",
+    "OUTCOME",
+    "LEARNING_MODEL",
+    "ACTION_PROPOSAL",
+    "CONTROL_PERMIT",
+    "GAME_BUILD",
+    "GAME_OBJECT",
+    "HOST_SESSION"
+  ],
+  "relevant_canonical_owners": [
+    "AGENTS.md",
+    "docs/BUILD_LIBRARY_CHECKPOINT.md",
+    "contracts/host-listener.v1.json",
+    "betterinstincts/host_listener.py",
+    "betterinstincts/build_floor_activity.py",
+    "betterinstincts/build_library_checkpoint.py",
+    "betterinstincts/player_learning.py"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012",
+    "BI-ONT-014",
+    "BI-ONT-016"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "PORTABLE_EVENT_PROTOTYPE_TESTED_NOT_GAME_LISTENER",
+  "player_save_control_impact": "No game action, save mutation, OS-wide monitoring, external upload, new daemon or authority promotion; record bounded semantic events only when supplied by an opted-in active listener.",
+  "expected_outcome": "A callable listener port records a deduplicated, source-qualified Build/Buy demonstration and reports whether it is suitable for human review. A separate advisor ranks explicitly verified reusable venues before new construction.",
+  "negative_tests": [
+    "No opt-in or inactive session refuses ingestion",
+    "Unknown/agent/native origin cannot train player behavior",
+    "Unverified or non-independent outcome cannot graduate",
+    "Duplicate/conflicting events cannot inflate support",
+    "Unverified lot metadata never authorizes modification",
+    "No local host proof implies no certified game event feed"
+  ],
+  "rollback_path": "Revert isolated branch/PR, deactivate the listener, preserve any user-owned save and archive local evidence; never delete prior evidence on rollback.",
+  "unresolved_unknowns": [
+    "Exact EA 2026 Windows native callbacks and on-disk installed bootstrap binding to this port",
+    "Business venue ownership, pack availability, and writable lot state in current save",
+    "Independent before/after Build/Buy outcome and whole-lot library certification"
+  ],
+  "files_expected": [
+    "betterinstincts/build_demonstrations.py",
+    "betterinstincts/host_listener.py",
+    "tests/test_bib_build_demonstrations.py",
+    "contracts/native-gameplay-decisions/BI-BIB-BUILD-DEMONSTRATIONS-20261213.v1.json",
+    "docs/BIB_BUILD_DEMONSTRATIONS.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decision_rationale": "Extend existing learning and listener owners without duplicating game intelligence, bypassing the native runtime, or claiming an unsupported Windows game effect."
+}
