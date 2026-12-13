@@ -1,0 +1,63 @@
+{
+  "schema": "betterinstincts.fairy-exception-triage/v1",
+  "owner_issue": 394,
+  "owner": "scripts/fairy_exception_triage.py",
+  "route": "NON_GAMEPLAY_READ_ONLY_DIAGNOSTIC",
+  "inputs": {
+    "explicit_path_required": true,
+    "allowed_extensions": [
+      ".html",
+      ".htm",
+      ".txt",
+      ".xml",
+      ".zip"
+    ],
+    "max_file_bytes": 4194304,
+    "max_report_bytes": 524288,
+    "max_zip_entries": 128,
+    "root_html_entries_required": 1,
+    "auto_discovery": false,
+    "archive_extraction": false
+  },
+  "signature": {
+    "id": "FAIRY_CARRY_PROXY_ATTACH_FAILURE",
+    "interaction": "si_SatisfyConstraint_Fairy",
+    "object_class": "object_CarryWingProxy",
+    "exception": "AttributeError: 'NoneType' object has no attribute 'attach_interaction'",
+    "stack_module": "satisfy_constraint_interaction.py",
+    "zone_restore_cues": [
+      "zone_spin_up_service.py",
+      "restore_sim_si_state",
+      "load_transitioning_interaction",
+      "si_restore.py"
+    ]
+  },
+  "evidence": {
+    "source": "OPERATOR_EXPLICIT_BETTER_EXCEPTIONS_REPORT",
+    "native_hook_identified": false,
+    "mod_causality": "UNDETERMINED",
+    "gameplay_observed": false
+  },
+  "external_references": [
+    {
+      "authority": "EA_PATCH_NOTES",
+      "date": "2026-05-12",
+      "game_version": "1.124.54.1030",
+      "url": "https://www.ea.com/games/the-sims/the-sims-4/news/update-5-12-2026",
+      "scope": "FAIRY_WING_PROXY_PICKUP_AND_CANCEL_HANDLING",
+      "guarantees_fix_for_report": false
+    }
+  ],
+  "negative_rules": [
+    "UNKNOWN_CAUSE_NEVER_ASSIGNS_MOD",
+    "INVALID_OR_AMBIGUOUS_INPUT_FAILS_CLOSED",
+    "NO_REPORT_OR_PRIVATE_IDENTIFIERS_IN_OUTPUT",
+    "NO_GAME_PROCESS_INPUT_OR_FILE_MUTATION",
+    "NO_NATIVE_HOOK_GUESSING",
+    "NO_AUTOMATIC_UPDATES",
+    "NO_DUPLICATE_EFFECT_REPLAY",
+    "NO_SAVED_GAME_ACCESS"
+  ],
+  "native_repair": "HOLD_FOR_EXACT_BUILD_SOURCE_AND_DISPOSABLE_LAB",
+  "proof_ceiling": "STATIC_TRIAGE_NOT_NATIVE_GAMEPLAY"
+}
