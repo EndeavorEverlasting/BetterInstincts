@@ -9,7 +9,7 @@ An eligible host's executed, exact-source tests may qualify source functionality
 | Feature | Canonical BI owner | Source acceptance | Windows | ChatGPT/Python | Linux/macOS | Mobile | Provider/game acceptance |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Explicit lot ZIP/Tray inventory | lot_artifact_intake.py | #417 candidate | PowerShell prototype | Portable Python module | Portable Python source | Upload adapter not installed | Hash/ZIP and bounded `.trayitem` lot metadata, **not blueprint geometry** |
-| Genuine EA .blueprint geometry decoder | lot-geometry-source.v1.json | Research stub | Missing | Missing | Missing | Missing | Native positions still unknown |
+| Genuine EA .blueprint geometry decoder | lot-geometry-source.v1.json + native_lot_decoder/Program.cs | Pinned LlamaLogic .NET source prototype, C# not compiled | Optional .NET 8 host run, pending | No SDK in isolated runtime | .NET potential, untested | Unintegrated | Pool/wall block/HasFloor X/Z available from native library **after real host execution**; original user's lot untested |
 | Coordinate attestation/reducer | lot_geometry_adapter.py | #417 candidate | Decoder needed | Typed source-digest comparison | Portable Python | Unknown | Untrusted sidecar is not native proof |
 | Operator profile content store | content_workspace.py | #417 candidate | LOCALAPPDATA prototype | Private runtime staging | XDG and macOS roots | Not integrated | Does not modify EA files |
 | Private Google Drive transfer | lot_drive_sync.py | #417 candidate | Explicit token-broker transfer, untested on host | Optional injected token/client | Portable source | Not integrated | Folder verified; transfers need provider receipts |
@@ -38,3 +38,5 @@ Google Drive originals, CC quarantine, profiles, live receipts and sync conflict
 At GIBBI POINT GYM & POOL an earlier screenshot-only diagnosis assumed an adjacent pool. The third operator video showed the pool on the opposite side of the lot. Actual uploaded native lot geometry can resolve such spatial questions once a verified binary decoder exists. For now, the ZIP intake identifies original components and hashes, and the coordinate adapter can compare evidence from a separately verified host decoder **without falsely claiming the binary was parsed here**.
 
 **Details:** [Lot content runbook](LOT_CONTENT_WORKSPACE.md), [case #412](https://github.com/EndeavorEverlasting/BetterInstincts/issues/412), [canonical lot geometry research owner](../contracts/lot-geometry-source.v1.json).
+
+**Native prototype:** [Native lot decoder](NATIVE_LOT_DECODER.md) provides an optional pinned real blueprint decoding path. Python mock tests are not evidence of C# compilation or user-lot decode; preserve separate native-host proof.
