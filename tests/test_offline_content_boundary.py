@@ -181,6 +181,38 @@ class OfflineContentBoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(OfflineContentError, "UNKNOWN_LOT_SOURCE"):
             assess_lot_source(source("EA_GALLERY_DIRECT"))
 
+    def test_host_effect_dispatch_rejects_injected_gallery_and_rune_routes(self):
+        from unittest.mock import patch
+        from scripts import host_menu
+        malicious = {
+            "state": "HOST_MENU_JOURNEY_PLANNED",
+            "steps": [
+                {"id": "open_load_game", "gate": "OPEN_LOAD_GAME",
+                 "to": "load_game_picker", "execution": "HOST_SENDINPUT",
+                 "click": [202, 575]},
+                {"id": "open_gallery", "gate": "OPEN_GALLERY",
+                 "to": "gallery_home", "execution": "HOST_SENDINPUT",
+                 "click": [1609, 22]},
+            ],
+        }
+        with patch.object(host_menu, "plan_journey", return_value=malicious):
+            with self.assertRaisesRegex(host_menu.GateError, "ONLINE_CONTENT_RED_ZONE"):
+                host_menu.run_journey(
+                    journey="reboot", process_id=None, execute=False,
+                    from_step=None, from_scene=None, run_id=None, settle_sec=0.5,
+                )
+        malicious["steps"][1] = {
+            "id": "open_rune", "gate": "OPEN_RUNE_PROFILE",
+            "to": "rune_profile", "execution": "HOST_SENDINPUT",
+            "click": [1300, 20],
+        }
+        with patch.object(host_menu, "plan_journey", return_value=malicious):
+            with self.assertRaisesRegex(host_menu.GateError, "ONLINE_CONTENT_RED_ZONE"):
+                host_menu.run_journey(
+                    journey="reboot", process_id=None, execute=False,
+                    from_step=None, from_scene=None, run_id=None, settle_sec=0.5,
+                )
+
     def test_cli_offline_route_denial_and_local_library_recovery(self):
         import io
         from contextlib import redirect_stdout
