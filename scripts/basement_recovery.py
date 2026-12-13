@@ -5,7 +5,7 @@ import argparse
 import json
 from pathlib import Path
 
-from betterinstincts.basement_recovery import BasementRecoveryError, assess
+from betterinstincts.basement_recovery import BasementRecoveryError, assess, assess_reproduction
 
 MAX_INPUT_BYTES = 32_000
 
@@ -17,13 +17,24 @@ def evaluate_file(path: Path) -> dict:
     return assess(json.loads(path.read_text(encoding="utf-8")))
 
 
+def replay_file(path: Path) -> dict:
+    path = Path(path)
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_INPUT_BYTES:
+        raise BasementRecoveryError("REPRODUCTION_FILE_UNSAFE")
+    return assess_reproduction(json.loads(path.read_text(encoding="utf-8")))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--observation", required=True,
-                        help="Explicit, source-tagged JSON observation; no game or profile scanning")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--observation",
+                        help="Explicit, source-tagged JSON observation; no game/profile scanning")
+    source.add_argument("--reproduction",
+                        help="Explicit, three-frame video-replay metadata; no video scanning")
     args = parser.parse_args()
     try:
-        result = evaluate_file(Path(args.observation))
+        result = (evaluate_file(Path(args.observation))
+                  if args.observation else replay_file(Path(args.reproduction)))
     except (BasementRecoveryError, OSError, ValueError, TypeError, KeyError) as exc:
         print(json.dumps({"state": "DIAGNOSTIC_REJECTED", "reason": str(exc)}))
         return 1
