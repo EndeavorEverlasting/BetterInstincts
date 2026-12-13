@@ -1,3 +1,7 @@
+## 2026-12-12 — Qualify Fairy wing carry-proxy exception before native intervention (#394)
+
+Land and validate source-bounded read-only LastException classifier and local executable diagnostic; do not attribute MCCC/BetterInstincts from the alert. Local successor: verify exact installed build, read the full current stack, inspect native EA wing proxy pickup/putdown and May 12, 2026 patch implementation, check colliding mod overrides, perform isolated vanilla/modded/rollback trials on an admitted disposable save, then add only necessary source-proven reversible EA_TUNING/EA_SCRIPT repair. Independently certify queue/wing outcome, package hash and host Atlas #360. No live claim from GitHub CI; preserve separate #387 Satisfaction/Servo and BI-002.
+
 ## 2026-11-29 — Qualify Markov transition evidence
 
 Use the [Markov transition contract](MARKOV_TRANSITION.md) with the existing Bellman/KKT/GP mechanism. Verify a bounded producer using independently observed, disjoint chronological training/holdout counts and scoped current-state evidence; benchmark decision quality and computation before promotion. Preserve all existing history, hard feasibility, player priority and save guards. Native integration and game proof stay under #171 and do not replace BI-002's hunger trial.
