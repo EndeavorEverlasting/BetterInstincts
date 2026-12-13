@@ -15,7 +15,7 @@ from typing import Mapping
 
 SCHEMA = "betterinstincts.bib-build-demonstrations/v1"
 EVENT = "betterinstincts.bib-build-event/v1"
-PATCH = re.compile(r"^[0-9]+(?:\\.[0-9]+){3}$")
+PATCH = re.compile(r"^[0-9]+(?:\.[0-9]+){3}$")
 TOKEN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9:_-]{2,95}$")
 KINDS = frozenset({"CATALOG", "CHOOSE", "PLACE", "UNDO", "REDO", "OUTCOME"})
 ORIGINS = frozenset({"PLAYER", "AGENT", "NATIVE", "UNKNOWN"})
