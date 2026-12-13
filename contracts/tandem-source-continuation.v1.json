@@ -37,12 +37,13 @@
   },
   "validation": {
     "consultation_first": true,
-    "isolated": "python -m unittest tests.test_tandem_source_continuation -v",
+    "isolated": "python -m unittest tests.test_tandem_source_continuation -v (10 focused tests, including CLI subprocesses)",
     "native_required": [
       "python -m scripts.semantic_preflight --consultation contracts/consultations/BI-TANDEM-BOUNDARY-SOURCE-CONTINUATION-20261213.v1.json --operation repo_mutation --file scripts/tandem_source_continuation.py --file tests/test_tandem_source_continuation.py --file contracts/tandem-source-continuation.v1.json --file docs/TANDEM_SOURCE_CONTINUATION.md",
       "python -m scripts.check_ontology --base-ref BASE_SHA",
       "python -m unittest discover -s tests"
     ]
   },
-  "scope": "portable offline policy, separate from exact Sims build, player save and Windows runtime certification"
+  "scope": "portable offline policy, separate from exact Sims build, player save and Windows runtime certification",
+  "cli": "python -m scripts.tandem_source_continuation < private-envelope.json (0 candidate; 20 blocked; 2 invalid; no tool or game effect)"
 }
