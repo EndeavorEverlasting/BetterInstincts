@@ -36,6 +36,30 @@ class HostMenuTests(unittest.TestCase):
         self.assertEqual(plan["steps"][6]["click"], [838, 392])
         self.assertEqual(plan["steps"][7]["gate"], "CONFIRM_PLAY_AFTER_SIM")
 
+    def test_online_host_menu_routes_are_explicit_red_zones(self):
+        import copy
+        import json
+        import tempfile
+        from pathlib import Path
+
+        cfg = load_contract()
+        self.assertIn("OPEN_RUNE_PROFILE", cfg["forbidden_always"])
+        self.assertIn("OPEN_MARKETPLACE", cfg["forbidden_always"])
+        self.assertEqual(cfg["offline_guard"]["canonical_red_zone"],
+                         "contracts/offline-content-boundary.v1.json")
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "mutated-host-menu.json"
+            weakened = copy.deepcopy(cfg)
+            weakened["forbidden_always"].remove("OPEN_RUNE_PROFILE")
+            path.write_text(json.dumps(weakened), encoding="utf-8")
+            with self.assertRaisesRegex(HostMenuError, "OFFLINE_MENU_GUARD_MISSING"):
+                load_contract(path)
+            weakened = copy.deepcopy(cfg)
+            weakened["offline_guard"]["forbid_rune_profile"] = False
+            path.write_text(json.dumps(weakened), encoding="utf-8")
+            with self.assertRaisesRegex(HostMenuError, "OFFLINE_RED_ZONE_CONTRACT_MISSING"):
+                load_contract(path)
+
     def test_from_step_skips_prefix(self):
         plan = plan_journey("reboot", from_step="confirm_play_lablab_lot")
         self.assertEqual(
