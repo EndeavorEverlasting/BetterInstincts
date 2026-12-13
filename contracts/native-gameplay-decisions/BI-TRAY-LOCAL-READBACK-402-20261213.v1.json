@@ -1,0 +1,14 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "id": "BI-TRAY-LOCAL-READBACK-402-20261213",
+  "purpose": "Read-only local lot ZIP-vs-Tray evidence and native Windows shell KnownFolder candidate; no game events, installs or execution authority.",
+  "files": [
+    {
+      "path": "betterinstincts/tray_install_audit.py",
+      "route": "POLICY_ONLY",
+      "reason": "Pure source and user-scoped filesystem-read metadata only. Windows KnownFolder API returns Documents location without changing it. No game process binding or Save/Tray mutations.",
+      "game_effect_claim": "NONE",
+      "successor_issue": 402
+    }
+  ]
+}
