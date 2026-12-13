@@ -71,7 +71,7 @@ def load_contract(path: Path = CONTRACT) -> dict:
         raise HostMenuError("RESUME_MUST_STAY_FORBIDDEN")
     if not {"CONNECT", "CONNECT_ONLINE", "EA_CONNECT", "OPEN_GALLERY",
             "OPEN_RUNE_TAB", "OPEN_RUNE_PROFILE", "OPEN_MARKETPLACE",
-            "OPEN_ONLINE_ACCOUNT"}.issubset(cfg.get("forbidden_always", [])):
+            "OPEN_ONLINE_ACCOUNT", "OPEN_EA_STORE"}.issubset(cfg.get("forbidden_always", [])):
         raise HostMenuError("OFFLINE_MENU_GUARD_MISSING")
     guard = cfg.get("offline_guard") or {}
     if (guard.get("policy") != "STAY_OFFLINE_ONLY"
