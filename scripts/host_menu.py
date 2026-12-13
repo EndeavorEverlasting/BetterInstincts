@@ -69,6 +69,14 @@ def run_journey(
         "from_scene": from_scene,
         "proof_ceiling": "HOST_MENU_CLICK_DISPATCH_NOT_LIVE_CERT",
     }
+    # Defense-in-depth: screen effects cannot inherit online routes from
+    # modified plans, stale source catalogs or generic UI-discovery proposals.
+    from betterinstincts.offline_content_boundary import is_online_red_zone
+    for step in plan.get("steps", []):
+        if (is_online_red_zone(str(step.get("to") or "unknown"),
+                               role=str(step.get("gate") or ""))
+                or is_online_red_zone(str(step.get("id") or "unknown"))):
+            raise GateError("ONLINE_CONTENT_RED_ZONE")
     if plan.get("state") == "HOST_MENU_ALREADY_AT_TERMINAL":
         out["state"] = "ALREADY_AT_TERMINAL"
         out["next"] = plan.get("next")
