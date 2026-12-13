@@ -7,7 +7,7 @@
       "id": "movers-and-shakers-local",
       "name": "Movers & Shakers",
       "discovery": "OPERATOR_SCREENSHOT_LOCAL_MY_LIBRARY",
-      "source_kind": "LOCAL_TRAY",
+      "source_kind": "LOCAL_LIBRARY_VISIBLE",
       "source_url": null,
       "creator": "Maxis",
       "lot_id": "UNVERIFIED_EXACT_BUILD",
