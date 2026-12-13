@@ -76,3 +76,23 @@ def assess(*, shared: dict, consultation_pass: bool, writer_verified: bool,
             "approval_click_permit": None, "source_execution_performed": False,
             "native_game_certified": False, "strangler_capture_stored": False,
             "proof_ceiling": "CANDIDATE_ONLY_REQUIRES_LOCAL_PREFLIGHT_PROVIDER_AND_HOST_PROOF"}
+
+
+def main() -> int:
+    """Bounded JSON-stdin bridge for local agents; never executes game effects."""
+    import json
+    import sys
+    try:
+        raw = sys.stdin.read(65537)
+        if len(raw) > 65536:
+            raise ValueError("PACKET_TOO_LARGE")
+        result = assess(**json.loads(raw))
+        print(json.dumps(result, sort_keys=True))
+        return 0 if result["decision"] == "CONTINUE_BOUNDED_SOURCE_WORK" else 20
+    except (TypeError, ValueError, KeyError):
+        print(json.dumps({"decision": "INVALID_INPUT", "game_effect_permit": None}))
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
