@@ -91,6 +91,22 @@ class PackCapabilityTests(unittest.TestCase):
             report = evaluate_capabilities(FEATURES, ["EP01"], source="PLAYER_REPORTED")
         self.assertTrue(self.by_id(report)["core"]["enabled"])
 
+    def test_machine_policy_preserves_assistance_runtime_separation(self):
+        from pathlib import Path
+        source = Path(__file__).resolve().parents[1] / "contracts" / "bimm-pack-posture.v1.json"
+        policy = json.loads(source.read_text(encoding="utf-8"))
+        self.assertEqual(
+            policy["conversational_guidance"]["default"],
+            "ASSUME_RELEVANT_PACKS_PRESENT_UNLESS_OPERATOR_SAYS_OTHERWISE",
+        )
+        self.assertFalse(policy["conversational_guidance"]["assumption_is_runtime_evidence"])
+        self.assertFalse(policy["runtime_evidence"]["unobserved_means_missing"])
+        self.assertEqual(
+            policy["capabilities"]["core_runtime"],
+            "AVAILABLE_WITH_OR_WITHOUT_OPTIONAL_DLC",
+        )
+        self.assertIn("AUTO_INSTALL_ON_ASSUMPTION", policy["capabilities"]["never"])
+
     def test_cli_unknown_keeps_core_without_paths_or_player_interrogation(self):
         out = io.StringIO()
         with redirect_stdout(out):
