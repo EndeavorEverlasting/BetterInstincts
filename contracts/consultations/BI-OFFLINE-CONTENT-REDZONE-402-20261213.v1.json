@@ -78,7 +78,8 @@
     "contracts/host-menu.v1.json",
     "betterinstincts/host_menu.py",
     "tests/test_host_menu.py",
-    "contracts/offline-lot-candidates.v1.json"
+    "contracts/offline-lot-candidates.v1.json",
+    "scripts/offline_content_boundary.py"
   ],
   "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
   "decision_rationale": "Reuses existing offline host/menu guard and player-first scene/HUD owners; blocks online routing without introducing networking or replacing existing learning, construction or installation policy."
