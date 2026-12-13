@@ -1,0 +1,30 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "files": [
+    {
+      "path": "betterinstincts/lot_artifact_intake.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "Read-only manual inspection of operator-chosen ZIP/Tray/CC files and safe component hashing; no native Sims geometry, tuning or runtime effects.",
+      "game_effect_claim": "NONE"
+    },
+    {
+      "path": "betterinstincts/lot_geometry_adapter.py",
+      "route": "POLICY_ONLY",
+      "reason": "Pure deterministic spatial comparison of supplied coordinate evidence bound to a lot file SHA; cannot control game or independently certify native decoder.",
+      "game_effect_claim": "NONE",
+      "successor_issue": 417
+    },
+    {
+      "path": "betterinstincts/content_workspace.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "Private, profile-scoped, append-only user-file staging outside EA game data and repository paths; no gameplay modification or input.",
+      "game_effect_claim": "NONE"
+    },
+    {
+      "path": "betterinstincts/lot_drive_sync.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "User-consented optional Google Drive transport with remote readback and local quarantine; never installs content in Sims or changes native game mechanics.",
+      "game_effect_claim": "NONE"
+    }
+  ]
+}
