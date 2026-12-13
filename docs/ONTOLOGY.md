@@ -261,3 +261,8 @@ or a merge/gameplay proof. Machine owners remain
 `contracts/production-certification-lifecycle.v1.json` and
 `contracts/operator-desktop-boundary.v1.json`; this interpretation adds
 no desktop effect authority.
+
+
+## Offline content provenance: Gallery is not My Library (#402, 2026-12-13)
+
+The interface's Gallery/Rune tabs denote online account/network possibilities and therefore are a **denied agent navigation class**, even when a historical scene graph or screenshot locates their buttons. My Library is a separate, local content scope requiring fresh local scene proof. Preserve the source modality distinction: public EA Gallery **listing ≠ downloaded creator Tray ≠ verified local Tray ≠ authenticated native installed pack resource ≠ actual placed playable lot**. An agent must never turn a URL or named lot into a claim of on-disk availability, or learn a false native code asset from failed search. Reuse offline local builds first, then independently reviewed creator-distributed ZIPs for operator-controlled import, then construct only under the existing full-lot Library backup and save safety. Machine rule and evidence owner: `contracts/offline-content-boundary.v1.json`; documentation and candidate source states in `docs/OFFLINE_CONTENT_BOUNDARY.md` and `contracts/offline-lot-candidates.v1.json`. No private session screenshots/data in Git.
