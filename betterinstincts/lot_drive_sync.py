@@ -104,6 +104,8 @@ class DrivePort:
               data: bytes | None = None, content_type: str | None = None) -> dict:
         try:
             value = json.loads(self._request(url, method=method, data=data, content_type=content_type))
+        except LotDriveSyncError:
+            raise
         except (ValueError, UnicodeError) as exc:
             raise LotDriveSyncError("DRIVE_JSON_RESPONSE_INVALID") from exc
         if not isinstance(value, dict):
