@@ -60,7 +60,7 @@ class OfflineContentBoundaryTests(unittest.TestCase):
                        "rune_tab", "rune_profile", "live.top_gallery",
                        "gallery.online_tab", "gallery.rune_profile_tab",
                        "rune.friend", "account.online",
-                       "ea.online_login", "marketplace.purchase"):
+                       "ea.online_login", "marketplace.purchase", "Gallery", "Rune", "EA Gallery"):
             with self.subTest(target=target):
                 result = assess_navigation(target, local_library_verified=True)
                 self.assertEqual(result["state"], "DENY_ONLINE_RED_ZONE")
@@ -176,6 +176,8 @@ class OfflineContentBoundaryTests(unittest.TestCase):
                         creator_permission=False))["state"], "EXTERNAL_TRAY_UNVERIFIED")
         self.assertEqual(assess_lot_source(source("LOCAL_TRAY",
                         exact_game_build=None))["state"], "LOCAL_LOT_UNVERIFIED")
+        self.assertEqual(assess_lot_source(source("LOCAL_LIBRARY_VISIBLE"))["state"],
+                         "LOCAL_LIBRARY_VISUALLY_OBSERVED_NOT_ASSET_VERIFIED")
         with self.assertRaisesRegex(OfflineContentError, "UNKNOWN_LOT_SOURCE"):
             assess_lot_source(source("EA_GALLERY_DIRECT"))
 
