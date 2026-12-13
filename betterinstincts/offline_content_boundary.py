@@ -143,13 +143,21 @@ def inspect_tray_archive(path: Path, *, cfg: Mapping | None = None) -> dict:
             for entry in entries:
                 raw_name = entry.filename
                 name = PurePosixPath(raw_name)
-                if (entry.is_dir() or name.is_absolute() or "\\" in raw_name or
+                is_directory = entry.is_dir()
+                # A ZIP may contain explicit harmless folder records (Lot/).
+                # Validate them first, then skip their zero-byte payloads.
+                components = raw_name.split("/")
+                if is_directory and components[-1] == "":
+                    components = components[:-1]
+                if (not components or name.is_absolute() or "\\" in raw_name or
                         ":" in raw_name or not name.name or
-                        any(piece in {"", ".", ".."} for piece in raw_name.split("/"))):
+                        any(piece in {"", ".", ".."} for piece in components)):
                     raise OfflineContentError("ARCHIVE_MEMBER_PATH_UNSAFE")
                 mode = entry.external_attr >> 16
                 if stat.S_IFMT(mode) == stat.S_IFLNK:
                     raise OfflineContentError("ARCHIVE_SYMLINK_DENIED")
+                if is_directory:
+                    continue
                 extension = name.suffix.casefold()
                 if extension not in (
                     set(bound["allowed_lot_extensions"]) |
