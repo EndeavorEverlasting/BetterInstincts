@@ -23,6 +23,13 @@
       "reason": "Read-only fixed HUD target mapping classifies online destinations forbidden and maintains deny receipts, without SendInput or automatic game control.",
       "game_effect_claim": "NONE",
       "autonomy_runtime": false
+    },
+    {
+      "path": "betterinstincts/host_menu.py",
+      "route": "HOST_LAB_ONLY",
+      "reason": "Strengthens existing offline host-menu source contract validation; no direct SendInput, account interaction or game action is invoked.",
+      "game_effect_claim": "NONE",
+      "autonomy_runtime": false
     }
   ]
 }
