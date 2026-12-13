@@ -107,5 +107,96 @@ class BasementRecoveryTests(unittest.TestCase):
             br.assess(item)
 
 
+
+class BasementBlockClusterVideoTests(unittest.TestCase):
+    """Replay user-visible evidence, not an EA native engine snapshot."""
+
+    def clip(self):
+        import json
+        from pathlib import Path
+        return json.loads(
+            (Path(__file__).parent / "fixtures" / "basement_block_cluster_case_412.json")
+            .read_text(encoding="utf-8")
+        )
+
+    def test_exact_recorded_rejection_delete_retry(self):
+        out = br.assess_reproduction(self.clip())
+        self.assertEqual(out["status"], "OBSERVED_BEFORE_AFTER_MANUAL_REPRODUCTION")
+        self.assertEqual([e["kind"] for e in out["events"]],
+                         ["WALL_PLACEMENT_REJECTED", "NEIGHBOR_SEGMENT_REMOVED",
+                          "WALL_PRESENT_AFTER_RETRY"])
+        self.assertEqual(out["same_grid_segment"], "OPERATOR_REPORTED_NOT_GEOMETRY_CALIBRATED")
+        self.assertEqual(out["root_cause"], "UNKNOWN_EA_BLOCK_CLUSTER_CLASSIFICATION")
+        self.assertFalse(out["native_game_fix"])
+        self.assertFalse(out["room_floor_stair_certified"])
+        self.assertFalse(out["game_input_authorized"])
+        self.assertFalse(out["level_change_allowed"])
+
+    def test_missing_delete_cannot_prove_causal_replay(self):
+        case = self.clip()
+        case["events"].pop(1)
+        with self.assertRaisesRegex(br.BasementRecoveryError, "REPRO_EVENTS_INCOMPLETE"):
+            br.assess_reproduction(case)
+
+    def test_same_spot_claim_stays_uncertified(self):
+        case = self.clip()
+        case["same_target_operator_claimed"] = False
+        out = br.assess_reproduction(case)
+        self.assertEqual(out["same_grid_segment"], "NOT_ESTABLISHED")
+
+    def test_reversed_order_is_rejected(self):
+        case = self.clip()
+        case["events"][1], case["events"][2] = case["events"][2], case["events"][1]
+        with self.assertRaisesRegex(br.BasementRecoveryError, "REPRO_EVENT_ORDER_INVALID"):
+            br.assess_reproduction(case)
+
+    def test_nonmonotonic_timestamps_are_rejected(self):
+        case = self.clip()
+        case["events"][2]["at_ms"] = 15000
+        with self.assertRaisesRegex(br.BasementRecoveryError, "REPRO_TIME_ORDER_INVALID"):
+            br.assess_reproduction(case)
+
+    def test_wrong_failure_string_does_not_count(self):
+        case = self.clip()
+        case["events"][0]["error"] = "Action not possible here"
+        with self.assertRaisesRegex(br.BasementRecoveryError, "REPRO_EXACT_ERROR_MISSING"):
+            br.assess_reproduction(case)
+
+    def test_evidence_requires_actual_video_frames_not_self_report(self):
+        case = self.clip()
+        case["events"][2]["source"] = "OPERATOR_REPORTED"
+        with self.assertRaisesRegex(br.BasementRecoveryError, "REPRO_VIDEO_SOURCE_REQUIRED"):
+            br.assess_reproduction(case)
+
+    def test_reject_public_leak_of_private_source_url(self):
+        case = self.clip()
+        case["capture_provenance"]["raw_source_urls"] = "https://drive.google.com/file/d/foo"
+        with self.assertRaisesRegex(br.BasementRecoveryError, "REPRO_RAW_LINK_EXPOSURE"):
+            br.assess_reproduction(case)
+
+    def test_do_not_self_certify_unsupported_grid_coordinates(self):
+        case = self.clip()
+        case["capture_provenance"]["exact_grid_coordinates"] = "(4,6)"
+        with self.assertRaisesRegex(br.BasementRecoveryError, "REPRO_GRID_CANNOT_SELF_CERTIFY"):
+            br.assess_reproduction(case)
+
+    def test_other_floor_does_not_satisfy_same_story_proof(self):
+        case = self.clip()
+        case["story"] = "FLOOR_1"
+        with self.assertRaisesRegex(br.BasementRecoveryError, "REPRO_EXISTING_BASEMENT_REQUIRED"):
+            br.assess_reproduction(case)
+
+    def test_invalid_capture_ref_denied(self):
+        case = self.clip()
+        case["events"][0]["capture_ref"] = "../../private"
+        with self.assertRaisesRegex(br.BasementRecoveryError, "REPRO_CAPTURE_REFERENCE_INVALID"):
+            br.assess_reproduction(case)
+
+    def test_unknown_error_cannot_be_certified_as_block_cluster(self):
+        case = self.clip()
+        del case["events"][0]["error"]
+        with self.assertRaisesRegex(br.BasementRecoveryError, "REPRO_EXACT_ERROR_MISSING"):
+            br.assess_reproduction(case)
+
 if __name__ == "__main__":
     unittest.main()
