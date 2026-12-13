@@ -129,6 +129,35 @@ class OfflineContentBoundaryTests(unittest.TestCase):
             self.assertEqual(p.read_bytes(), before)
             self.assertEqual(sorted(x.name for x in Path(td).iterdir()), ["candidate.zip"])
 
+    def test_explicit_safe_directory_entries_are_read_only(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "nested_creator_lot.zip"
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr("Lot/", b"")
+                archive.writestr("Lot/a.trayitem", b"lot metadata")
+                archive.writestr("Lot/a.blueprint", b"lot footprint")
+                archive.writestr("Lot/a.bpi", b"lot data")
+            before = path.read_bytes()
+            receipt = inspect_tray_archive(path)
+            self.assertEqual(receipt["state"], "OFFLINE_TRAY_STRUCTURE_VERIFIED")
+            self.assertEqual(len(receipt["contents"]), 3)
+            self.assertFalse(receipt["import_allowed"])
+            self.assertEqual(path.read_bytes(), before)
+            self.assertEqual([p.name for p in Path(td).iterdir()], ["nested_creator_lot.zip"])
+
+    def test_unsafe_explicit_directory_entries_still_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            for i, directory in enumerate(("../outside/", "bad//folder/", "C:/root/")):
+                path = Path(td) / ("bad_directory_%s.zip" % i)
+                with zipfile.ZipFile(path, "w") as archive:
+                    archive.writestr(directory, b"")
+                    archive.writestr("lot.trayitem", b"metadata")
+                    archive.writestr("lot.blueprint", b"footprint")
+                    archive.writestr("lot.bpi", b"lot data")
+                with self.subTest(directory=directory):
+                    with self.assertRaisesRegex(OfflineContentError, "PATH_UNSAFE"):
+                        inspect_tray_archive(path)
+
     def test_zip_slip_scripts_custom_content_and_missing_lot_fail(self):
         cases = [
             (("../save.trayitem", "normal.blueprint", "normal.bpi"), "PATH_UNSAFE"),
