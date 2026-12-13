@@ -72,7 +72,13 @@
     "docs/AGENT_OPERATING_RULES.md",
     "docs/DOCTRINE.md",
     "docs/LEDGER.md",
-    "docs/ROADMAP.md"
+    "docs/ROADMAP.md",
+    "AGENTS.md",
+    "docs/ONTOLOGY.md",
+    "contracts/host-menu.v1.json",
+    "betterinstincts/host_menu.py",
+    "tests/test_host_menu.py",
+    "contracts/offline-lot-candidates.v1.json"
   ],
   "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
   "decision_rationale": "Reuses existing offline host/menu guard and player-first scene/HUD owners; blocks online routing without introducing networking or replacing existing learning, construction or installation policy."
