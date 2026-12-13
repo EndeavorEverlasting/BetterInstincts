@@ -80,6 +80,39 @@ class OfflineContentBoundaryTests(unittest.TestCase):
                 self.assertFalse(decision["execute_allowed"])
                 self.assertFalse(decision["network_allowed"])
 
+    def test_online_role_cannot_be_laundered_through_local_library(self):
+        for role in ("OPEN_RUNE_PROFILE", "OPEN_RUNE_TAB", "OPEN_ONLINE_ACCOUNT",
+                     "OPEN_EA_STORE", "OPEN_GALLERY_COMMUNITY"):
+            with self.subTest(role=role):
+                result = assess_navigation("library.home", role=role,
+                                           local_library_verified=True)
+                self.assertEqual(result["state"], "DENY_ONLINE_RED_ZONE")
+                self.assertFalse(result["execute_allowed"])
+
+    def test_local_alias_casefold_requires_fresh_proof(self):
+        for alias in (" Library.Home ", "LIBRARY_HOME", " gallery.my_library_search_field "):
+            result = assess_navigation(alias)
+            self.assertEqual(result["state"], "LOCAL_LIBRARY_REQUIRES_FRESH_PROOF")
+            self.assertTrue(result["blocked"])
+        self.assertFalse(assess_navigation(" Library.Home ",
+                                          local_library_verified=True)["blocked"])
+
+    def test_contract_rejects_local_online_alias_collision(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg = load_contract()
+            p = Path(td) / "bad.json"
+            cfg["local_scenes"].append("gallery_home")
+            p.write_text(json.dumps(cfg), encoding="utf-8")
+            with self.assertRaisesRegex(OfflineContentError, "ALIAS_CONFLICT"):
+                load_contract(p)
+
+    def test_seeded_ea_store_cannot_be_attested_as_safe_click(self):
+        self.assertTrue(is_forbidden_target("live.top_ea_store"))
+        ledger = ensure_seeded_ledger(empty_ledger())
+        with self.assertRaises(FixedUiClickMapError):
+            record_click_attempt(ledger, target_id="live.top_ea_store",
+                                 client_xy=[1530, 22], classification="HIT")
+
     def test_role_attested_online_target_is_denied_not_text_search(self):
         self.assertTrue(is_online_red_zone("new-profile-control", role="OPEN_RUNE_PROFILE"))
         self.assertTrue(is_online_red_zone(""))
@@ -157,6 +190,33 @@ class OfflineContentBoundaryTests(unittest.TestCase):
                 with self.subTest(directory=directory):
                     with self.assertRaisesRegex(OfflineContentError, "PATH_UNSAFE"):
                         inspect_tray_archive(path)
+
+    def test_nonempty_explicit_directory_record_is_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "bad-folder.zip"
+            with zipfile.ZipFile(p, "w") as archive:
+                archive.writestr("Lot/", b"unexpected data")
+                archive.writestr("Lot/l.trayitem", b"1")
+                archive.writestr("Lot/l.blueprint", b"2")
+                archive.writestr("Lot/l.bpi", b"3")
+            with self.assertRaisesRegex(OfflineContentError, "UNSAFE_DIRECTORY_RECORD"):
+                inspect_tray_archive(p)
+
+    def test_archive_byte_buffer_is_read_exactly_once(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "stable.zip"
+            bundle(p)
+            original_read = Path.read_bytes
+            seen = []
+            def spy(path):
+                if path == p:
+                    seen.append(str(path))
+                return original_read(path)
+            with patch.object(Path, "read_bytes", new=spy):
+                result = inspect_tray_archive(p)
+            self.assertEqual(result["state"], "OFFLINE_TRAY_STRUCTURE_VERIFIED")
+            self.assertEqual(len(seen), 1)
 
     def test_zip_slip_scripts_custom_content_and_missing_lot_fail(self):
         cases = [
