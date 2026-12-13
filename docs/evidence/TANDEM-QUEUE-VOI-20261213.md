@@ -9,7 +9,7 @@ Source: two operator-provided private screenshots in the 2026-12-13 ChatGPT conv
 
 ## Learning / certification projection
 
-- **Operator-stated threshold:** strictly more than three measured active Sim seconds of transit ⇒ review task/teleport alternation; three seconds exactly does **not** trigger it. This is a policy hypothesis until calibrated route evidence and game-native tests exist.
+- **Operator-stated threshold:** strictly more than three measured seconds of transit in an explicitly calibrated WALL_SECONDS or ACTIVE_SIM_SECONDS clock basis ⇒ review task/teleport alternation; three seconds exactly does **not** trigger it, and mixed clock bases HOLD. This is a policy hypothesis until calibrated route evidence and game-native tests exist.
 - **Observation versus control:** the operator's icons demonstrate an intended interaction pattern; they do not independently establish a native queue hook, path-time measurement, or permission to manipulate a Sims save.
 - **Approval:** an existing provider prompt is *not* a new standing grant to auto-click every Allow action. Known commands may use exact, already authorized provider permissions only; sensitive/unknown requests remain operator decisions.
 - **Prior workload:** BetterInstincts #348 records a cancellation of the historical LabLab run. A completed funds HUD is a witnessed milestone, not a warrant to replay cancelled tasks.
