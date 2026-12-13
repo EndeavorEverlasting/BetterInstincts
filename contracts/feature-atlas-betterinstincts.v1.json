@@ -110,6 +110,12 @@
       "owner": "scripts/lot_content_gui.py",
       "stage": "SOURCE_PROTOTYPE_NOT_WINDOWS_CERTIFIED",
       "capability": "Operator-controlled Tk file dialog, native Tray metadata preview, explicit private profile staging; no game or Drive effects."
+    },
+    {
+      "id": "native-lot-architecture-decoder",
+      "owner": "native_lot_decoder/Program.cs + betterinstincts/native_lot_bridge.py",
+      "stage": "SOURCE_CANDIDATE_PYTHON_MOCK_TESTED_CSHARP_UNCOMPILED",
+      "capability": "Pinned MIT LlamaLogic.Architecture 1.0.0 exposes actual pool/room block types, HasFloor, levels/elevations and X/Z segment coordinates; requires .NET SDK and actual original on Windows host."
     }
   ],
   "critical_proof_dimensions": [
