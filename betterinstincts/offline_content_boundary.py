@@ -6,6 +6,7 @@ The caller must independently verify any actual Windows/Sims host effects.
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import re
 import stat
@@ -31,6 +32,12 @@ REQUIRED_LOCAL_CONTROLS = frozenset({
     "gallery.my_library_search_field", "gallery.my_library_search_clear",
 })
 REQUIRED_PREFIXES = frozenset({"online.", "rune.", "account.", "marketplace.", "ea."})
+REQUIRED_RED_ROLES = frozenset({
+    "open_gallery", "open_online_gallery", "open_gallery_community",
+    "open_marketplace", "open_rune", "open_rune_tab", "open_rune_profile",
+    "ea_connect", "connect", "connect_online", "online_login",
+    "open_online_account", "open_store", "open_online_store", "open_ea_store",
+})
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 
 
@@ -58,10 +65,17 @@ def load_contract(path: Path = CONTRACT) -> dict:
         ("red_zone_controls", REQUIRED_RED_CONTROLS),
         ("local_controls", REQUIRED_LOCAL_CONTROLS),
         ("red_zone_prefixes", REQUIRED_PREFIXES),
+        ("red_zone_roles", REQUIRED_RED_ROLES),
     ):
         raw = cfg.get(name)
-        if not isinstance(raw, list) or not required.issubset(set(raw)):
+        if (not isinstance(raw, list) or not all(isinstance(x, str) for x in raw)
+                or not required.issubset(set(raw))):
             raise OfflineContentError("OFFLINE_ROUTING_COVERAGE_LOST:" + name)
+    local = {s.strip().casefold() for s in cfg["local_scenes"] + cfg["local_controls"]}
+    red = {s.strip().casefold() for s in cfg["red_zone_scenes"] + cfg["red_zone_controls"]}
+    prefixes = tuple(s.strip().casefold() for s in cfg["red_zone_prefixes"])
+    if local & red or any(item.startswith(prefixes) for item in local):
+        raise OfflineContentError("OFFLINE_RED_LOCAL_ALIAS_CONFLICT")
     limits = cfg.get("archive")
     if not isinstance(limits, dict):
         raise OfflineContentError("OFFLINE_ARCHIVE_POLICY_MISSING")
@@ -89,20 +103,22 @@ def load_contract(path: Path = CONTRACT) -> dict:
 
 def is_online_red_zone(target_id: str, *, role: str = "",
                        cfg: Mapping | None = None) -> bool:
-    """Classify typed scene/control IDs, NEVER arbitrary lot names or search text."""
+    """Deny online roles before local IDs; never interpret raw lot search text."""
     cfg = cfg if cfg is not None else load_contract()
     if not isinstance(target_id, str) or not target_id.strip():
         return True
     target = target_id.strip().casefold()
-    if target in set(cfg["local_controls"]) | set(cfg["local_scenes"]):
-        return False
+    action = role.strip().casefold() if isinstance(role, str) else ""
+    # Caller-supplied role is evidence about the effect; it overrides a
+    # misleading benign/local target ID. No online effect may use a local alias.
+    if action in cfg["red_zone_roles"]:
+        return True
     if (target in cfg["red_zone_scenes"] or target in cfg["red_zone_controls"]
             or any(target.startswith(prefix) for prefix in cfg["red_zone_prefixes"])):
         return True
-    return role.strip().casefold() in {
-        "open_gallery", "open_online_gallery", "open_marketplace",
-        "open_rune", "open_rune_profile", "ea_connect", "online_login",
-    }
+    if target in cfg["local_controls"] or target in cfg["local_scenes"]:
+        return False
+    return False
 
 
 def assess_navigation(target_id: str, *, local_library_verified: bool = False,
@@ -113,14 +129,14 @@ def assess_navigation(target_id: str, *, local_library_verified: bool = False,
         return {"state": "DENY_ONLINE_RED_ZONE", "blocked": True,
                 "reason": "ONLINE_CONTENT_RED_ZONE", "execute_allowed": False,
                 "network_allowed": False}
-    if target_id in set(cfg["local_scenes"]) | set(cfg["local_controls"]):
+    normalized = target_id.strip().casefold()
+    if normalized in set(cfg["local_scenes"]) | set(cfg["local_controls"]):
         return {"state": "LOCAL_LIBRARY_ADVISORY_ONLY" if local_library_verified
                 else "LOCAL_LIBRARY_REQUIRES_FRESH_PROOF",
                 "blocked": not local_library_verified, "execute_allowed": False,
                 "network_allowed": False}
     return {"state": "NO_ONLINE_CLASSIFICATION_NOT_A_PERMIT",
             "blocked": False, "execute_allowed": False, "network_allowed": False}
-
 
 def inspect_tray_archive(path: Path, *, cfg: Mapping | None = None) -> dict:
     """Read only a manually supplied archive; NEVER extract/write game directories."""
@@ -131,12 +147,17 @@ def inspect_tray_archive(path: Path, *, cfg: Mapping | None = None) -> dict:
             or path.suffix.lower() != ".zip"
             or path.stat().st_size > bound["max_file_bytes"]):
         raise OfflineContentError("ARCHIVE_PATH_OR_SIZE_UNSAFE")
+    # Inspect and hash one bounded immutable byte buffer so an archive replaced
+    # mid-inspection cannot produce a receipt mixing two file revisions.
+    raw = path.read_bytes()
+    if len(raw) > bound["max_file_bytes"]:
+        raise OfflineContentError("ARCHIVE_PATH_OR_SIZE_UNSAFE")
     artifacts = []
     seen = set()
     total = 0
     counts = {ext: 0 for ext in bound["required_lot_extensions"]}
     try:
-        with zipfile.ZipFile(path, "r") as archive:
+        with zipfile.ZipFile(io.BytesIO(raw), "r") as archive:
             entries = archive.infolist()
             if not entries or len(entries) > bound["max_members"]:
                 raise OfflineContentError("ARCHIVE_MEMBER_COUNT_INVALID")
@@ -157,6 +178,8 @@ def inspect_tray_archive(path: Path, *, cfg: Mapping | None = None) -> dict:
                 if stat.S_IFMT(mode) == stat.S_IFLNK:
                     raise OfflineContentError("ARCHIVE_SYMLINK_DENIED")
                 if is_directory:
+                    if entry.file_size != 0 or entry.flag_bits & 1:
+                        raise OfflineContentError("ARCHIVE_UNSAFE_DIRECTORY_RECORD")
                     continue
                 extension = name.suffix.casefold()
                 if extension not in (
@@ -192,7 +215,7 @@ def inspect_tray_archive(path: Path, *, cfg: Mapping | None = None) -> dict:
         raise OfflineContentError("ARCHIVE_NOT_SINGLE_COMPLETE_LOT")
     return {
         "state": "OFFLINE_TRAY_STRUCTURE_VERIFIED",
-        "archive_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "archive_sha256": hashlib.sha256(raw).hexdigest(),
         "contents": artifacts, "lot_component_counts": counts,
         "execute_allowed": False, "import_allowed": False,
         "network_allowed": False, "game_compatibility_proved": False,
