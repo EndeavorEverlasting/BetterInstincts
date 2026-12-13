@@ -1,0 +1,137 @@
+{
+  "schema": "betterinstincts.local-agent-handoff/v1",
+  "id": "BI-FAIRY-WING-ELEVENTH-20261212",
+  "requested_workflow": "MoonWake /eleventh-gear — local native Fairy wing carry-proxy exception source triage, repair only if proved, and live certification",
+  "status": "GITHUB_SOURCE_PREPARED_NOT_LOCAL_AGENT_ACKNOWLEDGED",
+  "parent_goal": "Use the user-supplied paused Sims 4 screenshot as incident evidence, trace si_SatisfyConstraint_Fairy/object_CarryWingProxy/NoneType.attach_interaction through actual installed native EA patch and mod overrides, repair only the proven native source defect, independently certify absence/recovery on disposable local game without destructive game/save changes, and preserve existing BetterInstincts work and Strangler graduation. Do not shift focus to unrelated Satisfaction/Servo functionality.",
+  "current_evidence": {
+    "captured_surface": "USER_SUPPLIED_SIM_GAME_SCREENSHOT_20261212",
+    "observed_text": [
+      "Possible Cause: satisfy_constraint_interaction",
+      "si_SatisfyConstraint_Fairy on object_CarryWingProxy",
+      "AttributeError: 'NoneType' object has no attribute 'attach_interaction'"
+    ],
+    "unverified": [
+      "full_native_lastException_stack",
+      "exact_installed_sims_build",
+      "Enchanted_by_Nature_installation",
+      "Mods_installed_source",
+      "true_error_origin",
+      "live_reproduction",
+      "game_patch_effect"
+    ],
+    "upstream_ea_source": "https://www.ea.com/games/the-sims/the-sims-4/news/update-5-12-2026",
+    "upstream_changes": [
+      "putdown checks proxy wing object during pickup",
+      "CARRY_CANCEL_AOP pickup interaction bucket reordering",
+      "FairySatisfyConstraintSuperInteraction owning_interactions fallback on cancel failure"
+    ],
+    "mccc_guidance": "https://deaderpool-mccc.com/troubleshooting",
+    "source_attribution": "UNKNOWN_EA_OR_MOD_OR_CONFLICT",
+    "related_git": {
+      "issue": 394,
+      "feature_atlas": 360,
+      "strangler": 350,
+      "other_parent_issue": 387,
+      "other_parent_pr": 388
+    }
+  },
+  "repo": "EndeavorEverlasting/BetterInstincts",
+  "source_main_sha": "ec4636f2971e95b0025ba23efbdd45495a66db20",
+  "feature_branch": "fix/fairy-wing-proxy-native-exception-20261212",
+  "authorship": {
+    "surface": "ChatGPT web",
+    "model": "GPT-6",
+    "effort": "UNKNOWN_PROVIDER_UNAVAILABLE",
+    "token_usage": "UNKNOWN_NOT_METERED",
+    "acceptance_metric": "NOT_QUANTIFIABLE_UNTIL_NATIVE_PROOF"
+  },
+  "source_files": {
+    "consultation": "contracts/consultations/BI-FAIRY-WING-NATIVE-EXCEPTION-20261212.v1.json",
+    "native_gameplay_decision": "contracts/native-gameplay-decisions/BI-FAIRY-WING-EXCEPTION-20261212.v1.json",
+    "policy": "betterinstincts/fairy_wing_exception.py",
+    "cli": "scripts/fairy_wing_exception.py",
+    "tests": "tests/test_fairy_wing_exception.py",
+    "contract": "contracts/fairy-wing-exception.v1.json",
+    "docs": "docs/FAIRY_WING_EXCEPTION.md",
+    "ledger": "docs/LEDGER.md",
+    "roadmap": "docs/ROADMAP.md"
+  },
+  "owner_boundary": {
+    "existing_codex_steward_claude_labor": "Native listener under MoonWake #979 is separate; never create replacement supervisor or steal current Claude session/branch.",
+    "betterinstincts_satisfaction_servo": "Issue #387 / PR #388 remain independent, draft, unmerged; do not rebase or merge from this incident.",
+    "eleventh_gear": "MoonWake main is not live Eleventh Gear by assumption. Candidate cumulative PR #1169 and Stage 11 PR #1177 are both draft/open at current provider inspection. Resolve actual installed walker; current native Eighth floor remains; keep 11-stage candidate proof dimensions separate."
+  },
+  "first_executable_step": "Recover existing local Windows game/process and current worktree owner WITHOUT touching gameplay. Read the current unnumbered LastException log and sanitized native exception context while game remains paused. Then fetch and isolate the branch for offline tests and exact-patch source inspection. No operator click, reset or protected save write requested.",
+  "commands": [
+    "git status --short --branch",
+    "git worktree list --porcelain",
+    "git fetch origin",
+    "git show origin/fix/fairy-wing-proxy-native-exception-20261212:plans/active/BI-FAIRY-WING-ELEVENTH-20261212.handoff.v1.json",
+    "git worktree add --detach ../BetterInstincts-fairy-wing-394 origin/fix/fairy-wing-proxy-native-exception-20261212  # choose an unoccupied path only after checking writers",
+    "cd ../BetterInstincts-fairy-wing-394",
+    "git rev-parse HEAD",
+    "python -m scripts.semantic_preflight --consultation contracts/consultations/BI-FAIRY-WING-NATIVE-EXCEPTION-20261212.v1.json --operation repo_mutation --file betterinstincts/fairy_wing_exception.py",
+    "python -m unittest tests.test_fairy_wing_exception -v",
+    "python -m scripts.check_native_gameplay_authority --base-ref ec4636f2971e95b0025ba23efbdd45495a66db20",
+    "python -m scripts.check_human_sovereignty --json",
+    "python -m scripts.check_peripheral_boundary",
+    "python -m unittest discover -s tests -v",
+    "python -m scripts.fairy_wing_exception --report <verified-explicit-current-LastException-path>  # READ ONLY; no auto-log search or upload"
+  ],
+  "native_work_order": [
+    "1. Preserve paused game and original error evidence. Identify current exact EA game build, platform, Enchanted by Nature DLC, actually loaded Mods/CC and relevant timestamps. Do not assume the build from a patch note or MCCC webpage.",
+    "2. Read full LastException stack locally and classify with deterministic CLI. Validate that the current log actually matches screenshot and retrieve native module frames/owner; store private raw trace outside public Git with immutable/archive protection.",
+    "3. Perform read-only exact-build EA source/TGI inspection for FairySatisfyConstraintSuperInteraction, wing proxy, pickup/putdown ownership, CARRY_CANCEL_AOP, source_interaction, owning_interactions. Compare against EA May 12 2026 vendor notes and currently installed source; record actual signatures and presence of fixes.",
+    "4. Inspect candidate mod overrides/TGI collisions and source provenance; do not guess MCCC or BetterInstincts cause. Identify reversible isolated mod profiles and existing disposable lab save admission. Reproduce vanilla first if materially needed, without touching user's continuation save.",
+    "5. If native defect is demonstrated and not already corrected by installed patch, use verified reversible EA_TUNING or exact-build EA_SCRIPT only; preserve player queue, packet provenance, one source owner and no global desktop clicker/auto-try. No catch-and-ignore AttributeError.",
+    "6. Independent baseline vs modified vs disabled-rollback on an admitted disposable game: verify full wing carry-proxy interaction, posture, canceled/owning interactions, no recurring exception, no stuck queue, no unexpected player interruption. Record exact patch/source references and tested package SHA.",
+    "7. Execute source tests/compile and independent code review, publish scoped PR updates and merge only when governance/source gates qualify. Verify exact-head checks and default branch readback. Update issue #394, Feature Atlas #360 only with host evidence and Strangler #350 with measured recurrence dividend. Distinguish tested policy vs native game fix.",
+    "8. Complete all cumulative candidate Eleven Gear review/proof stages including stage 11 authored model/effort, actual token use if metered, intent-vs-accepted outcome, qualified handoff and local-agent acknowledgement. No numerical yield ratio with missing tokens/outcome evidence."
+  ],
+  "positive_tests": [
+    "Exact screenshot signature classified, without publishing object pointer",
+    "XML escaped quotes recognized",
+    "Locally provided 4-part build remains unverified label until actual host readback",
+    "Read-only lastException current file classified without private paths",
+    "Real native patch shows expected proxy ownership behavior and reproducible corrected gameplay on disposable save before live acceptance"
+  ],
+  "negative_tests": [
+    "Unrelated MCCC LastException notice does not imply this defect",
+    "Other NoneType.attach_interaction exception not joined across multiple log frames",
+    "Absence of exact SI/object/error gives no scoped replay hold",
+    "Wrong/stale patch, missing pack or unknown mod override leads to read-only source gate, never guessed modification",
+    "Human player owns interaction; game effect denied/yield, no auto-click, no forced save",
+    "Unknown prior gameplay side effect yields readback and no blind reattempt",
+    "No raw LastException, screenshot or private Windows path committed or printed",
+    "Mod-free vanilla error distinguishes vendor bug from override; disabled test mod rollback proves restored baseline"
+  ],
+  "protected_scope": [
+    "No changes to original user Saves, game install or Mods outside an admitted disposable test profile",
+    "Do not disable MCCC or other mods automatically",
+    "No EA Connect or unsolicited game/account settings changes",
+    "Do not interrupt Codex/Claude native listener, current Sims game, or separate #388 feature writer",
+    "No fabricated native APIs or certification"
+  ],
+  "report_dimensions": [
+    "CHANGED",
+    "PROVED",
+    "NEXT",
+    "source_commit_sha",
+    "issue_pr_state",
+    "tests_and_CI_actual",
+    "game_build_native_source",
+    "installed_package_hash",
+    "independent_review",
+    "original_lastException_signature",
+    "mod_override_evidence",
+    "disposable_A_B_rollback",
+    "live_game_recovery",
+    "feature_atlas_host_cell",
+    "model_effort_source",
+    "tokens_metered_or_UNKNOWN",
+    "local_agent_read_ack"
+  ],
+  "proof_ceiling": "OFFLINE_SOURCE_DIAGNOSTIC_ONLY_UNTIL_LOCAL_EA_SOURCE_AND_WINDOWS_SIM_CERT",
+  "next_boundary": "LOCAL_EA_EVIDENCE_REQUIRED"
+}
