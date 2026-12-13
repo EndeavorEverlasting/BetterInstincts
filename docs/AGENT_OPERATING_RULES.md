@@ -15,6 +15,12 @@ At runtime, separate that conversational hypothesis from observed Sims pack stat
 ## Parent objective
 Community-native Sims 4 autonomy: needs, income, careers, personality. Player always first; offline prototypes are not playable mods.
 
+## Custom content refresh governance — BIMM #410
+
+The canonical brand is **BetterInstincts Mod Manager (BIMM)**. New Tray lots/rooms/households, .package custom content/gameplay mods and .ts4script files may need a complete game-process restart after an external import, but confirm import/visibility before recommending one; an in-game main-menu return is **not** a process restart. The player's new pool gym appeared after restarting; a separate red-line visual defect cleared without restart. Do not claim either result is universal.
+
+Use `contracts/bimm-content-refresh.v1.json` and pure `betterinstincts/bimm_content_refresh.py` status evaluation. Restart is **not** granted by mere inactivity or a claimed save: require explicit opt-in, independently observed persistent save/current revision, fresh exact game PID, safe scene, ≥15s trusted desktop-wide inactivity with dual probes, no voice/operator activity, exclusive interop ownership and reconciled effects, **plus separate approved host restart authority**. Unknown facts defer; no background service, forced kill, user-save edits, foreign content overwrite or repeated restarts. Existing BIMM, `workflow_interop`, local launch and save owners remain authoritative. No in-game restart claim without observed Windows/macOS proof (#360/#171).
+
 ## Mandatory preflight
 Refresh HEAD/PRs/game; declare host, scope, collisions, tests and proof. Resolve Moonwake P-IDs.
 

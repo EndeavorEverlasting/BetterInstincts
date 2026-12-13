@@ -17,6 +17,24 @@ def main(argv=None):
     capabilities = sub.add_parser("capabilities", help="Read-only optional DLC status; never blocks the base game")
     capabilities.add_argument("--feature", action="append", default=[], help="feature_id=EP01,GP02; omit packs for base-only")
     capabilities.add_argument("--confirm-no-packs", action="store_true", help="Explicitly attest zero enabled packs; omission means UNKNOWN")
+    refresh_plan = sub.add_parser("refresh-plan", help="Read-only custom-content loading/restart guidance; never closes the game")
+    refresh_plan.add_argument("--kind", help="Known kind (TRAY_LOT, TRAY_ROOM, PACKAGE_CC, SCRIPT_MOD, etc.)")
+    refresh_plan.add_argument("--asset-name", help="Filename-only hint; a ZIP is not automatically classified")
+    refresh_plan.add_argument("--import-complete", action="store_true", help="Caller-reported complete import")
+    refresh_plan.add_argument("--game-running", choices=("yes", "no", "unknown"), default="unknown")
+    refresh_plan.add_argument("--visible", choices=("yes", "no", "unknown"), default="unknown")
+    refresh_plan.add_argument("--main-menu-retry", action="store_true")
+    refresh_plan.add_argument("--full-process-restart-attempted", action="store_true")
+    refresh_plan.add_argument("--save-state", default="UNKNOWN",
+                              choices=("UNKNOWN", "UNSAVED", "SAVING", "FAILED", "PERSISTED_CURRENT"))
+    refresh_plan.add_argument("--save-revision-verified", action="store_true")
+    refresh_plan.add_argument("--idle-ms", type=int)
+    refresh_plan.add_argument("--operator-not-busy", action="store_true")
+    refresh_plan.add_argument("--restart-opt-in", action="store_true")
+    refresh_plan.add_argument("--process-verified", action="store_true")
+    refresh_plan.add_argument("--scene-safe", action="store_true")
+    refresh_plan.add_argument("--desktop-uncontended", action="store_true")
+    refresh_plan.add_argument("--effects-settled", action="store_true")
     sub.add_parser("map")
     health = sub.add_parser("health", help="Read-only local Mod Health assessment")
     health.add_argument("--external-report", help="Explicit normalized local advice JSON (never uploaded)")
@@ -72,6 +90,41 @@ def main(argv=None):
     recovery = sub.add_parser("recover")
     recovery.add_argument("--game-stopped", action="store_true")
     args = parser.parse_args(argv)
+    if args.command == "refresh-plan":
+        from betterinstincts.bimm_content_refresh import (
+            assess_refresh, infer_content_kind, KNOWN_KINDS
+        )
+        def tri(value):
+            return {"yes": True, "no": False, "unknown": None}[value]
+        try:
+            if not args.kind and not args.asset_name:
+                raise ValueError("CONTENT_KIND_OR_ASSET_NAME_REQUIRED")
+            kind = args.kind or infer_content_kind(args.asset_name)["kind"]
+            if kind not in KNOWN_KINDS:
+                raise ValueError("UNKNOWN_CONTENT_KIND")
+            report = assess_refresh(
+                content_kind=kind,
+                import_complete=True if args.import_complete else None,
+                game_running=tri(args.game_running),
+                content_visible=tri(args.visible),
+                main_menu_retry=args.main_menu_retry,
+                full_process_restart_attempted=args.full_process_restart_attempted,
+                save_state=args.save_state,
+                current_save_revision_verified=args.save_revision_verified,
+                idle_ms=args.idle_ms,
+                operator_busy=False if args.operator_not_busy else None,
+                restart_opt_in=args.restart_opt_in,
+                process_identity_verified=args.process_verified,
+                scene_safe=args.scene_safe,
+                desktop_owner_available=args.desktop_uncontended,
+                effects_reconciled=args.effects_settled,
+            )
+            print(json.dumps(report, indent=2))
+            return 0
+        except ValueError as exc:
+            print(json.dumps({"state": "INVALID_INPUT", "code": str(exc),
+                              "execute_allowed": False}))
+            return 2
     if args.command == "capabilities":
         from betterinstincts.pack_capabilities import evaluate_capabilities, PackCapabilityError
         try:

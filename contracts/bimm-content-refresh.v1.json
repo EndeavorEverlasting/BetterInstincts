@@ -1,0 +1,82 @@
+{
+  "schema": "betterinstincts.bimm.content-refresh-policy/v1",
+  "product": "BetterInstincts Mod Manager",
+  "short_name": "BIMM",
+  "parent_issue": 410,
+  "applies_to": [
+    "TRAY_LOT",
+    "TRAY_ROOM",
+    "TRAY_HOUSEHOLD",
+    "TRAY_UNCLASSIFIED",
+    "PACKAGE_CC",
+    "PACKAGE_GAME_MOD",
+    "PACKAGE_UNCLASSIFIED",
+    "SCRIPT_MOD",
+    "IN_GAME_LIBRARY_ITEM",
+    "UNKNOWN"
+  ],
+  "classification": "Filename-only suffix is unverified and cannot safely interpret a Tray bundle, zip, package purpose or creator. Support future user-attested group metadata and source authentication separately.",
+  "provenance": {
+    "observed_on_2026_12_13": "User downloaded an external 30x20 create4sims gym-and-pool Tray archive. Main-menu return did not show imported item, and full Sims game-process restart did; screenshot shows the item in My Library.",
+    "comparison_event": "The same day's magenta boundary outlines cleared on a Library round-trip without game restart; do not treat these two mechanisms as the same incident.",
+    "limits": "One human-observed successful case is not evidence that all custom content always requires a restart. No independent agent host PID, save, installation or subsequent lot-placement proof."
+  },
+  "states": [
+    "CONTENT_ALREADY_VISIBLE",
+    "VERIFY_IMPORT_COMPLETION",
+    "UNCLASSIFIED_CONTENT",
+    "GAME_STOPPED_NO_RESTART_NEEDED",
+    "GAME_PROCESS_UNOBSERVED",
+    "VISIBILITY_UNOBSERVED",
+    "RESTART_UNSUCCESSFUL_NO_BLIND_RETRY",
+    "REQUERY_IN_GAME_LIBRARY_FIRST",
+    "RESTART_DEFERRED_RETAIN_INTENT",
+    "HOST_REVALIDATION_AND_SEPARATE_RESTART_AUTHORITY_REQUIRED",
+    "VISIBLE_AFTER_RESTART_REPORTED"
+  ],
+  "integration": {
+    "decision_owner": "betterinstincts/bimm_content_refresh.py",
+    "cli_owner": "scripts/bimm.py refresh-plan",
+    "existing_installer": "betterinstincts/bimm.py",
+    "interop": "betterinstincts/workflow_interop.py and contracts/workflow-interoperability.v1.json",
+    "desktop_admission": "betterinstincts/control_handoff.py",
+    "save_protection": "docs/BUILD_LIBRARY_CHECKPOINT.md and plans/active/BI-002.md",
+    "host_owner_issues": [
+      360,
+      171
+    ],
+    "restart_implementation": "NOT_IMPLEMENTED",
+    "forbidden": [
+      "KILL_GAME_PROCESS",
+      "EXIT_GAME_ON_IDLE_ALONE",
+      "RESTART_GAME_ON_UNKNOWN_SAVE",
+      "RESTART_ON_ACTIVE_PLAYER_INPUT",
+      "RESTART_AFTER_MENU_RELOAD_AS_IF_PROCESS_EXITED",
+      "REPEAT_FAILED_RESTART_WITHOUT_NEW_EVIDENCE",
+      "UNCONSENTED_CONTENT_INSTALL",
+      "READ_OR_WRITE_PROTECTED_SAVES",
+      "AUTO_COPY_TO_FOREIGN_TRAY_OR_MODS",
+      "BACKGROUND_SCHEDULER",
+      "AGENT_OWNED_DAEMON",
+      "IN_GAME_RESTART_CLAIM_FROM_UNIT_TEST"
+    ]
+  },
+  "restart_eligibility": {
+    "applicable_only_if": "import complete, actual content missing, known recognized type, game running, no prior failed full restart",
+    "needs": [
+      "explicit fresh restart opt-in",
+      "trusted exact live Sims process identity",
+      "independent observed save persisted and current save revision",
+      ">=15000 ms desktop-wide trusted idle with two fresh probes before effect",
+      "operator not speaking/dictating/busy",
+      "safe scene with no unsaved Build/Buy operations",
+      "exclusive desktop control ownership",
+      "zero unresolved in-flight effects",
+      "independent host adapter authorization for close AND reopen"
+    ],
+    "rule": "A pure decision saying host admission is required is never a permit to stop, kill, launch or reload the process. Human engagement interrupts. Preserve intent and wait, never force close. Save-complete and idle are both necessary but not sufficient; a separate accepted restart effect and outcome verification must follow.",
+    "restart_success": "Observe game process has terminated and a new process identity exists, verify source content appears, clear pending request only after independent observed result, preserve user selected household/save.",
+    "failure": "Record missing content and reason, retain rollback and stop repeat loop; do not infer content corrupt from one missing tile."
+  },
+  "proof_ceiling": "SOURCE_READ_ONLY_CANDIDATE_NOT_HOST_OR_GAME_CERTIFIED"
+}

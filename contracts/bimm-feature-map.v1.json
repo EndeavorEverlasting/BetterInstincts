@@ -1,6 +1,6 @@
 {
   "schema": "betterinstincts.bimm.feature-map/v1",
-  "updated": "2026-12-11",
+  "updated": "2026-12-13",
   "authority": "Feature-level product map, not a certification, source authenticity or mod ecosystem completeness assertion.",
   "parent_issue": 364,
   "converging_owners": [
@@ -504,6 +504,22 @@
       "status": "IMPLEMENTED_CANDIDATE",
       "owner": "betterinstincts/bimm.py",
       "issue": "#364"
+    },
+    {
+      "id": "custom-content-refresh",
+      "name": "Cross-content import visibility and conditional process-refresh guidance",
+      "status": "READ_ONLY_IMPLEMENTED_CANDIDATE",
+      "owner": "betterinstincts/bimm_content_refresh.py",
+      "issue": "#410",
+      "evidence_class": "source-only, player-observed gym Tray restart"
+    },
+    {
+      "id": "safe-game-restart",
+      "name": "Player-first save-verified idle-safe controlled restart and post-restart load readback",
+      "status": "PENDING_HOST_CERT",
+      "owner": "betterinstincts/workflow_interop.py",
+      "issue": "#410",
+      "evidence_class": "no host adapter, no live restart"
     }
   ],
   "evidence_layers": [
@@ -573,5 +589,7 @@
     "competitive_winner_asserted": false,
     "provider_adapter_issue": 368,
     "atlas_publisher_issue": 361
-  }
+  },
+  "product_name": "BetterInstincts Mod Manager",
+  "short_name": "BIMM"
 }

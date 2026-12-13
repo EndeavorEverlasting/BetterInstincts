@@ -2605,3 +2605,7 @@ this source-governance correction.
 
 ## 2026-12-09 — Native mod manager (#356)
 Issue #356 reconciles original Mod Lab PRs #7–#10 with exact-build compatibility #3/#4. Consultation-first offline candidate adds content-bound release identification, exact dependency and patch claims, static overlap and observation diff; see docs/MOD_MANAGER.md. No real installed manifest, publisher-source verification, native game test, or merge is implied. Preserve BI-002/#171 and prior certification records.
+
+## 2026-12-13 — BIMM gallery import/restart provenance (#410)
+
+Player-reported: `gibbi point gym & pool` (30×20) imported as external Tray asset was absent after returning to Sims main menu, then present in My Library after a full game restart (screenshot). Earlier magenta outlines cleared through a Library round-trip with no restart. This proves two distinct results, not a universal restart requirement. BIMM's new read-only refresh decision and CLI retain parent #364 and #405, and the separate lot documentation #409. Save completion, inactivity, process/screen ownership and explicit approval are required for any **future** managed restart; no restart, user-save/Tray/foreign-Mods mutation or host certification was performed by the agent. Local host integration remains #360/#171.

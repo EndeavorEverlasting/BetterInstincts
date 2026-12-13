@@ -1,0 +1,13 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "files": [
+    {
+      "path": "betterinstincts/bimm_content_refresh.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "Pure, bounded, optional read-only custom-content refresh evaluator. No host import, script effect, screen control, file import, Sims process termination or restart.",
+      "game_effect_claim": "NONE"
+    }
+  ],
+  "autonomy_runtime": false,
+  "proof_ceiling": "OFFLINE_SOURCE_POLICY_ONLY_NO_NATIVE_SIMS_RESTART"
+}

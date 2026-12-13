@@ -250,3 +250,9 @@ execute denial. The source inventory detects removed guards, fake adopted
 callers, and unregistered potential input in the application package.
 No generic shell veto or Windows service is introduced. Only independently
 reviewed per-effect adapters may later replace this denial.
+
+## BIMM content loading and game-process restart (#410, 2026-12-13)
+
+An imported external Tray gym was not visible after returning to Sims' main menu; it appeared only after a full process restart. This user observation is not a universal content-loading rule. The independent same-day magenta-outline fix via Library re-placement **did not** require restarting.
+
+`contracts/bimm-content-refresh.v1.json` and `betterinstincts/bimm_content_refresh.py` supply a read-only, provenance-tagged decision that differentiates source import, visible content, main-menu retries, full-process retries and failures. **It never restarts Sims.** A future explicitly opted-in adapter must compose with `CooperativeScreenQueue` and the existing game-save/process/scene controls: verify current persisted save and revision, no unsaved edits, fresh same-process proof, ≥15s trusted desktop-wide idle with two fresh probes and no active human input/voice, exclusive screen owner, no unsettled callbacks and separate authorization for close+relaunch. Idle alone cannot consent. Defer on uncertainty and retain intent; after restart verify new process identity and in-game content visibility, and never blindly retry. No force-kill, agent-owned scheduler, user Save edits or modifications to foreign Mods/Tray. Actual Windows/macOS host certification is still #360/#171.
