@@ -8,7 +8,7 @@ An eligible host's executed, exact-source tests may qualify source functionality
 
 | Feature | Canonical BI owner | Source acceptance | Windows | ChatGPT/Python | Linux/macOS | Mobile | Provider/game acceptance |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Explicit lot ZIP/Tray inventory | lot_artifact_intake.py | #417 candidate | PowerShell prototype | Portable Python module | Portable Python source | Upload adapter not installed | Hash/ZIP metadata only, **not geometry** |
+| Explicit lot ZIP/Tray inventory | lot_artifact_intake.py | #417 candidate | PowerShell prototype | Portable Python module | Portable Python source | Upload adapter not installed | Hash/ZIP and bounded `.trayitem` lot metadata, **not blueprint geometry** |
 | Genuine EA .blueprint geometry decoder | lot-geometry-source.v1.json | Research stub | Missing | Missing | Missing | Missing | Native positions still unknown |
 | Coordinate attestation/reducer | lot_geometry_adapter.py | #417 candidate | Decoder needed | Typed source-digest comparison | Portable Python | Unknown | Untrusted sidecar is not native proof |
 | Operator profile content store | content_workspace.py | #417 candidate | LOCALAPPDATA prototype | Private runtime staging | XDG and macOS roots | Not integrated | Does not modify EA files |
