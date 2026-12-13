@@ -1,4 +1,7 @@
 import unittest
+import json
+import subprocess
+import sys
 from scripts.tandem_source_continuation import assess
 
 
@@ -64,6 +67,20 @@ class TandemSourceContinuationTests(unittest.TestCase):
                      shared(admitted=[{"id": "code", "action": "IMPLEMENT_ADMITTED_SOURCE", "transport": "LOCAL_NATIVE"}]*2)):
             with self.assertRaises(ValueError):
                 run(shared=data)
+
+    def test_cli_positive_and_preflight_exit_codes(self):
+        packet = dict(shared=shared(), consultation_pass=True, writer_verified=True,
+                      game_effect_unknown=False, player_busy=True, operator_stop=False,
+                      exact_parent_open=True)
+        for accepted, code in ((True, 0), (False, 20)):
+            packet["consultation_pass"] = accepted
+            proc = subprocess.run([sys.executable, "-m", "scripts.tandem_source_continuation"],
+                                  input=json.dumps(packet), text=True, capture_output=True)
+            self.assertEqual(proc.returncode, code, proc.stderr)
+            self.assertIsNone(json.loads(proc.stdout)["game_effect_permit"])
+        bad = subprocess.run([sys.executable, "-m", "scripts.tandem_source_continuation"],
+                             input="not-json", text=True, capture_output=True)
+        self.assertEqual(bad.returncode, 2)
 
     def test_bad_boolean_and_parent_input(self):
         for patch in (dict(consultation_pass=1), dict(operator_stop="no")):
