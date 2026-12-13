@@ -24,7 +24,8 @@ REQUIRED_RED_SCENES = frozenset({
 REQUIRED_RED_CONTROLS = frozenset({
     "live.top_gallery", "gallery.online_tab", "gallery.community_tab",
     "gallery.rune_profile_tab", "rune.tab", "rune.profile", "marketplace.open",
-    "ea.connect", "ea.online_login", "store.open",
+    "ea.connect", "ea.online_login", "store.open", "gallery", "rune",
+    "marketplace", "store", "ea gallery", "rune tab",
 })
 REQUIRED_LOCAL_CONTROLS = frozenset({
     "gallery.my_library_search_field", "gallery.my_library_search_clear",
@@ -220,6 +221,10 @@ def assess_lot_source(source: Mapping, *, cfg: Mapping | None = None) -> dict:
                 if verified and source["exact_game_build"] is not None
                 else "NATIVE_SOURCE_UNVERIFIED",
                 "priority": 1}
+    if kind == "LOCAL_LIBRARY_VISIBLE":
+        return {**base, "state": "LOCAL_LIBRARY_VISUALLY_OBSERVED_NOT_ASSET_VERIFIED"
+                if verified else "LOCAL_LIBRARY_UNVERIFIED",
+                "priority": 2}
     if kind == "LOCAL_TRAY":
         return {**base, "state": "LOCAL_LOT_CANDIDATE"
                 if verified and source["pack_compatible"] and
