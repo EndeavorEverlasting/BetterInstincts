@@ -220,9 +220,12 @@ class DrivePort:
             raise LotDriveSyncError("DOWNLOAD_BYTES_HASH_MISMATCH")
         home = profile_path(profile_id, settings_file=settings_file, root=root)
         inbox = home / "inbox"
+        for child in (home.parent, home, inbox):
+            if child.is_symlink():
+                raise LotDriveSyncError("DOWNLOAD_INBOX_SYMLINK")
         inbox.mkdir(parents=True, exist_ok=True, mode=0o700)
         _validate_root(home)
-        if inbox.is_symlink():
+        if any(child.is_symlink() for child in (home.parent, home, inbox)):
             raise LotDriveSyncError("DOWNLOAD_INBOX_SYMLINK")
         destination = inbox / filename
         if destination.is_symlink():
