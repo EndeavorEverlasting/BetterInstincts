@@ -71,6 +71,13 @@ class FairyExceptionTriageTests(unittest.TestCase):
         self.assertEqual(classify_report(missing.encode())["related_ea_patch_comparison"], "UNKNOWN")
         self.assertEqual(classify_report(missing.encode())["native_repair"], "HOLD_FOR_EXACT_BUILD_SOURCE_AND_DISPOSABLE_LAB")
 
+    def test_declared_windows_1252_saved_report(self):
+        body = ('<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">'
+                + TRACE + '<p>caf\u00e9</p>')
+        result = classify_report(body.encode("cp1252"))
+        self.assertEqual(result["classification"], "FAIRY_CARRY_PROXY_ATTACH_FAILURE")
+        self.assertEqual(result["game_version"], "1.121.361.1020")
+
     def test_explicit_html_and_selected_single_root_zip(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "input.html"
