@@ -1,0 +1,12 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "files": [
+    {
+      "path": "betterinstincts/basement_recovery.py",
+      "route": "POLICY_ONLY",
+      "reason": "Pure read-only evaluation of source-tagged basement room/floor/stairs evidence; returns recommended player-controlled same-story tests and cannot dispatch game input or claim EA runtime proof.",
+      "game_effect_claim": "NONE",
+      "successor_issue": 412
+    }
+  ]
+}
