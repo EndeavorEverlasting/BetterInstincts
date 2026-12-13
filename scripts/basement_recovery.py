@@ -5,7 +5,7 @@ import argparse
 import json
 from pathlib import Path
 
-from betterinstincts.basement_recovery import BasementRecoveryError, assess, assess_reproduction
+from betterinstincts.basement_recovery import BasementRecoveryError, assess, assess_reproduction, assess_spatial_context
 
 MAX_INPUT_BYTES = 32_000
 
@@ -24,6 +24,13 @@ def replay_file(path: Path) -> dict:
     return assess_reproduction(json.loads(path.read_text(encoding="utf-8")))
 
 
+def spatial_context_file(path: Path) -> dict:
+    path = Path(path)
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_INPUT_BYTES:
+        raise BasementRecoveryError("SPATIAL_CONTEXT_FILE_UNSAFE")
+    return assess_spatial_context(json.loads(path.read_text(encoding="utf-8")))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
@@ -31,10 +38,16 @@ def main() -> int:
                         help="Explicit, source-tagged JSON observation; no game/profile scanning")
     source.add_argument("--reproduction",
                         help="Explicit, three-frame video-replay metadata; no video scanning")
+    source.add_argument("--spatial-context",
+                        help="Explicit video-grounded lot locality and system hypotheses; no native settings access")
     args = parser.parse_args()
     try:
-        result = (evaluate_file(Path(args.observation))
-                  if args.observation else replay_file(Path(args.reproduction)))
+        if args.observation:
+            result = evaluate_file(Path(args.observation))
+        elif args.reproduction:
+            result = replay_file(Path(args.reproduction))
+        else:
+            result = spatial_context_file(Path(args.spatial_context))
     except (BasementRecoveryError, OSError, ValueError, TypeError, KeyError) as exc:
         print(json.dumps({"state": "DIAGNOSTIC_REJECTED", "reason": str(exc)}))
         return 1
