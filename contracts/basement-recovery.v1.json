@@ -62,5 +62,26 @@
     "stair": "CHECK_BOTH_STAIR_LANDINGS_AND_HEADROOM",
     "verify": "VERIFY_ROOM_ENCLOSURE_AND_FLOOR_ON_SAME_STORY",
     "backup": "SAVE_TO_MY_LIBRARY_AND_VERIFY_CHECKPOINT"
+  },
+  "reproduction": {
+    "schema": "betterinstincts.basement-block-cluster-reproduction/v1",
+    "max_events": 3,
+    "event_order": [
+      "WALL_PLACEMENT_REJECTED",
+      "NEIGHBOR_SEGMENT_REMOVED",
+      "WALL_PRESENT_AFTER_RETRY"
+    ],
+    "source": "VIDEO_FRAME_OBSERVED",
+    "required_error": "Conflicting block clusters",
+    "proof_state": "VIDEO_OBSERVED_GEOMETRY_DEPENDENT_PLACEMENT_CHANGE_NOT_ENGINE_ROOT_CAUSE",
+    "same_target_state": "OPERATOR_CLAIM_ONLY_UNLESS_GRID_ATTESTED",
+    "next_recovery": "PROGRESSIVE_SMALL_ROOMS_AND_VERIFIED_INTERIOR_PARTITION_REMOVAL",
+    "forbidden_claims": [
+      "EA_INTERNAL_ROOT_CAUSE_IDENTIFIED",
+      "NATIVE_ENGINE_FIX_SHIPPED",
+      "ROOM_ENCLOSURE_CERTIFIED",
+      "FLOOR_PRESENT_CERTIFIED",
+      "STAIRS_TRAVERSABLE_CERTIFIED"
+    ]
   }
 }
