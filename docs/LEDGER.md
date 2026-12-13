@@ -2593,3 +2593,8 @@ gameplay, Save As, native-mod ACK or graceful game exit.
 The parent stays active until independent bounded Windows host proof and
 appropriate merge/readback. No save, game or device mutations were made by
 this source-governance correction.
+
+
+## 2026-12-13 — Agent online red-zone and offline gym/pool source lineage (#402)
+
+Gallery/Rune/EA-account/Marketplace online surfaces are a denied agent navigation and acquisition class across scene proposals, fixed HUD targets and host-menu contracts; local My Library/Tray remains a separate offline path. `contracts/offline-content-boundary.v1.json`, `betterinstincts/offline_content_boundary.py` and `tests/test_offline_content_boundary.py` codify read-only archive validation, provenance flags and non-effect receipts; the local source manifest `contracts/offline-lot-candidates.v1.json` preserves public candidates without copying creator work or user saves. Exact on-disk game resources, downloaded archive, installed packs, creator rights, local Library visibility, construction checkpoint, profit and Windows-native enforcement remain separate unproven host outcomes. Owner #402; BIB #371/#375/#376; source-only PR #399 remains separate.
