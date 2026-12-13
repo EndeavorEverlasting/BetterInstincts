@@ -2,6 +2,12 @@
 
 **Original issue:** [#417](https://github.com/EndeavorEverlasting/BetterInstincts/issues/417). **Cross-product authority:** [MoonWake Feature Atlas](https://github.com/EndeavorEverlasting/Moonwake/blob/main/docs/program/PLATFORM-FEATURE-ATLAS.md). **BetterInstincts projection:** [Machine-readable atlas](../contracts/feature-atlas-betterinstincts.v1.json), not a competing global owner.
 
+## 2026-12-13 — Source merge/readback acceptance (#417)
+
+**GitHub PR #418 MERGED** into default branch at `57d62cbbe9e550f3a77f16fc48eb05e11f3eb67f` (independent provider `main` readback). Candidate head `2fe3c1109f0d3a216f37a2f78c5dea4ed39c6bf8` passed **2,767 Python offline tests**, independent desktop safety, native .NET 8 compile with the pinned LlamaLogic package, malformed blueprint rejection and ontology chronology. The full cross-platform intake, profile content store, mock Drive transfer, Windows GUI/PowerShell adapters and native decoder source therefore have **MERGED + SOURCE TESTED** status.
+
+**Still independent and unproven:** the native Windows file picker has not been exercised on the operator's Windows host; the local Drive token broker has not performed a real user-lot transfer; the original current GIBBI POINT lot has not been received/decoded; neither the pool/wall coordinates nor basement traversal have been certified in EA gameplay. Cross-product MoonWake UI aggregation still requires an admitted adapter. No protected saves, EA files, Windows settings or private user assets were changed by this sprint.
+
 ## One capability, independent source and platform proof
 
 An eligible host's executed, exact-source tests may qualify source functionality. Native availability is a different dimension; platforms do not unanimously vote on a source merge. The existing generic MoonWake projector is not yet connected to a live authenticated BI host feed.
