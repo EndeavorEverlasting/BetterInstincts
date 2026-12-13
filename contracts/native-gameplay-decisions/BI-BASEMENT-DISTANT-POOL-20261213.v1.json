@@ -1,0 +1,12 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "files": [
+    {
+      "path": "betterinstincts/basement_recovery.py",
+      "route": "POLICY_ONLY",
+      "reason": "Read-only assessment of operator video-grounded lot geography and candidate shared pool/terrain/foundation configuration, explicitly distinguishing site distance from unverified systemic cause; never changes native Sims runtime.",
+      "game_effect_claim": "NONE",
+      "successor_issue": 412
+    }
+  ]
+}
