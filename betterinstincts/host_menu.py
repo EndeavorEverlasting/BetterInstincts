@@ -69,10 +69,18 @@ def load_contract(path: Path = CONTRACT) -> dict:
         raise HostMenuError("BAD_HOST_MENU_SCHEMA")
     if "RESUME" not in set(cfg.get("forbidden_always", [])):
         raise HostMenuError("RESUME_MUST_STAY_FORBIDDEN")
-    if not {"CONNECT", "CONNECT_ONLINE", "EA_CONNECT", "OPEN_GALLERY"}.issubset(
-        cfg.get("forbidden_always", [])
-    ):
+    if not {"CONNECT", "CONNECT_ONLINE", "EA_CONNECT", "OPEN_GALLERY",
+            "OPEN_RUNE_TAB", "OPEN_RUNE_PROFILE", "OPEN_MARKETPLACE",
+            "OPEN_ONLINE_ACCOUNT"}.issubset(cfg.get("forbidden_always", [])):
         raise HostMenuError("OFFLINE_MENU_GUARD_MISSING")
+    guard = cfg.get("offline_guard") or {}
+    if (guard.get("policy") != "STAY_OFFLINE_ONLY"
+            or guard.get("forbid_gallery_and_store") is not True
+            or guard.get("forbid_rune_profile") is not True
+            or guard.get("forbid_marketplace") is not True
+            or guard.get("forbid_online_account") is not True
+            or guard.get("canonical_red_zone") != "contracts/offline-content-boundary.v1.json"):
+        raise HostMenuError("OFFLINE_RED_ZONE_CONTRACT_MISSING")
     if not isinstance(cfg.get("transitions"), list) or not cfg["transitions"]:
         raise HostMenuError("HOST_MENU_TRANSITIONS_REQUIRED")
     if tuple(cfg.get("reboot_journey") or ()) != REQUIRED_REBOOT_JOURNEY:
