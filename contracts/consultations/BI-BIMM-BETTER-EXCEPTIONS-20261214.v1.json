@@ -1,0 +1,75 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-BIMM-BETTER-EXCEPTIONS-20261214",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Issue #422: first-party BIMM adapter for independent TwistedMexi Better Exceptions, read-only discovered script evidence, sanitized opt-in local HTML report intake and incident signature correlation. Compose #366 Mod Health; no duplicate scan or #394 native repair.",
+  "affected_concepts": [
+    "GAME_BUILD",
+    "OBSERVATION",
+    "CLAIM",
+    "PROOF_RECEIPT",
+    "GAMEPLAY_IMPLEMENTATION_ROUTE",
+    "PLAYER_INTENT",
+    "SAVE_SLOT"
+  ],
+  "relevant_canonical_owners": [
+    "AGENTS.md",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/ONTOLOGY.md",
+    "docs/DOCTRINE.md",
+    "docs/LEDGER.md",
+    "docs/PROMPT_INVOCATIONS.md",
+    "docs/COMPATIBILITY.md",
+    "docs/MOD_MANAGER.md",
+    "docs/BIMM_HEALTH.md",
+    "betterinstincts/modlab.py",
+    "betterinstincts/bimm.py",
+    "betterinstincts/bimm_health.py",
+    "contracts/native-gameplay-authority.v1.json"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012",
+    "BI-ONT-013"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "READ_ONLY_SELECTED_LOCAL_MOD_INVENTORY_AND_HTML_TEXT_ONLY_NO_THIRD_PARTY_CAUSAL_ATTRIBUTION_OR_GAMEPLAY_PROOF",
+  "player_save_control_impact": "Strict explicit selected root, no auto-discovery/background watch; read-only report with no raw untrusted HTML or path disclosure. No game/window/peripheral, saves, Mods edits, network, publishing or installed-release modification.",
+  "expected_outcome": "Compose existing Mod Lab and BIMM Health; distinguish script-present candidate, reporter-identification, observed failure signature, diagnostic confidence, attribution unknown and provenance from exact local readback, with redacted schema and regression fixtures.",
+  "negative_tests": [
+    "impostor reporter and archive filename",
+    "absent script or report",
+    "case and nested script detection without claim of runtime loading",
+    "HTML code and script payload not executed, reflected or persisted",
+    "oversize/symlink/reparse path report fails closed",
+    "unrelated NoneType exception not tagged Fairy",
+    "local paths/Sim/household names not in output",
+    "unknown mod blame remains UNKNOWN",
+    "file and save bytes unmodified"
+  ],
+  "rollback_path": "Revert additive offline bridge; no filesystem or gameplay mutations authorized.",
+  "unresolved_unknowns": [
+    "Native TwistedMexi runtime API is not published or verified; no native hooking",
+    "Current local Windows installed file manifest & full report not readable from this cloud session",
+    "Published Better Exceptions release checksum/license/update rights require independent #368 publisher review",
+    "Exact game-host live test remains #360"
+  ],
+  "files_expected": [
+    "betterinstincts/bimm_better_exceptions.py",
+    "scripts/bimm_better_exceptions.py",
+    "tests/test_bimm_better_exceptions.py",
+    "contracts/native-gameplay-decisions/bimm-better-exceptions.v1.json",
+    "contracts/bimm-better-exceptions.v1.json",
+    "docs/BIMM_BETTER_EXCEPTIONS.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decided_at": "2026-12-14T05:05:47Z",
+  "decided_by": "ChatGPT connector Eleventh Gear source-candidate sprint, issue #422"
+}
