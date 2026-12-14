@@ -267,7 +267,7 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
                  str(be_data.get("reported_possible_cause_confidence_pct")) + "%"
                  if be_data.get("reported_possible_cause_confidence_pct") is not None else "UNKNOWN"),
                 ("Related BetterInstincts issue",
-                 str(be_data.get("related_existing_issue", "NOT_LINKED"))),
+                 str(be_data.get("related_existing_issue") or "NOT_LINKED")),
             )
             for field, value in be_rows:
                 ttk.Label(be_pane, text=f"{field}: {value}",
