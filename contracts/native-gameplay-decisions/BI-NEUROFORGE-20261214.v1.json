@@ -1,0 +1,12 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "files": [
+    {
+      "path": "betterinstincts/neuroforge.py",
+      "route": "POLICY_ONLY",
+      "reason": "Offline typed semantic building dispatch, evidence review and opt-in cadence suggestion only. No game script, Sim input, save access or OS scheduler; native construction remains independently gated by exact-build source, full census and My Library proof.",
+      "game_effect_claim": "NONE",
+      "successor_issue": 375
+    }
+  ]
+}
