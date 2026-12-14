@@ -256,6 +256,22 @@
       "private_instance_data": false
     },
     {
+      "id": "career-shift-reconciliation",
+      "domain": "economy",
+      "scope": "SIM",
+      "owner": "betterinstincts/career_service.py",
+      "evidence_state": "SOURCE_PRESENT",
+      "tests": [
+        "tests/test_career_service.py"
+      ],
+      "dependencies": [
+        "career-progress"
+      ],
+      "next_gate": "LOCAL_EXACT_BUILD_AND_OUTCOME_PROOF",
+      "game_effect_certified": false,
+      "private_instance_data": false
+    },
+    {
       "id": "skills-practice",
       "domain": "progression",
       "scope": "SIM",

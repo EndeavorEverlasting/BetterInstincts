@@ -24,8 +24,8 @@ class MechanicsRegistryTests(unittest.TestCase):
     def test_coverage_is_source_owned_and_never_claims_native_effect(self):
         data = load_registry()
         report = validate_registry(data)
-        self.assertEqual(report["mechanics_total"], 57)
-        self.assertEqual(report["source_present"], 50)
+        self.assertEqual(report["mechanics_total"], 58)
+        self.assertEqual(report["source_present"], 51)
         self.assertEqual(report["visible_gaps"], 7)
         self.assertEqual(report["live_game_certified"], 0)
         self.assertIn("household-yield-accounting", report["gaps"])
@@ -53,7 +53,7 @@ class MechanicsRegistryTests(unittest.TestCase):
         self.assertEqual(income["owner"], "betterinstincts/household_income.py")
         self.assertIn("career-progress", income["dependencies"])
         self.assertFalse(income["game_effect_certified"])
-        self.assertEqual(run(["status"])["mechanics_total"], 57)
+        self.assertEqual(run(["status"])["mechanics_total"], 58)
 
     def test_duplicate_unknown_owner_and_game_claim_fail(self):
         base = load_registry()

@@ -526,3 +526,7 @@ own the corresponding exact-build native evidence.
 ## 2026-11-30 — Age-expiring life-stage opportunities
 
 Teen progression has an opt-in, pack-aware policy evaluator in the existing skills/whims cascade: 17 reward, transition-preparation and acne-precaution rows; unknown data and unavailable opportunities remain distinct. No age-up effect or player override. See [BI-LIFE-STAGE](../plans/active/BI-LIFE-STAGE.md). Native identity/pack/progress observation and exact-build validation remain under #336; BI-002 remains active.
+
+### Native career shift reconciliation (#389)
+
+Continue the [installed career lifecycle trace](CAREER_PERFORMANCE.md#native-shift-reconciliation) through Brain #371 and installed source evidence #376. First obtain a process-bound disposable-session observation that distinguishes a pre-attendance orphan ID from a previously attended shift. Promote only after exact-build departure, attendance, return, single wage settlement, player yield and rollback. Track host evidence in the Feature Atlas. BI-002 remains active.

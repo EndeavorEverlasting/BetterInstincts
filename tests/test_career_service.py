@@ -259,5 +259,104 @@ class CareerServiceTests(unittest.TestCase):
             evaluate_career_service({"hunger": 0.5}, homework_pending=True, life_stage="teen")
 
 
+
+
+class ShiftReconciliationTests(unittest.TestCase):
+    def setUp(self):
+        self.scope = dict(
+            game_build="1.121.361.1020", process_instance_ref="process:1",
+            session_ref="session-one", save_ref="save:1", zone_ref="zone:1",
+            sim_ref="sim:1", career_ref="career:1", shift_ref="shift:1", state_revision="state:1",
+        )
+        self.attendance = dict(
+            self.scope, source="EA_CAREER_TRACKER", capture_ref="attendance:1",
+            captured_at_epoch_ms=4_900, currently_at_work=True,
+            regular_rabbit_hole_shift=True, in_shift_window=True, on_leave=False,
+            working_from_home=False, active_career_event=False,
+            rabbit_hole_id_retained=True, ever_attended_this_shift=True,
+        )
+        self.presence = dict(
+            self.scope, source="EA_ZONE_AND_INTERACTION_STATE", capture_ref="presence:1",
+            captured_at_epoch_ms=4_950, paused=False, player_active=False,
+            player_owned_queue=False, pending_transition=False,
+            rabbit_hole_service_record=False, career_interaction_present=False,
+            physically_on_lot=True,
+        )
+
+    def assess(self, **kwargs):
+        from betterinstincts.career_service import assess_shift_reconciliation
+
+        return assess_shift_reconciliation(
+            self.scope, self.attendance | kwargs.get("attendance", {}),
+            self.presence | kwargs.get("presence", {}), now_epoch_ms=5_000,
+        )
+
+    def test_attendance_contradiction_and_orphan_reference_are_distinct(self):
+        self.assertEqual(self.assess(), "ATTENDANCE_CONTRADICTION_REVIEW_REQUIRED")
+        self.assertEqual(self.assess(attendance={
+            "currently_at_work": False, "ever_attended_this_shift": False,
+        }), "INACTIVE_RABBIT_HOLE_REFERENCE_REVIEW_REQUIRED")
+        self.assertEqual(self.assess(attendance={"currently_at_work": False}),
+                         "NO_CONFIRMED_SHIFT_CONTRADICTION")
+
+    def test_scope_freshness_and_independence(self):
+        for overrides in (
+            {"sim_ref": "sim:2"}, {"shift_ref": "shift:2"}, {"save_ref": "save:2"},
+            {"state_revision": "state:2"}, {"process_instance_ref": "process:2"}, {"game_build": "1.121.361.1030"},
+            {"captured_at_epoch_ms": 2_999}, {"captured_at_epoch_ms": 5_001},
+        ):
+            with self.subTest(overrides=overrides):
+                self.assertEqual(self.assess(presence=overrides), "SHIFT_OBSERVATION_UNVERIFIED")
+        self.assertEqual(self.assess(presence={"capture_ref": "attendance:1"}),
+                         "SHIFT_OBSERVATION_PROVENANCE_UNVERIFIED")
+
+    def test_player_queue_pause_and_actual_rabbit_hole_hold(self):
+        for field in ("paused", "player_active", "player_owned_queue", "pending_transition",
+                      "rabbit_hole_service_record", "career_interaction_present"):
+            with self.subTest(field=field):
+                self.assertEqual(self.assess(presence={field: True}),
+                                 "SHIFT_PRESENCE_OR_OWNERSHIP_HOLD")
+        self.assertEqual(self.assess(presence={"physically_on_lot": None}),
+                         "SHIFT_PRESENCE_OR_OWNERSHIP_HOLD")
+
+    def test_exempt_shift_and_shift_boundary(self):
+        for field in ("on_leave", "working_from_home", "active_career_event"):
+            with self.subTest(field=field):
+                self.assertEqual(self.assess(attendance={field: True}), "SHIFT_NOT_ELIGIBLE")
+        self.assertEqual(self.assess(attendance={"in_shift_window": False}), "SHIFT_NOT_ELIGIBLE")
+
+    def test_brain_requires_active_matching_session_and_returns_no_permit(self):
+        from unittest.mock import patch
+        from betterinstincts import host_listener
+
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as directory, patch.multiple(
+            host_listener, ROOT=Path(directory).resolve(),
+            OUTPUT=Path(directory).resolve() / "dist" / "host-listener",
+        ):
+            host_listener.activate("session-one")
+            host_listener.activate("session-two")
+            self.assertEqual(host_listener.assess_native_shift(
+                "session-one", self.scope, self.attendance, self.presence, now_epoch_ms=5_000,
+            ), {"state": "SHIFT_ASSESSMENT_NOT_ENABLED", "control_permit": None})
+            for session, expected in (
+                ("session-two", "SHIFT_SCOPE_UNVERIFIED"),
+                ("session-one", "ATTENDANCE_CONTRADICTION_REVIEW_REQUIRED"),
+            ):
+                self.assertEqual(host_listener.assess_native_shift(
+                    session, self.scope, self.attendance, self.presence, now_epoch_ms=5_000,
+                    explicit_opt_in=True,
+                ), {"state": expected, "control_permit": None})
+            host_listener.deactivate("session-one")
+            with self.assertRaises(host_listener.HostListenerError):
+                host_listener.assess_native_shift(
+                    "session-one", self.scope, self.attendance, self.presence, now_epoch_ms=5_000,
+                    explicit_opt_in=True,
+                )
+
+
+
 if __name__ == "__main__":
     unittest.main()
