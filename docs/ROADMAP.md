@@ -526,3 +526,7 @@ own the corresponding exact-build native evidence.
 ## 2026-11-30 — Age-expiring life-stage opportunities
 
 Teen progression has an opt-in, pack-aware policy evaluator in the existing skills/whims cascade: 17 reward, transition-preparation and acne-precaution rows; unknown data and unavailable opportunities remain distinct. No age-up effect or player override. See [BI-LIFE-STAGE](../plans/active/BI-LIFE-STAGE.md). Native identity/pack/progress observation and exact-build validation remain under #336; BI-002 remains active.
+
+## 2026-12-14 — NeuroForge architectural command-to-construction bridge (#375)
+
+Source candidate: versioned Brain-owned style/lot catalog, advisory command parser, qualified quality sample scoring, explicit opt-in periodic review proposals, CLI and regression tests (see `docs/NEUROFORGE.md`). **Next real gate**: consume existing BIB #371/#399 demonstrations without duplicating learner, inspect exact installed Sims build/pack native APIs and local lot assets, bind a reversible native builder through room/floor census and pre-edit My Library checkpoint (#136), then independently test one complete house and one legally editable apartment interior before claiming actual AutoBuilder. Style/aesthetic quality remains independently reviewed, not mechanically inferred as game-control authority. Continuous scheduled construction, background game IO, online Gallery and protected save effects prohibited without independent authority; sampled sprints are opt-in recommendations. BI-002 remains independent.

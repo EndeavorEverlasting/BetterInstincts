@@ -2613,3 +2613,7 @@ gameplay, Save As, native-mod ACK or graceful game exit.
 The parent stays active until independent bounded Windows host proof and
 appropriate merge/readback. No save, game or device mutations were made by
 this source-governance correction.
+
+## 2026-12-14 — NeuroForge Brain AutoBuilder candidate (#375)
+
+The operator names **NeuroForge**, a BetterInstincts Brain (BIB) learning/build-dispatch capability, and requests cross-lot style dispatch, game-native/in-Build-Mode execution, quality-guided sampling and periodic Strangler graduation. Consultation `contracts/consultations/BI-NEUROFORGE-20261214.v1.json` precedes behavior source changes. Source owners: `contracts/neuroforge.v1.json`, `betterinstincts/neuroforge.py`, `scripts/neuroforge.py`, `tests/test_neuroforge.py` and `docs/NEUROFORGE.md`. Six operator/provisional style seeds, ten candidate lot profiles, fail-closed verified-context planning, independent holdout score and opt-in review pulse are source candidates, not gameplay implementation. Existing room census, build spatial/optimize, My Library checkpoint, player-first and private BIB evidence owners remain independent and authoritative. #399 learning intake is an open concurrent integration lane; no duplicate listener. Next: native exact-build hook and asset/pack source evidence, full library checkpoint and disposable Windows game trial for a complete house/apartment, then independent style and safety assessment. No live effect, save or host certification claimed. Status source-only until GitHub checks/merge independently verified.

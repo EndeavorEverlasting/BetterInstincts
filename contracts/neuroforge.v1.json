@@ -1,0 +1,339 @@
+{
+  "schema": "betterinstincts.neuroforge/v1",
+  "name": "NeuroForge",
+  "brain_owner": "BetterInstincts Brain (BIB)",
+  "parent_issue": 375,
+  "source_state": "SEMANTIC_SEEDS_NOT_NATIVE_ASSET_IDS",
+  "learning_domains": [
+    {
+      "id": "architectural_grammar",
+      "role": "Learn space and facade patterns",
+      "decision_boundary": "reviewed aesthetic model"
+    },
+    {
+      "id": "spatial_layout",
+      "role": "Room topology, floors and circulation",
+      "decision_boundary": "deterministic geometry and verified bounds"
+    },
+    {
+      "id": "style_composition",
+      "role": "Palette, material harmony and design cohesion",
+      "decision_boundary": "reviewed subjective rubric"
+    },
+    {
+      "id": "catalog_affordances",
+      "role": "Observed game assets, packs and snap rules",
+      "decision_boundary": "exact-build deterministic catalog checks"
+    },
+    {
+      "id": "construction_sequence",
+      "role": "Dependencies, undo and reversible staging",
+      "decision_boundary": "deterministic native executor only after admission"
+    },
+    {
+      "id": "functional_quality",
+      "role": "Accessibility, routing and gameplay function",
+      "decision_boundary": "independently verified outcomes"
+    },
+    {
+      "id": "taste_and_feedback",
+      "role": "Player preferences and corrective demonstrations",
+      "decision_boundary": "consent-bound personal decision model"
+    },
+    {
+      "id": "sampling_and_generalization",
+      "role": "Holdout building comparisons and periodic sprint suggestions",
+      "decision_boundary": "never an effect permit"
+    }
+  ],
+  "styles": [
+    {
+      "id": "casa-verde",
+      "name": "Casa Verde",
+      "family": "Mediterranean",
+      "roof": "terracotta pitched or tiled",
+      "walls": "warm stucco",
+      "palette": [
+        "warm ivory",
+        "terracotta",
+        "olive",
+        "sand"
+      ],
+      "features": [
+        "arched openings",
+        "shaded courtyard",
+        "natural stone",
+        "Mediterranean garden"
+      ],
+      "provenance": "OPERATOR_SEED"
+    },
+    {
+      "id": "meridian",
+      "name": "The Meridian",
+      "family": "Modern",
+      "roof": "flat or low-profile",
+      "walls": "clean modern surfaces",
+      "palette": [
+        "white",
+        "charcoal",
+        "natural wood",
+        "stone"
+      ],
+      "features": [
+        "large windows",
+        "open plan",
+        "clean geometric volumes",
+        "natural finishes"
+      ],
+      "provenance": "OPERATOR_SEED"
+    },
+    {
+      "id": "willow-court",
+      "name": "Willow Court",
+      "family": "Traditional brick",
+      "roof": "pitched",
+      "walls": "traditional brick",
+      "palette": [
+        "brick red",
+        "cream",
+        "sage",
+        "warm wood"
+      ],
+      "features": [
+        "family-friendly garden",
+        "classic interiors",
+        "defined living rooms",
+        "welcoming entry"
+      ],
+      "provenance": "OPERATOR_SEED"
+    },
+    {
+      "id": "palm-grove-residence",
+      "name": "Palm Grove Residence",
+      "family": "Tropical",
+      "roof": "shaded eaves or suitable tropical roof",
+      "walls": "colorful walls",
+      "palette": [
+        "coral",
+        "turquoise",
+        "leaf green",
+        "sand"
+      ],
+      "features": [
+        "balconies",
+        "outdoor seating",
+        "shaded veranda",
+        "tropical landscape"
+      ],
+      "provenance": "OPERATOR_SEED"
+    },
+    {
+      "id": "nordhaven",
+      "name": "Nordhaven",
+      "family": "Scandinavian",
+      "roof": "simple pitched",
+      "walls": "light timber or neutral siding",
+      "palette": [
+        "white",
+        "pale oak",
+        "gray",
+        "muted blue"
+      ],
+      "features": [
+        "daylight",
+        "functional storage",
+        "simple furniture",
+        "cozy interiors"
+      ],
+      "provenance": "ASSISTANT_PROVISIONAL"
+    },
+    {
+      "id": "atelier-loft",
+      "name": "Atelier Loft",
+      "family": "Industrial loft",
+      "roof": "flat or existing shell",
+      "walls": "exposed brick and concrete",
+      "palette": [
+        "charcoal",
+        "brick",
+        "steel",
+        "warm wood"
+      ],
+      "features": [
+        "open layout",
+        "large windows where allowed",
+        "work/studio zones",
+        "metal accents"
+      ],
+      "provenance": "ASSISTANT_PROVISIONAL"
+    }
+  ],
+  "lot_types": {
+    "house": {
+      "aliases": [
+        "house",
+        "home",
+        "residential house"
+      ],
+      "rooms": [
+        "entrance",
+        "living",
+        "kitchen",
+        "bedroom",
+        "bathroom"
+      ],
+      "envelope": "WHOLE_LOT"
+    },
+    "gym": {
+      "aliases": [
+        "gym",
+        "fitness center",
+        "gym and pool"
+      ],
+      "rooms": [
+        "entrance",
+        "fitness",
+        "changing",
+        "bathrooms"
+      ],
+      "envelope": "WHOLE_LOT"
+    },
+    "residential_rental": {
+      "aliases": [
+        "apartment complex",
+        "residential rental",
+        "rental building"
+      ],
+      "rooms": [
+        "shared_access",
+        "unit_kitchen",
+        "unit_bathroom",
+        "unit_bedroom"
+      ],
+      "envelope": "WHOLE_LOT",
+      "feature": "FOR_RENT",
+      "max_units": 6
+    },
+    "apartment_interior": {
+      "aliases": [
+        "apartment",
+        "apartment interior",
+        "flat"
+      ],
+      "rooms": [
+        "living",
+        "kitchen",
+        "bedroom",
+        "bathroom"
+      ],
+      "envelope": "UNIT_INTERIOR",
+      "fixed_shell": true
+    },
+    "library": {
+      "aliases": [
+        "library"
+      ],
+      "rooms": [
+        "entrance",
+        "reading",
+        "bookshelves",
+        "bathrooms"
+      ],
+      "envelope": "WHOLE_LOT"
+    },
+    "park": {
+      "aliases": [
+        "park"
+      ],
+      "rooms": [
+        "accessible_paths",
+        "recreation",
+        "bathrooms"
+      ],
+      "envelope": "WHOLE_LOT"
+    },
+    "retail": {
+      "aliases": [
+        "store",
+        "retail shop"
+      ],
+      "rooms": [
+        "sales",
+        "stock",
+        "bathrooms"
+      ],
+      "envelope": "WHOLE_LOT"
+    },
+    "community_center": {
+      "aliases": [
+        "community center",
+        "recreation center"
+      ],
+      "rooms": [
+        "entrance",
+        "activity",
+        "bathrooms"
+      ],
+      "envelope": "WHOLE_LOT"
+    },
+    "cafe": {
+      "aliases": [
+        "cafe",
+        "café"
+      ],
+      "rooms": [
+        "service",
+        "seating",
+        "bathrooms"
+      ],
+      "envelope": "WHOLE_LOT"
+    },
+    "restaurant": {
+      "aliases": [
+        "restaurant"
+      ],
+      "rooms": [
+        "kitchen",
+        "dining",
+        "bathrooms"
+      ],
+      "envelope": "WHOLE_LOT"
+    }
+  },
+  "construction_phases": [
+    "REUSE_FIRST",
+    "BRIEF_AND_CAPABILITIES",
+    "ROOM_AND_FLOOR_GRAPH",
+    "SHELL_IF_EDITABLE",
+    "ROUTING_AND_SERVICES",
+    "CATALOG_AND_FURNISHINGS",
+    "STYLE_FINISHES",
+    "INDEPENDENT_FINAL_CENSUS"
+  ],
+  "quality_rubric": {
+    "functional": 0.3,
+    "routing": 0.25,
+    "aesthetic": 0.25,
+    "budget": 0.1,
+    "accessibility": 0.1
+  },
+  "sampling": {
+    "minimum_interval_hours": 24,
+    "max_candidates": 8,
+    "mode": "OPT_IN_ADVISORY_ONLY"
+  },
+  "effect_boundary": {
+    "execute_allowed": false,
+    "required_owner": "Existing build_library_checkpoint + live native adapter #375/#136",
+    "native_adapter": "UNBOUND",
+    "strangler_stage": "POLICY_ONLY",
+    "forbidden": [
+      "EA_CONNECT",
+      "GALLERY_ONLINE",
+      "AUTOSAVE",
+      "RAW_SENDINPUT",
+      "UNCERTIFIED_NATIVE_BUILD",
+      "BACKGROUND_GAME_LOOP"
+    ]
+  }
+}
