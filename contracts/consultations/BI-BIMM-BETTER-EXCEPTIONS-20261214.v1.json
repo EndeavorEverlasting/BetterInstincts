@@ -63,11 +63,15 @@
   ],
   "files_expected": [
     "betterinstincts/bimm_better_exceptions.py",
-    "scripts/bimm_better_exceptions.py",
+    "betterinstincts/bimm_health.py",
+    "scripts/bimm.py",
     "tests/test_bimm_better_exceptions.py",
     "contracts/native-gameplay-decisions/bimm-better-exceptions.v1.json",
     "contracts/bimm-better-exceptions.v1.json",
-    "docs/BIMM_BETTER_EXCEPTIONS.md"
+    "docs/BIMM_BETTER_EXCEPTIONS.md",
+    "docs/BIMM_HEALTH.md",
+    "docs/LEDGER.md",
+    "docs/ROADMAP.md"
   ],
   "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
   "decided_at": "2026-12-14T05:05:47Z",
