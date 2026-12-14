@@ -116,3 +116,7 @@ Original code is MIT licensed. Please open an issue for compatibility observatio
 ## Hidden objects — P04 host discovery
 - [General hidden-item discovery](docs/HIDDEN_OBJECT_DISCOVERY.md) — opt-in, read-only game-host planner for `bb.showhiddenobjects` and optional `bb.showliveeditobjects`; deterministic categories, per-item price evidence, no auto-clicks or game-speed changes.
 - [Local-agent P04 launch order](plans/active/BI-HIDDEN-OBJECTS.P04.md) and [typed dispatch](plans/active/BI-HIDDEN-OBJECTS.dispatch.v1.json) — exact patch and scene gates remain owned by the Windows game host; BI-002 hunger is still active.
+
+## Brain AutoBuilder: NeuroForge (source-only candidate)
+
+[NeuroForge](docs/NEUROFORGE.md) is the BetterInstincts Brain's planned architecture and building domain: style-aware, lot-type-aware commands (houses, gyms, Residential Rentals, apartment interiors and community lots), a typed offline dispatch preview, independent quality scoring, and opt-in candidate sampling. **It does not yet construct inside The Sims 4.** See [architecture issue #375](https://github.com/EndeavorEverlasting/BetterInstincts/issues/375) and the native/safety proof gates in the guide. Offline preview: `python -m scripts.neuroforge --help`.
