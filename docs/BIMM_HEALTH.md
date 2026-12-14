@@ -1,3 +1,9 @@
+## Independent Better Exceptions diagnostics — #422 (2026-12-14)
+
+BIMM now composes **TwistedMexi Better Exceptions** as a separate read-only diagnostic provider: a case-insensitive exact script filename candidate in the canonical Mod Lab inventory, plus *optionally* a user-selected local `BE-ExceptionReport.html`. Mod Health includes the `better_exceptions` evidence field and a GUI tab and **Better Exceptions** file-picker. CLI: `python -m scripts.bimm --mods-root <chosen Mods> --library-root <separate library> --game-build <exact build> better-exceptions --report <selected local report.html>`, or `health --better-exceptions-report <file>`. See [BIMM Better Exceptions](BIMM_BETTER_EXCEPTIONS.md).
+
+Separate filename presence, reporter version, actual loaded mod, game build, exception signature and causal blame. The example screenshot matches Fairy carry-wing signature issue #394 but assigns no culprit; no unverified publisher version inference or automatic third-party mod change. This source candidate stacks on BIMM #364/#366, and real Windows/game checks remain #360.
+
 # BIMM Mod Health & ecosystem interoperability — #366
 
 Status: offline source candidate; read-only local files and user-selected third-party advice. Not a Sims compatibility certificate, official PlumbBuddy/Mod Hound integration, or live application.

@@ -18,6 +18,9 @@ def main(argv=None):
     health = sub.add_parser("health", help="Read-only local Mod Health assessment")
     health.add_argument("--external-report", help="Explicit normalized local advice JSON (never uploaded)")
     health.add_argument("--max-files", type=int, default=10_000)
+    health.add_argument("--better-exceptions-report", help="Selected local TwistedMexi BE HTML (read-only)")
+    be = sub.add_parser("better-exceptions", help="Read-only BE mod recognition and incident correlation")
+    be.add_argument("--report", help="Selected local Better Exceptions report HTML; no auto-discovery")
     repos = sub.add_parser("repos")
     repos.add_argument("--mod-id", required=True)
     sub.add_parser("gui")
@@ -103,7 +106,14 @@ def main(argv=None):
         if args.command == "health":
             from betterinstincts.bimm_health import inspect_health
             result = inspect_health(manager, external_report=args.external_report,
-                                    max_files=args.max_files)
+                                    max_files=args.max_files,
+                                    better_exceptions_report=args.better_exceptions_report)
+        elif args.command == "better-exceptions":
+            from betterinstincts.bimm_better_exceptions import evaluate_better_exceptions
+            from betterinstincts.modlab import inspect_mods_root
+            result = evaluate_better_exceptions(
+                inspect_mods_root(manager.mods), report_path=args.report,
+                selected_game_build=manager.build)
         elif args.command == "preset-list":
             from betterinstincts.bimm_presets import list_presets
             result = {"presets": list_presets(manager), "gameplay_certified": False}

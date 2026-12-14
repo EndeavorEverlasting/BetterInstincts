@@ -1,0 +1,23 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "files": [
+    {
+      "path": "betterinstincts/bimm_better_exceptions.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "Read-only third-party Better Exceptions report and Mod Lab metadata analysis; it cannot control any game behavior.",
+      "game_effect_claim": "NONE"
+    },
+    {
+      "path": "betterinstincts/bimm_health.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "Exposes the bounded existing inventory-based Better Exceptions diagnostic as an informational Mod Health field only.",
+      "game_effect_claim": "NONE"
+    },
+    {
+      "path": "betterinstincts/bimm_ui.py",
+      "route": "NON_GAMEPLAY",
+      "reason": "Adds user-requested Tkinter third-party report selection and read-only evidence panel without any Sims inputs or filesystem mutations.",
+      "game_effect_claim": "NONE"
+    }
+  ]
+}
