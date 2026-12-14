@@ -1,0 +1,59 @@
+{
+  "schema": "betterinstincts.bimm.third-party-diagnostics/v1",
+  "adapter_id": "twistedmexi-better-exceptions",
+  "display_name": "Better Exceptions",
+  "creator": "TwistedMexi",
+  "creator_provenance": "PUBLIC_CREATOR_IDENTIFICATION_NOT_LOCAL_INSTALL_AUTHENTICATION",
+  "existing_issue": 422,
+  "incident_issue": 394,
+  "existing_owners": {
+    "inventory": "betterinstincts/modlab.py",
+    "health": "betterinstincts/bimm_health.py",
+    "management": "betterinstincts/bimm.py",
+    "game_exception": "BetterInstincts issue #394 and existing unmerged Fairy triage PRs #395/#396",
+    "publisher_rights_and_updates": "BetterInstincts issue #368"
+  },
+  "file_candidate_names": [
+    "tmex-BetterExceptions.ts4script"
+  ],
+  "file_name_evidence": "NAME_ONLY_NEITHER_FILE_IDENTITY_VERSION_AUTHENTICATION_NOR_LOADED_SCRIPT",
+  "selected_html_evidence": "USER_SELECTED_UNVERIFIED_TEXT_NO_GAMEPROCESS_CERTIFICATION",
+  "separate_proof_dimensions": [
+    "MOD_FILENAME_CANDIDATE_SEEN",
+    "MOD_FILE_CONTENT_INVENTORIED",
+    "PUBLISHER_RELEASE_IDENTITY_HASH_VERIFIED",
+    "SCRIPT_ACTUALLY_LOADED_IN_GAME",
+    "BETTER_EXCEPTIONS_REPORT_SELECTED",
+    "REPORTER_VERSION_SELF_CLAIM",
+    "GAME_BUILD_SELF_CLAIM",
+    "EXCEPTION_SIGNATURE_RECORDED",
+    "ERROR_ACTUALLY_REPRODUCED",
+    "ERROR_CAUSALLY_ATTRIBUTED",
+    "EXACT_BUILD_COMBINATION_CERTIFIED"
+  ],
+  "classification": {
+    "fairy_carry_wing_proxy": {
+      "issue": 394,
+      "category": "FAIRY_CARRY_WING_PROXY_EXCEPTION",
+      "required_tokens_in_same_reason": "si_SatisfyConstraint_Fairy, object_CarryWingProxy, NoneType, attach_interaction",
+      "confidence": "SIGNATURE_MATCH_NOT_CAUSAL_MOD_IDENTIFICATION"
+    },
+    "all_other": "UNCLASSIFIED_OR_OTHER_EXCEPTION"
+  },
+  "boundaries": {
+    "explicit_mods_root": true,
+    "explicit_selected_report_only": true,
+    "max_html_bytes": 2097152,
+    "max_rendered_text_chars": 200000,
+    "no_script_execution": true,
+    "no_mod_archive_extraction": true,
+    "no_game_or_saves_write": true,
+    "no_windows_peripheral_change": true,
+    "no_network_upload": true,
+    "no_daemon_or_background_watch": true,
+    "no_third_party_file_mutation": true,
+    "no_auto_install_update_delete": true
+  },
+  "management_policy": "Existing foreign installed mod remains operator-owned; BIMM-owned immutable release import, preview and reversible transaction require separately proven creator rights, file hashes, exact build evidence and explicit player decision. No automatic adoption of an unowned file.",
+  "proof_ceiling": "SOURCE_OFFLINE_READ_ONLY_NOT_LOCAL_INSTALLED_LOADED_OR_LIVE_GAME_CERTIFIED"
+}
