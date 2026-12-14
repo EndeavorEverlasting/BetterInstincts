@@ -162,6 +162,7 @@ def _extra_file_findings(mods: Path) -> tuple[list[dict], bool, int]:
 
 
 def inspect_health(app: BIMM, *, external_report: str | Path | None = None,
+                   better_exceptions_report: str | Path | None = None,
                    max_files: int = MAX_FILES, today: date | None = None) -> dict:
     """Audit existing Mods inventory plus narrowly scoped archive check.
 
@@ -352,6 +353,9 @@ def inspect_health(app: BIMM, *, external_report: str | Path | None = None,
         if external_report is not None else
         {"status": "NOT_PROVIDED", "entries": [], "automated_remediation_authorized": False})
     local_count = len(findings)
+    from betterinstincts.bimm_better_exceptions import evaluate_better_exceptions
+    better_exceptions = evaluate_better_exceptions(
+        inventory, report_path=better_exceptions_report, selected_game_build=app.build)
     return {
         "schema": SCHEMA,
         "context": {"game_build": app.build, "platform": app.platform, "packs": list(app.packs)},
@@ -367,6 +371,7 @@ def inspect_health(app: BIMM, *, external_report: str | Path | None = None,
             "findings_total": local_count,
         },
         "external": external,
+        "better_exceptions": better_exceptions,
         "proof_ceiling": "BOUNDED_READ_ONLY_LOCAL_CANDIDATES_AND_UNVERIFIED_EXTERNAL_ADVICE",
         "scan_atomic": False,
         "gameplay_certified": False, "mutation_authorized": False,

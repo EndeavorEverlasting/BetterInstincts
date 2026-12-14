@@ -178,6 +178,27 @@ class BIMMHealthTests(unittest.TestCase):
         self.assertEqual(script.read_bytes(), a)
         self.assertEqual(report["local"]["files_indexed"], 1)
 
+    def test_better_exceptions_is_composed_from_modlab_without_a_second_scanner(self):
+        self.script("tmex-BetterExceptions.ts4script")
+        selected = self.home / "BE-ExceptionReport.html"
+        selected.write_text(
+            "<html><body><h1>Better Exceptions Full Report</h1><div>v3.17</div>"
+            "<p>Exception Date: 2026-12-12 19:30:10</p>"
+            "<p>Game Version: 1.121.361.1020</p>"
+            "<p>Category ID: satisfy_constraint_interaction.py:161</p>"
+            "<p>Reason: si_SatisfyConstraint_Fairy object_CarryWingProxy "
+            "AttributeError: 'NoneType' object has no attribute 'attach_interaction'</p>"
+            "</body></html>", encoding="utf-8")
+        report = inspect_health(self.app, better_exceptions_report=selected)
+        self.assertEqual(report["local"]["files_indexed"], 1)
+        self.assertEqual(report["better_exceptions"]["installed_archive"]["candidate_count"], 1)
+        self.assertEqual(report["better_exceptions"]["report"]["incident_code"],
+                         "FAIRY_CARRY_WING_PROXY_EXCEPTION")
+        self.assertEqual(report["better_exceptions"]["report"]["mod_attribution"], "UNKNOWN")
+        self.assertEqual(report["better_exceptions"]["build_alignment"],
+                         "DIFFERENT_SELECTED_BUILD_REVIEW_REQUIRED")
+        self.assertFalse(report["mutation_authorized"])
+
     def test_invalid_health_budget_rejected(self):
         for size in (0, -1, True, 999_999):
             with self.assertRaises(ModHealthError):

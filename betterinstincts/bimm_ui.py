@@ -164,11 +164,12 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
             status.set("Mapped selected Mods folder read-only; no files or settings changed.")
         attempt(op)
 
-    def health_view(*, external_report=None):
+    def health_view(*, external_report=None, better_exceptions_report=None):
         """Show read-only findings and evidence class, never one-click delete."""
         def op():
             from betterinstincts.bimm_health import inspect_health
-            report = inspect_health(manager(), external_report=external_report)
+            report = inspect_health(manager(), external_report=external_report,
+                                    better_exceptions_report=better_exceptions_report)
             local = report["local"]
             window_health = tk.Toplevel(window)
             window_health.title("BIMM · Mod Health / evidence")
@@ -247,6 +248,35 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
 
             add_findings("Local findings (" + str(local["findings_total"]) + ")",
                          local["findings"])
+            # First-party BIMM presentation; third-party reporter remains independent.
+            be = report["better_exceptions"]
+            be_pane = ttk.Frame(tabs, padding=12)
+            tabs.add(be_pane, text="Better Exceptions")
+            be_data = be["report"]
+            be_rows = (
+                ("Mod filename candidate", be["installed_archive"]["status"]),
+                ("Script runtime loaded", be["installed_archive"]["runtime_loaded"]),
+                ("Verified installed version", be["installed_archive"]["version"]),
+                ("Report evidence", be_data["status"]),
+                ("Reported version", be_data.get("reported_version", "NOT_PROVIDED")),
+                ("Reported game build", be_data.get("reported_game_build", "NOT_PROVIDED")),
+                ("Build comparison", be["build_alignment"]),
+                ("Exception signature", be_data.get("incident_code", "NOT_PROVIDED")),
+                ("Mod attribution", be_data["mod_attribution"]),
+                ("Cause confidence (self-reported)",
+                 str(be_data.get("reported_possible_cause_confidence_pct")) + "%"
+                 if be_data.get("reported_possible_cause_confidence_pct") is not None else "UNKNOWN"),
+                ("Related BetterInstincts issue",
+                 str(be_data.get("related_existing_issue", "NOT_LINKED"))),
+            )
+            for field, value in be_rows:
+                ttk.Label(be_pane, text=f"{field}: {value}",
+                          wraplength=800).pack(anchor="w", pady=4)
+            ttk.Label(be_pane,
+                      text="Diagnostics are advisory only. Creator ownership, mod identity, "
+                           "actual game loading and causal attribution are independent. "
+                           "No updates, file edits, game input or uploads occurred.",
+                      wraplength=800).pack(anchor="w", pady=(10, 0))
             external = report["external"]
             add_findings("External advice (" + str(len(external["entries"])) + ")",
                          external["entries"], is_external=True)
@@ -268,6 +298,13 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
             filetypes=[("JSON health advice", "*.json")])
         if selected:
             health_view(external_report=selected)
+
+    def import_better_exceptions():
+        selected = filedialog.askopenfilename(
+            title="Choose Better Exceptions Full Report HTML (local only)",
+            filetypes=[("Better Exceptions HTML report", "*.html")])
+        if selected:
+            health_view(better_exceptions_report=selected)
 
     def show_planning_report(report, *, title):
         """Separate descriptive evidence from user-authorized install actions."""
@@ -634,7 +671,8 @@ def launch(*, mods_root=None, library_root=None, game_build=None, platform="wind
         ("Refresh", refresh), ("Map Mods", map_installed_mods), ("Health scan", health_view),
         ("Dependency graph", explain_dependencies), ("Patch forecast", forecast_patch),
         ("Save preset", save_named_preset), ("Restore preset", restore_named_preset),
-        ("Import advice", import_health_advice), ("Import local mod", import_local),
+        ("Import advice", import_health_advice),
+        ("Better Exceptions", import_better_exceptions), ("Import local mod", import_local),
         ("Install / switch", install), ("Install cohort", install_cohort), ("Uninstall", uninstall),
         ("Pin version", pin), ("Auto opt-in", toggle_auto),
         ("Apply pinned", reconcile), ("Recover", recover),
