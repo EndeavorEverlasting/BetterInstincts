@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Mapping
+from hashlib import sha256
 from statistics import median
 from typing import Callable
 
@@ -98,6 +99,10 @@ def _verified_packet(packet: Mapping, sidecar: Mapping) -> tuple[dict, dict, dic
             if source.get("reviewed") is not True or source.get("player_interrupted") is not False:
                 raise RecordingDecisionError("UNREVIEWED_EPISODE_PROMOTED")
             trial_id = _id(item.get("trial_id"), "trial_id")
+            bucket = int(sha256((packet["recording_sha256"] + ":trial:" + trial_id)
+                                .encode("ascii")).hexdigest(), 16) % 5
+            if split != ("holdout" if bucket == 0 else "train"):
+                raise RecordingDecisionError("TRIAL_PARTITION_ASSIGNMENT_INVALID")
             old_split = all_trial_splits.setdefault(trial_id, split)
             if old_split != split:
                 raise RecordingDecisionError("TRIAL_HOLDOUT_LEAKAGE")
@@ -110,6 +115,17 @@ def _verified_packet(packet: Mapping, sidecar: Mapping) -> tuple[dict, dict, dic
         raise RecordingDecisionError("EXCLUDED_MEMBERSHIP_INVALID")
     if set(accepted) | {r["id"] for r in excluded} != set(original):
         raise RecordingDecisionError("UNACCOUNTED_ANNOTATION")
+    if len({r["id"] for r in excluded}) != len(excluded):
+        raise RecordingDecisionError("DUPLICATE_EXCLUSION")
+    blocked_trials = {row.get("trial_id") for row in original.values()
+                      if row.get("reviewed") is not True or row.get("player_interrupted") is not False}
+    for item in excluded:
+        row = original[item["id"]]
+        if (row.get("reviewed") is True and row.get("player_interrupted") is False
+                and row.get("trial_id") not in blocked_trials):
+            raise RecordingDecisionError("UNJUSTIFIED_TRIAL_EXCLUSION")
+    if any(row.get("trial_id") in blocked_trials for _, row in accepted.values()):
+        raise RecordingDecisionError("PARTIALLY_EXCLUDED_TRIAL")
     if len(accepted) != sum(len(packet[split]) for split in ("train", "holdout")):
         raise RecordingDecisionError("DUPLICATE_ACCEPTED_EPISODE")
     return original, accepted, all_trial_splits, {r["id"]: r["reason"] for r in excluded}
@@ -233,6 +249,8 @@ def _moment_windows(original: dict, accepted: dict, excluded: dict) -> list[dict
                 flags.append("LONG_ACTION_WINDOW")
             if d["step_status"] != "SUCCESS":
                 flags.append("BLOCKED_OR_FAILED_ACTION")
+            if previous is not None and row.get("trial_id") != previous.get("trial_id"):
+                previous = previous2 = None
             if previous is not None:
                 if row["scene"] != previous["scene"]:
                     flags.append("SCENE_TRANSITION")
@@ -385,7 +403,7 @@ def decision_terminal_gate(packet: Mapping, report: Mapping, claimed: Mapping,
     PASS, if any, certifies only a read-only provider-staged decision report.
     """
     hold = lambda reason: {"state": "HOLD", "reason": reason, "gameplay_certified": False}
-    if not isinstance(report, Mapping) or report.get("schema") != SCHEMA:
+    if not isinstance(packet, Mapping) or not isinstance(report, Mapping) or report.get("schema") != SCHEMA:
         return hold("DECISION_REPORT_INVALID")
     copy = dict(report)
     digest = copy.pop("report_sha256", None)
