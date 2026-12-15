@@ -95,7 +95,7 @@ def inspect_recording(
         signature = stream.read(12)
         if not (
             (p.suffix.lower() in {".mp4", ".m4v", ".mov"} and len(signature) >= 8 and signature[4:8] == b"ftyp")
-            or (p.suffix.lower() in {".webm", ".mkv"} and signature.startswith(b"\\x1aE\\xdf\\xa3"))
+            or (p.suffix.lower() in {".webm", ".mkv"} and signature.startswith(b"\x1aE\xdf\xa3"))
         ):
             raise RecordingBridgeError("VIDEO_CONTAINER_MAGIC_MISMATCH")
         digest.update(signature)
@@ -218,10 +218,10 @@ def render_advisory_policy(packet: Mapping) -> str:
     rules = {key: sorted(counter.items(), key=lambda item: (-item[1], item[0]))[0][0]
              for key, counter in sorted(counts.items())}
     return (
-        '"""Generated offline advisory outcomes; NO game or desktop authority."""\\n'
-        + "RULES = " + repr(rules) + "\\n\\n"
-        + "def propose(scene: str, event: str) -> str | None:\\n"
-        + "    return RULES.get((scene, event))\\n"
+        '"""Generated offline advisory outcomes; NO game or desktop authority."""\n'
+        + "RULES = " + repr(rules) + "\n\n"
+        + "def propose(scene: str, event: str) -> str | None:\n"
+        + "    return RULES.get((scene, event))\n"
     )
 
 
