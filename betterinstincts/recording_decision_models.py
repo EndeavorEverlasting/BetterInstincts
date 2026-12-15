@@ -13,7 +13,7 @@ from statistics import median
 from typing import Callable
 
 from betterinstincts.recording_training_bridge import (
-    ANNOTATION_SCHEMA, MAX_EPISODES, PACKET_SCHEMA,
+    ANNOTATION_SCHEMA, DIGEST, MAX_EPISODES, PACKET_SCHEMA,
     RecordingBridgeError, _id, _sha, render_advisory_policy, terminal_gate,
 )
 
@@ -446,3 +446,117 @@ def decision_terminal_gate(packet: Mapping, report: Mapping, claimed: Mapping,
         "gameplay_certified": False, "control_permit": None,
         "proof_ceiling": "PROVIDER_READONLY_DECISION_REPORT_ONLY_NOT_MODEL_CAUSALITY_OR_GAMEPLAY",
     }
+
+
+def coalesce_decision_reports(reports: list[Mapping]) -> dict:
+    """Combine explicit, independently sourced reviewed trials for analysis.
+
+    A source SHA may appear only once; a single platform+exact-game-build
+    cohort is required. This is offline report coalescence, not provider
+    authentication, native playback or cross-device UI equivalence.
+    """
+    if not isinstance(reports, list) or not 1 <= len(reports) <= 16:
+        raise RecordingDecisionError("REPORT_BATCH_BOUND")
+    unique = set()
+    source_rows = []
+    trials = []
+    platform, game_build = None, None
+    for report in reports:
+        if not isinstance(report, Mapping) or report.get("schema") != SCHEMA:
+            raise RecordingDecisionError("BATCH_REPORT_SCHEMA_INVALID")
+        clone = dict(report)
+        digest = clone.pop("report_sha256", None)
+        if (not isinstance(digest, str) or DIGEST.fullmatch(digest) is None
+                or digest != _sha(clone)
+                or report.get("execute_allowed") is not False
+                or report.get("control_permit") is not None):
+            raise RecordingDecisionError("BATCH_REPORT_DIGEST_OR_AUTHORITY_INVALID")
+        recording = report.get("recording_sha256")
+        if not isinstance(recording, str) or DIGEST.fullmatch(recording) is None:
+            raise RecordingDecisionError("BATCH_SOURCE_SHA_INVALID")
+        if recording in unique:
+            raise RecordingDecisionError("DUPLICATE_SOURCE_RECORDING")
+        unique.add(recording)
+        if platform is None:
+            platform, game_build = report.get("platform"), report.get("exact_game_build")
+            _token(platform, "platform")
+            _token(game_build, "exact_game_build")
+        if report.get("platform") != platform or report.get("exact_game_build") != game_build:
+            raise RecordingDecisionError("BATCH_PLATFORM_OR_BUILD_MISMATCH")
+        sequence = report.get("sequence_model")
+        if not isinstance(sequence, Mapping) or not isinstance(sequence.get("trials"), list):
+            raise RecordingDecisionError("BATCH_TRIALS_INVALID")
+        if len(sequence["trials"]) > MAX_TRIALS:
+            raise RecordingDecisionError("BATCH_TRIAL_BOUND")
+        for raw in sequence["trials"]:
+            if not isinstance(raw, Mapping):
+                raise RecordingDecisionError("BATCH_TRIAL_INVALID")
+            tid = _token(raw.get("trial_id"), "trial_id")
+            split = raw.get("split")
+            if split not in {"train", "holdout"}:
+                raise RecordingDecisionError("BATCH_TRIAL_SPLIT_INVALID")
+            bucket = int(sha256((recording + ":trial:" + tid)
+                                .encode("ascii")).hexdigest(), 16) % 5
+            if split != ("holdout" if bucket == 0 else "train"):
+                raise RecordingDecisionError("BATCH_TRIAL_SPLIT_FORGED")
+            path = raw.get("action_path")
+            if not isinstance(path, list) or not 1 <= len(path) <= MAX_STEPS_PER_TRIAL:
+                raise RecordingDecisionError("BATCH_ACTION_PATH_INVALID")
+            for event in path:
+                _token(event, "event")
+            for field in ("goal_id", "context_id", "route_id", "start_state"):
+                _token(raw.get(field), field)
+            if raw.get("goal_status") not in {"MET", "NOT_MET", "UNKNOWN"}:
+                raise RecordingDecisionError("BATCH_GOAL_INVALID")
+            for field, maximum in (
+                ("duration_ms", 86_400_000), ("action_count", MAX_STEPS_PER_TRIAL),
+                ("retries", MAX_STEPS_PER_TRIAL), ("resource_cost_units", 3_200_000),
+                ("max_risk_units", 3),
+            ):
+                _integer(raw.get(field), 0, maximum, field)
+            if raw.get("action_count") != len(path):
+                raise RecordingDecisionError("BATCH_ACTION_COUNT_DRIFT")
+            if (type(raw.get("eligible_for_path_comparison")) is not bool
+                    or type(raw.get("contains_player_direction")) is not bool):
+                raise RecordingDecisionError("BATCH_PLAYER_PROOF_INVALID")
+            admissible = (raw["goal_status"] in {"MET", "NOT_MET"}
+                          and not raw["contains_player_direction"] and raw["max_risk_units"] < 3)
+            if raw["eligible_for_path_comparison"] != admissible:
+                raise RecordingDecisionError("BATCH_EFFECT_AUTHORITY_DRIFT")
+            # Copy only fields understood by canonical path comparison;
+            # namespacing prevents duplicate trial IDs across distinct clips.
+            trials.append({
+                "trial_id": recording + ":" + tid, "split": split,
+                "goal_id": raw["goal_id"], "context_id": raw["context_id"],
+                "route_id": raw["route_id"], "start_state": raw["start_state"],
+                "action_path": list(path),
+                "goal_status": raw["goal_status"],
+                "eligible_for_path_comparison": admissible,
+                "duration_ms": raw["duration_ms"], "action_count": raw["action_count"],
+                "retries": raw["retries"], "resource_cost_units": raw["resource_cost_units"],
+                "max_risk_units": raw["max_risk_units"],
+            })
+        source_rows.append({
+            "recording_sha256": recording, "report_sha256": digest,
+            "packet_sha256": report["packet_sha256"],
+            "trial_count": len(sequence["trials"]),
+        })
+    if len(trials) > 16 * MAX_TRIALS:
+        raise RecordingDecisionError("BATCH_TOTAL_TRIAL_BOUND")
+    paths = _observed_paths(trials)
+    outcome = {
+        "schema": "betterinstincts.recording-decision-batch/v1",
+        "platform": platform, "exact_game_build": game_build,
+        "sources": sorted(source_rows, key=lambda x: x["recording_sha256"]),
+        "trial_count": len(trials),
+        "observed_paths": paths,
+        "pareto_frontier": [p["route_id"] for p in paths
+                            if p["status"].startswith("PARETO_CANDIDATE")],
+        "selection_basis": "TRAIN_ONLY_MATCHED_GOAL_CONTEXT_START",
+        "all_sources_require_independent_provider_readback": True,
+        "causal_optimality_proven": False,
+        "execute_allowed": False, "control_permit": None,
+        "proof_ceiling": "MULTI_RECORDING_OFFLINE_ADVISORY_NO_ORIGINAL_PROVIDER_OR_GAMEPLAY_PROOF",
+    }
+    outcome["batch_sha256"] = _sha(outcome)
+    return outcome
