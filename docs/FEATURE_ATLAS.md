@@ -59,3 +59,7 @@ At GIBBI POINT GYM & POOL an earlier screenshot-only diagnosis assumed an adjace
 **Details:** [Lot content runbook](LOT_CONTENT_WORKSPACE.md), [case #412](https://github.com/EndeavorEverlasting/BetterInstincts/issues/412), [canonical lot geometry research owner](../contracts/lot-geometry-source.v1.json).
 
 **Native prototype:** [Native lot decoder](NATIVE_LOT_DECODER.md) provides an optional pinned real blueprint decoding path. Python mock tests are not evidence of C# compilation or user-lot decode; preserve separate native-host proof.
+
+## 2026-12-15 — Private Bot Fodder folder ingress (source candidate, Drive storage verified)
+
+BetterInstincts issue #427 gains the additive private-bot-fodder-folder-ingress entry in the existing contracts/feature-atlas-betterinstincts.v1.json. Original authenticated Google Drive folder creation, private parent/permission readback and EMPTY child list are established; raw video existence, review/training, source merge, host installation, Windows/Android filepickers and Sims gameplay are distinct unproven states. The betterinstincts/recording_folder_intake.py provider adapter reuses existing DrivePort and #427/#430 recording Brain/decision pipeline. No new Atlas registry, secret, source master, profile export or media asset is checked into the public repository; MoonWake global #1014 owns cross-platform consumption. See docs/BOT_FODDER.md.
