@@ -71,7 +71,7 @@ def _video(entry: dict, folder_id: str) -> tuple[bool, str]:
             "CHILD_NAME_INVALID")
     suffix = PurePosixPath(name).suffix.lower()
     if suffix not in VIDEO_EXTENSIONS or mime != MIME_BY_EXTENSION.get(suffix):
-        if suffix in VIDEO_LIKE_EXTENSIONS or (
+        if suffix in VIDEO_EXTENSIONS or suffix in VIDEO_LIKE_EXTENSIONS or (
                 isinstance(mime, str) and mime.startswith("video/")):
             return False, "UNSUPPORTED_VIDEO"
         return False, "NONVIDEO_OR_UNSUPPORTED"
