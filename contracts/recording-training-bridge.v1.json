@@ -45,7 +45,8 @@
       "UNREVIEWED_EPISODE_PROMOTION",
       "HOLDOUT_IN_GENERATED_RULES",
       "SELF_CERTIFIED_GAMEPLAY"
-    ]
+    ],
+    "next_decision_layer": "betterinstincts/recording_decision_models.py: moment, whole trial outcome and observed Pareto path evaluation only"
   },
   "terminal_gate": {
     "callable": "betterinstincts.recording_training_bridge.terminal_gate",
@@ -94,5 +95,14 @@
     "GAMEPLAY_LIVE_CERTIFIED"
   ],
   "fail_closed": true,
-  "proof_ceiling": "READ_ONLY_SOURCE_PROTOTYPE_NATIVE_PROVIDER_AND_GAMEPLAY_SEPARATELY_REQUIRED"
+  "proof_ceiling": "READ_ONLY_SOURCE_PROTOTYPE_NATIVE_PROVIDER_AND_GAMEPLAY_SEPARATELY_REQUIRED",
+  "trial_partition_extension": {
+    "introduced_by": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/430",
+    "optional_annotation": "trial_id",
+    "split_key": "sha256(recording_sha256 + ':trial:' + trial_id) modulo 5",
+    "holdout_rule": "Every episode in the same trial is a single training OR holdout unit",
+    "whole_trial_exclusion": "One unreviewed or player-interrupted episode excludes all episodes of the same trial",
+    "legacy_compatibility": "Rows without trial_id retain original per-episode split, but may not be used in the sequence/path decision model",
+    "decision_contract": "contracts/recording-decision-models.v1.json"
+  }
 }
