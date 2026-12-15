@@ -97,3 +97,18 @@ python -m unittest discover -s tests -v
 ```
 
 A real live certification must supply actual consent, bounded frame-boundary evidence, source-attested reviewer, baseline and alternative routes on a matched exact Sims build, independent native/provider terminal readback and the existing BI-002 gameplay/rollback rules. Offline tests do not replace any of these.
+
+
+## Multiple consented recordings — deterministic evidence coalescence
+
+Separate recordings can be analyzed individually and then combined **without giving the worker access to a folder or a recording daemon**. The input is explicitly selected previously generated decision-report JSON files:
+
+```sh
+python -m scripts.chatgpt_recording_bridge coalesce \
+  --report /operator/reports/session-one.json \
+  --report /operator/reports/session-two.json
+```
+
+The bounded reader accepts 1–16 explicit report files (each up to 1 MB). Every input must have the exact report schema and untampered SHA. It rejects duplicate source recording hashes, cross-platform UI contexts, different exact game builds, forged train/holdout membership and player-control or risk status drift. The output contains source-tagged time-coded moments and aggregate signal counts, merged reviewed trials, and a train-only Pareto frontier of previously observed complete paths. Within the same clip trial IDs are grouped, and across clips trial IDs are namespaced to their recording hash; input report order cannot affect the output.
+
+This coalescence is **not** a provider trust upgrade. The batch output is `execute_allowed: false` with a digest and a requirement for separate authenticated provider readback of *every* source report. A different device or game version may have different gesture, menu, latency or control semantics and must not be silently compared as an equivalent environment. MoonWake's global Feature Atlas can display the separate host proof axes until a cross-platform equivalence adapter is actually certified.
