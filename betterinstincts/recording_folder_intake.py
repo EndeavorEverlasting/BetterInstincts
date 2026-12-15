@@ -60,7 +60,7 @@ def _video(entry: dict, folder_id: str) -> tuple[bool, str]:
     require(entry.get("shared") is False, "CHILD_PRIVACY_UNPROVED")
     name, mime = entry.get("name"), entry.get("mimeType")
     require(isinstance(name, str) and 0 < len(name) <= 255 and
-            not any(c in name for c in ("\\x00", "/", "\\\\")),
+            not any(c in name for c in ("\x00", "/", "\\")),
             "CHILD_NAME_INVALID")
     suffix = PurePosixPath(name).suffix.lower()
     if suffix not in VIDEO_EXTENSIONS or mime != MIME_BY_EXTENSION.get(suffix):
