@@ -43,7 +43,10 @@
       "bounded_pagination",
       "private_child",
       "MIME_and_extension",
-      "bounded_size"
+      "bounded_size",
+      "workspace_trashed_is_false",
+      "folder_trashed_is_false",
+      "unsupported_video_differentiated_from_nonvideo"
     ],
     "returns_no_sensitive_fields": [
       "file_id",
@@ -57,7 +60,9 @@
     "state_recorded": "RECORDINGS_PRESENT_REQUIRE_EXPLICIT_REVIEW",
     "privacy_HOLD_before_media": "No verified Drive-origin media bytes or reviewed source truth",
     "independent_terminal_gate": "existing recording_training_bridge.terminal_gate and recording_decision_models.decision_terminal_gate; source test fake provider never counts as external provider authentication",
-    "no_reviewer_or_gameplay_promotions": true
+    "no_reviewer_or_gameplay_promotions": true,
+    "state_unsupported_video": "UNSUPPORTED_RECORDINGS_REQUIRE_REVIEW",
+    "terminal_hold_for_unsupported": true
   },
   "training_boundaries": [
     "No consent inferred from folder upload",
@@ -65,7 +70,8 @@
     "No model training without individually reviewed video sidecar",
     "Whole-trial disjoint holdout and exact Sims build",
     "Observed route comparisons only",
-    "Player and saves remain sovereign"
+    "Player and saves remain sovereign",
+    "Missing Drive trash-state proof and video extensions with opaque or mismatched MIME are not silently accepted as empty/nonvideo."
   ],
   "stage_axes": [
     "FOLDER_CREATED",
