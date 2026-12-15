@@ -121,7 +121,7 @@
       "id": "chatgpt-recording-training-bridge",
       "owner": "betterinstincts/recording_training_bridge.py",
       "owner_issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/427",
-      "stage": "BRANCH_SOURCE_PROTOTYPE_OFFLINE_TEST_PENDING",
+      "stage": "SOURCE_MERGED_2781_OFFLINE_TESTS_PASS_PROVIDER_READBACK",
       "capability": "Explicit consented ChatGPT/local video-file digest plus reviewed timestamped semantic event intake; SHA-partitioned train/holdout, deterministic pure advisory Brain code and independent-readback-only provider pipeline terminal gate.",
       "contract": "contracts/recording-training-bridge.v1.json",
       "cli": "scripts/chatgpt_recording_bridge.py",
@@ -131,25 +131,25 @@
       "platform_readiness": [
         {
           "id": "chatgpt-python",
-          "source": "PROTOTYPED",
+          "source": "MERGED_SOURCE_CI_TESTED",
           "provider": "EXPLICIT_UPLOAD_ONLY_NO_PROVIDER_READER_INSTALLED",
           "native": "NOT_LIVE_CERTIFIED"
         },
         {
           "id": "windows-powershell",
-          "source": "PORTABLE_PYTHON_CANDIDATE",
+          "source": "MERGED_PORTABLE_SOURCE_NOT_NATIVE_HOST_TESTED",
           "provider": "WINDOWS_ADAPTER_NOT_INSTALLED",
           "native": "NOT_HOST_TESTED"
         },
         {
           "id": "linux-cli",
-          "source": "PORTABLE_PYTHON_CANDIDATE",
+          "source": "MERGED_PORTABLE_SOURCE_CI_LINUX_TESTED",
           "provider": "NO_HOST_RECEIPT",
           "native": "NOT_HOST_TESTED"
         },
         {
           "id": "macos-cli",
-          "source": "PORTABLE_PYTHON_CANDIDATE",
+          "source": "MERGED_PORTABLE_SOURCE_NOT_NATIVE_HOST_TESTED",
           "provider": "NO_HOST_RECEIPT",
           "native": "NOT_HOST_TESTED"
         },
@@ -179,7 +179,21 @@
         "PROVIDER_RECORDING_READBACK",
         "MODEL_HOLDOUT_EVAL",
         "EA_GAMEPLAY_LIVE_CERT"
-      ]
+      ],
+      "source_merge": {
+        "pr": 428,
+        "head_sha": "06b9ea478c2f351ca6571173de644f41100baa16",
+        "merge_sha": "1e893716e7fe000e749663c3816fd183c524374b",
+        "provider_readback": "main_verified",
+        "ci": {
+          "python_tests": 2781,
+          "new_recording_bridge_tests": 14,
+          "independent_desktop_safety": "PASS",
+          "ontology_consultation_chronology": "PASS",
+          "compile": "PASS"
+        },
+        "source_repo": "EndeavorEverlasting/BetterInstincts"
+      }
     }
   ],
   "critical_proof_dimensions": [
