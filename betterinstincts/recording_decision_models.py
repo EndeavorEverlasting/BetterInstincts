@@ -332,7 +332,11 @@ def _observed_paths(trials: list[dict]) -> list[dict]:
     for key in sorted(grouped):
         tr = grouped[key]["train"]
         ho = grouped[key]["holdout"]
-        metrics = _averages(tr) if tr else None
+        # Do not expose a novel holdout-only path as a selectable candidate.
+        # This prevents holdout route discovery from becoming model selection.
+        if not tr:
+            continue
+        metrics = _averages(tr)
         holdout_metrics = _averages(ho) if ho else None
         rows.append({
             "goal_id": key[0], "context_id": key[1], "start_state": key[2],
@@ -418,6 +422,9 @@ def decision_terminal_gate(packet: Mapping, report: Mapping, claimed: Mapping,
     digest = copy.pop("report_sha256", None)
     if digest != _sha(copy) or report.get("packet_sha256") != packet.get("packet_sha256"):
         return hold("DECISION_REPORT_TAMPERED")
+    if any(report.get(field) != packet.get(field) for field in (
+            "recording_sha256", "platform", "exact_game_build")):
+        return hold("DECISION_SCOPE_MISMATCH")
     if not isinstance(claimed, Mapping) or claimed.get("decision_report_sha256") != digest:
         return hold("CLAIM_DECISION_REPORT_MISMATCH")
     captured: dict = {}
