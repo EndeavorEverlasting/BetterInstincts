@@ -138,6 +138,15 @@ class FolderProbeTests(TestCase):
         result = probe_folder(ProviderPort([item(mimeType="video/webm")]),
                               workspace_id=ROOT, folder_id=FOLDER)
         self.assertEqual(result["recordings_present"], 0)
+        self.assertEqual(result["unsupported_recordings"], 1)
+        self.assertEqual(result["status"], "UNSUPPORTED_RECORDINGS_REQUIRE_REVIEW")
+
+    def test_video_extension_with_opaque_mime_not_silently_discarded(self):
+        result = probe_folder(ProviderPort([item(mimeType="application/octet-stream")]),
+                              workspace_id=ROOT, folder_id=FOLDER)
+        self.assertEqual(result["recordings_present"], 0)
+        self.assertEqual(result["unsupported_recordings"], 1)
+        self.assertFalse(result["training_admitted"])
 
     def test_avi_requires_review_instead_of_nonvideo_only(self):
         p = ProviderPort([item(name="capture.avi", mimeType="video/x-msvideo")])
