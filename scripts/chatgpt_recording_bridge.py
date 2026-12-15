@@ -8,6 +8,7 @@ Or: python -m scripts.chatgpt_recording_bridge prepare --recording FILE
 Or: python -m scripts.chatgpt_recording_bridge analyze --recording FILE
      --sidecar FILE --consent-ref ID --origin-ref ID
      --platform chatgpt-python --exact-game-build EXACT_BUILD
+Or: python -m scripts.chatgpt_recording_bridge coalesce --report /path/one.json --report /path/two.json
 No implicit attachment access, storage, platform effects or network operations.
 """
 from __future__ import annotations
@@ -17,7 +18,7 @@ import json
 from pathlib import Path
 
 from betterinstincts.recording_decision_models import (
-    RecordingDecisionError, analyze_decision_sequences,
+    RecordingDecisionError, analyze_decision_sequences, coalesce_decision_reports,
 )
 from betterinstincts.recording_training_bridge import (
     RecordingBridgeError,
@@ -31,10 +32,12 @@ from betterinstincts.recording_training_bridge import (
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("inspect", "prepare", "analyze"))
-    parser.add_argument("--recording", type=Path, required=True)
-    parser.add_argument("--consent-ref", required=True)
-    parser.add_argument("--origin-ref", required=True)
+    parser.add_argument("operation", choices=("inspect", "prepare", "analyze", "coalesce"))
+    parser.add_argument("--recording", type=Path)
+    parser.add_argument("--consent-ref")
+    parser.add_argument("--origin-ref")
+    parser.add_argument("--report", type=Path, action="append", default=[],
+                        help="Explicit bounded JSON decision reports for coalesce; no directory scanning")
     parser.add_argument("--source", choices=("CHATGPT_EXPLICIT_UPLOAD", "LOCAL_OPERATOR_FILE"),
                         default="CHATGPT_EXPLICIT_UPLOAD")
     parser.add_argument("--sidecar", type=Path)
@@ -44,6 +47,18 @@ def main(argv: list[str] | None = None) -> int:
                         help="Print pure advisory Python source; never execute or install it")
     args = parser.parse_args(argv)
     try:
+        if args.operation == "coalesce":
+            if not 1 <= len(args.report) <= 16:
+                raise RecordingDecisionError("REPORT_BATCH_BOUND")
+            reports = []
+            for path in args.report:
+                if path.is_symlink() or not path.is_file() or not 0 < path.stat().st_size <= 1_000_000:
+                    raise RecordingDecisionError("EXPLICIT_REPORT_FILE_BOUND")
+                reports.append(json.loads(path.read_text(encoding="utf-8")))
+            print(json.dumps(coalesce_decision_reports(reports), sort_keys=True))
+            return 0
+        if args.recording is None or not args.consent_ref or not args.origin_ref:
+            raise RecordingBridgeError("EXPLICIT_RECORDING_CONSENT_OR_ORIGIN_REQUIRED")
         inspected = inspect_recording(args.recording, consent_ref=args.consent_ref,
                                       origin_ref=args.origin_ref, source=args.source)
         if args.operation == "inspect":
