@@ -30,9 +30,9 @@ class ProviderPort:
     def __init__(self, files=()):
         self.files = [copy.deepcopy(f) for f in files]
         self.workspace = {"id": ROOT, "name": WORKSPACE_NAME,
-                          "mimeType": FOLDER_MIME, "shared": False}
+                          "mimeType": FOLDER_MIME, "shared": False, "trashed": False}
         self.folder = {"id": FOLDER, "name": FOLDER_NAME, "mimeType": FOLDER_MIME,
-                       "shared": False, "parents": [ROOT]}
+                       "shared": False, "parents": [ROOT], "trashed": False}
 
     def metadata(self, file_id):
         return copy.deepcopy({ROOT: self.workspace, FOLDER: self.folder}.get(file_id))
@@ -84,6 +84,24 @@ class FolderProbeTests(TestCase):
         with self.assertRaisesRegex(FodderFolderHold, "PRIVATE"):
             probe_folder(p, workspace_id=ROOT, folder_id=FOLDER)
 
+    def test_trashed_workspace_hold(self):
+        p = ProviderPort()
+        p.workspace["trashed"] = True
+        with self.assertRaisesRegex(FodderFolderHold, "TRASH_STATE"):
+            probe_folder(p, workspace_id=ROOT, folder_id=FOLDER)
+
+    def test_trashed_intake_folder_hold(self):
+        p = ProviderPort()
+        p.folder["trashed"] = True
+        with self.assertRaisesRegex(FodderFolderHold, "TRASH_STATE"):
+            probe_folder(p, workspace_id=ROOT, folder_id=FOLDER)
+
+    def test_missing_trash_proof_hold(self):
+        p = ProviderPort()
+        p.folder.pop("trashed")
+        with self.assertRaisesRegex(FodderFolderHold, "TRASH_STATE"):
+            probe_folder(p, workspace_id=ROOT, folder_id=FOLDER)
+
     def test_wrong_parent_hold(self):
         p = ProviderPort()
         p.folder["parents"] = ["otherprivate123456"]
@@ -121,6 +139,23 @@ class FolderProbeTests(TestCase):
                               workspace_id=ROOT, folder_id=FOLDER)
         self.assertEqual(result["recordings_present"], 0)
 
+    def test_avi_requires_review_instead_of_nonvideo_only(self):
+        p = ProviderPort([item(name="capture.avi", mimeType="video/x-msvideo")])
+        result = probe_folder(p, workspace_id=ROOT, folder_id=FOLDER)
+        self.assertEqual(result["status"], "UNSUPPORTED_RECORDINGS_REQUIRE_REVIEW")
+        self.assertEqual(result["unsupported_recordings"], 1)
+        self.assertEqual(result["other_items"], 0)
+        self.assertEqual(result["next_gate"], "UNSUPPORTED_VIDEO_REVIEW_REQUIRED")
+        self.assertFalse(result["training_admitted"])
+
+    def test_mixed_supported_and_unsupported_counts(self):
+        p = ProviderPort([item(), item(id="recording00000000002",
+                                      name="clip.avi", mimeType="video/x-msvideo")])
+        result = probe_folder(p, workspace_id=ROOT, folder_id=FOLDER)
+        self.assertEqual(result["status"], "RECORDINGS_PRESENT_REQUIRE_EXPLICIT_REVIEW")
+        self.assertEqual(result["recordings_present"], 1)
+        self.assertEqual(result["unsupported_recordings"], 1)
+
     def test_bad_file_name_hold(self):
         with self.assertRaisesRegex(FodderFolderHold, "CHILD_NAME"):
             probe_folder(ProviderPort([item(name="folder/secret.mp4")]),
@@ -145,6 +180,21 @@ class FolderProbeTests(TestCase):
                 raise LotDriveSyncError("private-token-value")
         with self.assertRaisesRegex(FodderFolderHold, "^PROVIDER_READBACK_FAILED$"):
             probe_folder(Broken(), workspace_id=ROOT, folder_id=FOLDER)
+
+    def test_folder_metadata_requests_trash_state(self):
+        port = object.__new__(RecordingFolderPort)
+        observed = []
+        def fake_json(url):
+            observed.append(url)
+            return {"id": FOLDER, "name": FOLDER_NAME,
+                    "mimeType": FOLDER_MIME, "shared": False,
+                    "parents": [ROOT], "trashed": False}
+        port._json = fake_json
+        result = port.metadata(FOLDER)
+        self.assertFalse(result["trashed"])
+        self.assertEqual(len(observed), 1)
+        self.assertIn("trashed", observed[0])
+        self.assertIn(FOLDER, observed[0])
 
     def test_pagination_two_pages(self):
         port = object.__new__(RecordingFolderPort)
