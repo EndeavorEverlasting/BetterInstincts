@@ -1,0 +1,98 @@
+{
+  "schema": "betterinstincts.recording-training-bridge/v1",
+  "owner_issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/427",
+  "canonical_screen_owner": "betterinstincts/screen_atlas.py",
+  "canonical_queue_owner": "betterinstincts/workflow_interop.py",
+  "canonical_feature_atlas": "contracts/feature-atlas-betterinstincts.v1.json",
+  "cross_product_atlas": "EndeavorEverlasting/Moonwake/docs/program/PLATFORM-FEATURE-ATLAS.md",
+  "source_adapters": [
+    "CHATGPT_EXPLICIT_UPLOAD",
+    "LOCAL_OPERATOR_FILE"
+  ],
+  "attachment_access": "EXPLICIT_MATERIALIZED_FILE_ONLY_NO_INTERNAL_CHATGPT_VIDEO_API",
+  "video_file_types": [
+    ".mp4",
+    ".m4v",
+    ".mov",
+    ".webm",
+    ".mkv"
+  ],
+  "max_recording_bytes": 536870912,
+  "sidecar_schema": "betterinstincts.recording-annotations/v1",
+  "packet_schema": "betterinstincts.recording-training-packet/v1",
+  "source_ingestion": [
+    "EXPLICIT_CONSENT_ID",
+    "PROVIDER_ORIGIN_ID",
+    "VIDEO_MAGIC_AND_CONTENT_DIGEST",
+    "FILE_UNCHANGED_DURING_READ"
+  ],
+  "observation_admission": [
+    "MATCH_RECORDING_SHA",
+    "CHRONOLOGICAL_EPISODES",
+    "DISTINCT_BEFORE_AND_AFTER",
+    "REVIEW_REF_REQUIRED",
+    "PLAYER_INTERRUPTED_FALSE",
+    "EXACT_GAME_BUILD_REQUIRED"
+  ],
+  "partition": "SHA256(recording_sha256 + ':' + episode_id) modulo 5; bucket 0 holdout; others training",
+  "brain_strangler_contract": {
+    "input": "Reviewed semantic event/outcome IDs with provenance, sorted and source hashed",
+    "output": "Pure Python propose(scene,event) advisory mapping with deterministic tie-breaking; no IO or game effects",
+    "effect_authority": "NONE",
+    "next_step": "MoonWake Brain code worker may compile/test on target platform; not a license to click or patch EA game",
+    "forbidden": [
+      "AUTOMATIC_TRAIN_FROM_RAW_VIDEO",
+      "UNREVIEWED_EPISODE_PROMOTION",
+      "HOLDOUT_IN_GENERATED_RULES",
+      "SELF_CERTIFIED_GAMEPLAY"
+    ]
+  },
+  "terminal_gate": {
+    "callable": "betterinstincts.recording_training_bridge.terminal_gate",
+    "requires_authenticated_injected_readback": true,
+    "comparison_fields": [
+      "receipt_id",
+      "platform",
+      "recording_sha256",
+      "packet_sha256",
+      "generated_code_sha256",
+      "exact_game_build",
+      "source_commit",
+      "effect_class",
+      "observed_status"
+    ],
+    "provider_fields": [
+      "provider_receipt_id",
+      "readback_method"
+    ],
+    "source_sha_required": true,
+    "readback_status": "AUTHENTICATED_PROVIDER_LOOKUP",
+    "valid_stage": "PASS_PROVIDER_RECORDING_PIPELINE_ONLY",
+    "not_a_certificate_of": [
+      "ChatGPT internal attachment retrieval",
+      "Windows/macOS/Linux/Android/iOS host installation",
+      "EA game script/tuning effects",
+      "live Sims gameplay",
+      "repository merge",
+      "production activation"
+    ]
+  },
+  "privacy": {
+    "raw_video_in_public_git": false,
+    "transcript_or_raw_frames_in_public_git": false,
+    "automatic_upload": false,
+    "training_automatic": false,
+    "storage": "Explicit local supplied files only; no daemon/telemetry/log service",
+    "user_data_delete_or_modify": false
+  },
+  "platform_terminal_dimensions": [
+    "SOURCE_TESTED",
+    "MERGED_READBACK",
+    "HOST_INSTALLED",
+    "PROVIDER_RECORDING_READBACK",
+    "MODEL_EVAL_HOLDOUT",
+    "GAMEPLAY_LIVE_CERTIFIED"
+  ],
+  "fail_closed": true,
+  "proof_ceiling": "READ_ONLY_SOURCE_PROTOTYPE_NATIVE_PROVIDER_AND_GAMEPLAY_SEPARATELY_REQUIRED"
+}
