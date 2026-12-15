@@ -268,3 +268,8 @@ ambiguous inventory must still block recursive replay. Preserve user saves,
 human input, game process identity, native-mod quiescence and fresh
 protected-control proof. SOURCE_TESTED, PR_READY, PR_MERGED,
 HOST_VERIFIED and GAMEPLAY_CERTIFIED are independently recorded.
+
+
+## 2026-12-13 — Gallery/Rune/account red zone and local content sovereignty (#402)
+
+No automatic online game feature dependencies: Gallery and Rune/creator-profile tabs, EA Connect, Marketplace/Store, online account/login and any in-game network activation are **agent red zones**. Existing `STAY_OFFLINE_ONLY` governs all Sims host operations. `My Library` and the scoped Tray folder are local and distinct, even if visible inside a shared overlay. Content provenance must distinguish installed native pack metadata, locally present Library/Tray items, independent externally acquired creator-authorized offline Tray ZIPs, and online-only EA Gallery descriptions. An EA listing is **not** a Tray archive and a lot title is **not** a local native resource proof. No automatic download/extract/import/CC or EA asset redistribution; Windows-side local read-only compatibility, hash and author-rights evidence precede any player-approved import. A source test never certifies the local UI, lot effects, income or BIB learning. See `contracts/offline-content-boundary.v1.json` and `docs/OFFLINE_CONTENT_BOUNDARY.md`.

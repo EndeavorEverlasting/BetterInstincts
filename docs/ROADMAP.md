@@ -526,3 +526,8 @@ own the corresponding exact-build native evidence.
 ## 2026-11-30 — Age-expiring life-stage opportunities
 
 Teen progression has an opt-in, pack-aware policy evaluator in the existing skills/whims cascade: 17 reward, transition-preparation and acne-precaution rows; unknown data and unavailable opportunities remain distinct. No age-up effect or player override. See [BI-LIFE-STAGE](../plans/active/BI-LIFE-STAGE.md). Native identity/pack/progress observation and exact-build validation remain under #336; BI-002 remains active.
+
+
+## 2026-12-13 — Offline-first creator-lot acquisition and online red zones (#402)
+
+Keep Sims Gallery, Rune/profile, EA Connect and Marketplace/Store out of every agent route and recommendation. Prefer a genuine locally observed gym/pool lot from native packs or offline My Library; otherwise evaluate an independently creator-distributed ZIP with strict read-only Tray validation and operator-controlled import. The lwiwanto EA listing is **not** an available offline archive; the source page for Modern Small Gym offers an offline download candidate whose archive and packs have not been certified; no lot has been imported. Preserve the separate revenue A/B gate for an optional gaming corner and whole-lot Save-to-My-Library before agent edits. See [OFFLINE_CONTENT_BOUNDARY.md](OFFLINE_CONTENT_BOUNDARY.md) and issue #402; #371 BIB native event binding remains unproven.

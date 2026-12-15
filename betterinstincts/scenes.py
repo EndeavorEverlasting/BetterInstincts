@@ -136,6 +136,14 @@ def classify(catalog: dict, game_version: str, observations: list[dict]) -> dict
 
 
 def propose_transition(catalog: dict, classification: dict, target: str) -> dict:
+    # Online Gallery/Marketplace/Rune remain denied even if the scene graph
+    # documents a historical manual transition. My Library stays local.
+    from betterinstincts.offline_content_boundary import assess_navigation
+    offline = assess_navigation(target)
+    if offline["state"] == "DENY_ONLINE_RED_ZONE":
+        return {"state": "BLOCKED", "reason": "ONLINE_CONTENT_RED_ZONE",
+                "execution": "DENIED", "network_allowed": False}
+
     if classification.get("state") != "CANDIDATE_UNVERIFIED":
         return {"state": "BLOCKED", "reason": "SCENE_UNVERIFIED_OR_AMBIGUOUS"}
     source = next((x for x in catalog["scenes"] if x["id"] == classification["scene_id"]), None)

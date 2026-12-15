@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from betterinstincts.host_menu import HostMenuError, plan_from_scene, plan_journey
+from betterinstincts.host_menu import HostMenuError, plan_from_scene, plan_journey, load_contract as _load_host_contract
 from betterinstincts.menu_blockers import assert_safe_action
 from betterinstincts.legacy_screen_boundary import UnadoptedLiveEffectError, deny_unadopted_live_effect
 from scripts.win32_input import send_click as _send_click
@@ -69,6 +69,19 @@ def run_journey(
         "from_scene": from_scene,
         "proof_ceiling": "HOST_MENU_CLICK_DISPATCH_NOT_LIVE_CERT",
     }
+    # Defense-in-depth: screen effects cannot inherit online routes from
+    # modified plans, stale source catalogs or generic UI-discovery proposals.
+    from betterinstincts.offline_content_boundary import is_online_red_zone
+    # Verify against the canonical forbidden gates as well as current IDs,
+    # even if the supplied plan omits or forges its own forbidden_always.
+    forbidden = set(_load_host_contract()["forbidden_always"])
+    for step in plan.get("steps", []):
+        gate = str(step.get("gate") or "")
+        if (is_online_red_zone(str(step.get("to") or "unknown"), role=gate)
+                or is_online_red_zone(str(step.get("id") or "unknown"))):
+            raise GateError("ONLINE_CONTENT_RED_ZONE")
+        if gate in forbidden:
+            raise GateError("HOST_MENU_FORBIDDEN_GATE")
     if plan.get("state") == "HOST_MENU_ALREADY_AT_TERMINAL":
         out["state"] = "ALREADY_AT_TERMINAL"
         out["next"] = plan.get("next")
