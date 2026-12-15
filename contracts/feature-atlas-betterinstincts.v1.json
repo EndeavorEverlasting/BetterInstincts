@@ -116,6 +116,70 @@
       "owner": "native_lot_decoder/Program.cs + betterinstincts/native_lot_bridge.py",
       "stage": "NET8_COMPILED_AND_NEGATIVE_INPUT_PASS_NOT_REAL_LOT_CERT",
       "capability": "Pinned MIT LlamaLogic.Architecture 1.0.0 exposes actual pool/room block types, HasFloor, levels/elevations and X/Z segment coordinates; requires .NET SDK and actual original on Windows host."
+    },
+    {
+      "id": "chatgpt-recording-training-bridge",
+      "owner": "betterinstincts/recording_training_bridge.py",
+      "owner_issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/427",
+      "stage": "BRANCH_SOURCE_PROTOTYPE_OFFLINE_TEST_PENDING",
+      "capability": "Explicit consented ChatGPT/local video-file digest plus reviewed timestamped semantic event intake; SHA-partitioned train/holdout, deterministic pure advisory Brain code and independent-readback-only provider pipeline terminal gate.",
+      "contract": "contracts/recording-training-bridge.v1.json",
+      "cli": "scripts/chatgpt_recording_bridge.py",
+      "terminal_gate": "betterinstincts.recording_training_bridge.terminal_gate",
+      "native_gameplay_route": "POLICY_ONLY",
+      "provider_proof_ceiling": "NO_AUTHENTICATED_PROVIDER_OR_GAMEPLAY_READBACK_IN_SOURCE_PROTOTYPE",
+      "platform_readiness": [
+        {
+          "id": "chatgpt-python",
+          "source": "PROTOTYPED",
+          "provider": "EXPLICIT_UPLOAD_ONLY_NO_PROVIDER_READER_INSTALLED",
+          "native": "NOT_LIVE_CERTIFIED"
+        },
+        {
+          "id": "windows-powershell",
+          "source": "PORTABLE_PYTHON_CANDIDATE",
+          "provider": "WINDOWS_ADAPTER_NOT_INSTALLED",
+          "native": "NOT_HOST_TESTED"
+        },
+        {
+          "id": "linux-cli",
+          "source": "PORTABLE_PYTHON_CANDIDATE",
+          "provider": "NO_HOST_RECEIPT",
+          "native": "NOT_HOST_TESTED"
+        },
+        {
+          "id": "macos-cli",
+          "source": "PORTABLE_PYTHON_CANDIDATE",
+          "provider": "NO_HOST_RECEIPT",
+          "native": "NOT_HOST_TESTED"
+        },
+        {
+          "id": "android-filepicker",
+          "source": "DESIGN_ONLY",
+          "provider": "NATIVE_FILEPICKER_NOT_IMPLEMENTED",
+          "native": "NOT_INTEGRATED"
+        },
+        {
+          "id": "ios-filepicker",
+          "source": "DESIGN_ONLY",
+          "provider": "NATIVE_FILEPICKER_NOT_IMPLEMENTED",
+          "native": "NOT_INTEGRATED"
+        },
+        {
+          "id": "google-drive-provider",
+          "source": "OPTIONAL_EXTERNAL_RECEIPT_ONLY",
+          "provider": "NO_RECORDING_READBACK_BROKER",
+          "native": "NO_MEDIA_TRANSFER_CLAIM"
+        }
+      ],
+      "separate_proof_dimensions": [
+        "OFFLINE_SOURCE_TESTS",
+        "MERGED_SOURCE_READBACK",
+        "HOST_INSTALL_READBACK",
+        "PROVIDER_RECORDING_READBACK",
+        "MODEL_HOLDOUT_EVAL",
+        "EA_GAMEPLAY_LIVE_CERT"
+      ]
     }
   ],
   "critical_proof_dimensions": [
@@ -132,9 +196,11 @@
     "Never collapse merged source into live gameplay.",
     "Unverified lot metadata cannot claim room/pool geometry.",
     "No pool-proximity claim without geometry.",
-    "No private Drive folder IDs or secrets in public atlas."
+    "No private Drive folder IDs or secrets in public atlas.",
+    "Recording-training bridge cannot infer a frame, train from unreviewed observations, claim a native host effect or promote a source test to a provider/gameplay PASS.",
+    "No raw recordings, personal media, private provider tokens or internal ChatGPT attachments in the public Feature Atlas."
   ],
-  "last_updated": "2026-12-13",
+  "last_updated": "2026-12-14",
   "proof_ceiling": "MERGED_SOURCE_CI_WITH_NET8_COMPILE_NO_USER_LOT_WINDOWS_OR_DRIVE_TRANSFER_CERT",
   "source_merge": {
     "pr": 418,

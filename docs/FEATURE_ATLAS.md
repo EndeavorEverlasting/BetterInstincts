@@ -1,5 +1,10 @@
 # BetterInstincts — Feature Atlas: Lot files, custom content and cloud mobility
 
+## 2026-12-14 — Eleventh Gear #427: Consented recording → Brain → platform terminal receipts
+
+[Issue #427](https://github.com/EndeavorEverlasting/BetterInstincts/issues/427) owns a new recording-training **feature row** in the existing machine atlas, without changing the already-merged lot/Drive statuses or creating a second global Feature Atlas. [Adapter procedure](RECORDING_TRAINING_BRIDGE.md) and [machine contract](../contracts/recording-training-bridge.v1.json) define explicit uploaded/video file intake, bounded SHA-256 evidence, human-reviewed chronological event sidecars, disjoint deterministic train/holdout partition, and pure advisory code generation for the Brain/strangler worker. The provider terminal gate checks an independent injected native/provider readback with exact recording, packet, generated-code and commit identities; missing reader is HOLD. Per-platform stages remain independent. Source prototype does not access ChatGPT's private recording archive, install a mobile adapter, prove a Windows game run, transfer media or grant any game input. BI-002 remains the active native gameplay gate.
+
+
 **Original issue:** [#417](https://github.com/EndeavorEverlasting/BetterInstincts/issues/417). **Cross-product authority:** [MoonWake Feature Atlas](https://github.com/EndeavorEverlasting/Moonwake/blob/main/docs/program/PLATFORM-FEATURE-ATLAS.md). **BetterInstincts projection:** [Machine-readable atlas](../contracts/feature-atlas-betterinstincts.v1.json), not a competing global owner.
 
 ## 2026-12-13 — Source merge/readback acceptance (#417)
