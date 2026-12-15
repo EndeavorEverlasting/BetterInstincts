@@ -1,0 +1,112 @@
+{
+  "schema": "betterinstincts.recording-decision-models/v1",
+  "owner_issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/430",
+  "parent_issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/427",
+  "source_owner": "betterinstincts/recording_training_bridge.py",
+  "model_owner": "betterinstincts/recording_decision_models.py",
+  "canonical_brain_owner": "EndeavorEverlasting/Moonwake",
+  "canonical_optimizer_owner": "betterinstincts/decision_horizon.py",
+  "canonical_transition_gate": "betterinstincts/markov_transition.py",
+  "canonical_feature_atlas": "contracts/feature-atlas-betterinstincts.v1.json",
+  "decision_models": [
+    {
+      "id": "MOMENT_INTELLIGENCE",
+      "method": "Timestamped source-bound significant moment flags on reviewed episode observations; no pixel decoding",
+      "features": [
+        "GOAL_CONFIRMED_IN_ANNOTATION",
+        "GOAL_FAILED_IN_ANNOTATION",
+        "LONG_ACTION_WINDOW",
+        "REPEATED_ACTION",
+        "RETRY_AFTER_FAILURE",
+        "POSSIBLE_BACKTRACK",
+        "SCENE_TRANSITION",
+        "PLAYER_INTERRUPTION",
+        "REVIEW_REQUIRED",
+        "BLOCKED_OR_FAILED_ACTION",
+        "PLAYER_DIRECTION_PROTECTED"
+      ],
+      "long_step_ms": 5000,
+      "relative_threshold": "MAX(5000, 2 * median_train_duration_for_event)"
+    },
+    {
+      "id": "SEQUENCE_EFFECTIVENESS",
+      "method": "Whole-trial objective outcome with final after-frame reference, elapsed, active/unobserved gaps, retries, failures, actions, cost, risk and intent",
+      "trials_max": 64,
+      "steps_per_trial_max": 32,
+      "goal_values": [
+        "IN_PROGRESS",
+        "MET",
+        "NOT_MET",
+        "UNKNOWN"
+      ],
+      "source_status": "REVIEWED_CLAIM_NOT_PROVIDER_OR_CAUSAL_PROOF"
+    },
+    {
+      "id": "PATH_OPTIMIZATION",
+      "method": "Pareto comparison of COMPLETE OBSERVED ROUTES only within identical goal/context/start state and exact packet platform/game build",
+      "objectives": [
+        "MAXIMIZE_GOAL_MET_RATE",
+        "MINIMIZE_OBSERVED_ELAPSED",
+        "MINIMIZE_ACTIONS",
+        "MINIMIZE_RETRIES",
+        "MINIMIZE_RESOURCE_COST",
+        "MINIMIZE_RISK"
+      ],
+      "select_from": "TRAIN_ONLY",
+      "holdout": "REPORT_INDEPENDENTLY_NOT_USED_FOR_TRAIN_RANKING",
+      "min_train_trials": 2,
+      "min_holdout_trials": 1,
+      "max_paths": 64,
+      "forbidden": [
+        "UNOBSERVED_PATH_STITCHING",
+        "PRETEND_CAUSALITY",
+        "PLAYER_DIRECTION_OVERRIDE",
+        "HIGH_RISK_AUTOMATION",
+        "HOST_EFFECT_PERMIT"
+      ]
+    }
+  ],
+  "trial_partition": {
+    "optional_field": "trial_id",
+    "hash": "sha256(recording_sha256 + ':trial:' + trial_id) % 5",
+    "legacy_when_absent": "Existing episode-based split",
+    "entire_trial_exclusion": "ANY_UNREVIEWED_OR_PLAYER_INTERRUPTED_STEP",
+    "proof": "No trial present in both train and holdout",
+    "episode_limit": 256
+  },
+  "decision_annotation_fields": [
+    "goal_id",
+    "context_id",
+    "route_id",
+    "start_state",
+    "step_status",
+    "goal_status",
+    "player_directed",
+    "risk_units",
+    "resource_cost_units",
+    "goal_evidence_ref"
+  ],
+  "terminal_gate": "betterinstincts.recording_decision_models.decision_terminal_gate",
+  "terminal_outcome": "PASS_PROVIDER_DECISION_REPORT_ONLY",
+  "baseline_provider_gate": "betterinstincts.recording_training_bridge.terminal_gate",
+  "requires_independent_report_sha_readback": true,
+  "identity": [
+    "packet_sha256",
+    "recording_sha256",
+    "reviewed_annotation_sha256",
+    "report_sha256",
+    "platform",
+    "exact_game_build"
+  ],
+  "privacy": [
+    "No raw videos or frames in Git",
+    "No file auto-discovery, overlay controller, desktop recording, telemetry, email, private account routing or training daemon",
+    "Operator-supplied explicit source only"
+  ],
+  "native_gameplay_route": "POLICY_ONLY",
+  "authority": {
+    "execute_allowed": false,
+    "control_permit": null
+  },
+  "proof_ceiling": "SOURCE_ONLY_REVIEWED_SIDECAR_DECISIONS_NOT_NATIVE_GAMEPLAY_OR_CAUSAL_OPTIMALITY"
+}
