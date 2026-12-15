@@ -26,7 +26,7 @@
         "PLAYER_DIRECTION_PROTECTED"
       ],
       "long_step_ms": 5000,
-      "relative_threshold": "MAX(5000, 2 * median_train_duration_for_event)"
+      "relative_threshold": "elapsed >= 5000ms OR (at least 3 training examples for this action AND elapsed >= max(1000ms, 2 * training_median))"
     },
     {
       "id": "SEQUENCE_EFFECTIVENESS",
