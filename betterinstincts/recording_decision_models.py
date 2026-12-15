@@ -33,6 +33,13 @@ class RecordingDecisionError(ValueError):
     """Untrustworthy source, attempt membership or counterfactual comparison."""
 
 
+def _token(value: object, field: str) -> str:
+    try:
+        return _id(value, field)
+    except RecordingBridgeError as exc:
+        raise RecordingDecisionError(str(exc)) from exc
+
+
 def _integer(value: object, low: int, high: int, field: str) -> int:
     if type(value) is not int or not low <= value <= high:
         raise RecordingDecisionError("INVALID_" + field.upper())
@@ -65,7 +72,7 @@ def _verified_packet(packet: Mapping, sidecar: Mapping) -> tuple[dict, dict, dic
     for raw in rows:
         if not isinstance(raw, dict):
             raise RecordingDecisionError("ANNOTATION_ROW_INVALID")
-        eid = _id(raw.get("id"), "episode_id")
+        eid = _token(raw.get("id"), "episode_id")
         if eid in original:
             raise RecordingDecisionError("DUPLICATE_EPISODE")
         start = _integer(raw.get("start_ms"), 0, 86_400_000, "start_ms")
@@ -73,8 +80,8 @@ def _verified_packet(packet: Mapping, sidecar: Mapping) -> tuple[dict, dict, dic
         if not previous_end <= start < end:
             raise RecordingDecisionError("ANNOTATION_CHRONOLOGY")
         previous_end = end
-        before = _id(raw.get("before_ref"), "before_ref")
-        after = _id(raw.get("after_ref"), "after_ref")
+        before = _token(raw.get("before_ref"), "before_ref")
+        after = _token(raw.get("after_ref"), "after_ref")
         if before == after or before in refs or after in refs:
             raise RecordingDecisionError("REPLAYED_FRAME_EVIDENCE")
         refs.update((before, after))
@@ -88,7 +95,7 @@ def _verified_packet(packet: Mapping, sidecar: Mapping) -> tuple[dict, dict, dic
         for item in entries:
             if not isinstance(item, dict):
                 raise RecordingDecisionError("PACKET_EPISODE_INVALID")
-            eid = _id(item.get("id"), "episode_id")
+            eid = _token(item.get("id"), "episode_id")
             if eid in accepted or eid not in original:
                 raise RecordingDecisionError("PACKET_MEMBERSHIP_INVALID")
             source = original[eid]
@@ -98,7 +105,7 @@ def _verified_packet(packet: Mapping, sidecar: Mapping) -> tuple[dict, dict, dic
                     raise RecordingDecisionError("PACKET_EPISODE_SOURCE_DRIFT")
             if source.get("reviewed") is not True or source.get("player_interrupted") is not False:
                 raise RecordingDecisionError("UNREVIEWED_EPISODE_PROMOTED")
-            trial_id = _id(item.get("trial_id"), "trial_id")
+            trial_id = _token(item.get("trial_id"), "trial_id")
             bucket = int(sha256((packet["recording_sha256"] + ":trial:" + trial_id)
                                 .encode("ascii")).hexdigest(), 16) % 5
             if split != ("holdout" if bucket == 0 else "train"):
@@ -136,10 +143,10 @@ def _decision(raw: Mapping) -> dict:
     if not isinstance(d, Mapping):
         raise RecordingDecisionError("DECISION_ANNOTATION_REQUIRED")
     result = {
-        "goal_id": _id(d.get("goal_id"), "goal_id"),
-        "context_id": _id(d.get("context_id"), "context_id"),
-        "route_id": _id(d.get("route_id"), "route_id"),
-        "start_state": _id(d.get("start_state"), "start_state"),
+        "goal_id": _token(d.get("goal_id"), "goal_id"),
+        "context_id": _token(d.get("context_id"), "context_id"),
+        "route_id": _token(d.get("route_id"), "route_id"),
+        "start_state": _token(d.get("start_state"), "start_state"),
         "step_status": d.get("step_status"),
         "goal_status": d.get("goal_status"),
         "player_directed": d.get("player_directed"),
@@ -152,7 +159,7 @@ def _decision(raw: Mapping) -> dict:
         raise RecordingDecisionError("PLAYER_DIRECTION_UNKNOWN")
     final_ref = d.get("goal_evidence_ref")
     if final_ref is not None:
-        result["goal_evidence_ref"] = _id(final_ref, "goal_evidence_ref")
+        result["goal_evidence_ref"] = _token(final_ref, "goal_evidence_ref")
     return result
 
 
@@ -161,7 +168,7 @@ def _assemble_trials(accepted: dict[str, tuple[str, dict]]) -> list[dict]:
     closed: set[str] = set()
     previous_trial = None
     for eid, (split, row) in sorted(accepted.items(), key=lambda p: p[1][1]["start_ms"]):
-        trial_id = _id(row.get("trial_id"), "trial_id")
+        trial_id = _token(row.get("trial_id"), "trial_id")
         if trial_id != previous_trial:
             if trial_id in closed:
                 raise RecordingDecisionError("INTERLEAVED_TRIALS")
@@ -188,7 +195,7 @@ def _assemble_trials(accepted: dict[str, tuple[str, dict]]) -> list[dict]:
                                           or d.get("goal_evidence_ref") is not None):
                 raise RecordingDecisionError("PREMATURE_GOAL_OUTCOME")
             directions.append(d["player_directed"])
-            actions.append(_id(row.get("event"), "event"))
+            actions.append(_token(row.get("event"), "event"))
             events.append((row, d))
         final_row, final = events[-1]
         outcome = final["goal_status"]
