@@ -538,3 +538,7 @@ own the corresponding exact-build native evidence.
 ## 2026-11-30 — Age-expiring life-stage opportunities
 
 Teen progression has an opt-in, pack-aware policy evaluator in the existing skills/whims cascade: 17 reward, transition-preparation and acne-precaution rows; unknown data and unavailable opportunities remain distinct. No age-up effect or player override. See [BI-LIFE-STAGE](../plans/active/BI-LIFE-STAGE.md). Native identity/pack/progress observation and exact-build validation remain under #336; BI-002 remains active.
+
+## 2026-12-15 — Bot Fodder uploads into existing #427/#430 learning owners
+
+Private BetterInstincts Bot Fodder Drive folder created; its parent/private listing independently read back and empty. Next: certify a real operator-consented uploaded file via provider file-ID, private parent, complete materialized bytes and SHA; review selected moments and goal outcomes against actual frames without leaking media or training automatically. Reuse already-merged #427 recording bridge, #430 whole-trial/holdout/route coalescence, Screen Atlas/Brain Strangler and MoonWake #1014 Atlas. The new folder-probe is a read-only source adapter, not a watcher, scheduler or replacement Brain. Run platform-specific source, broker, install, game-native and final Eleventh Gear review gates distinctly. No recording or native gameplay evidence has yet arrived; BI-002 hunger acceptance stays active.

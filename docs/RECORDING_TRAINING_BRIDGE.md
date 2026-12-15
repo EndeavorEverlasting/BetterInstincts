@@ -82,3 +82,7 @@ A synthetically injected reader in unit tests **tests only the gate logic**. It 
 Offline: `python -m unittest tests.test_recording_training_bridge -v`. Also run the semantic preflight and native-gameplay authority gates on the feature branch. Repeat the full repository test suite and independent review before merging.
 
 Host/live: supply one actual, consented recording, verify the hash from the provider against the local source, review true frame-based episodes, measure the holdout, execute the trusted platform readback and record an **independent terminal receipt**. Preserve the recording locally according to operator retention policy; no automatic deletion. Never promote tests or a fake callback to real platform/game certification.
+
+## 2026-12-15 — Private Bot Fodder folder for operator-recorded demonstrations
+
+The Bot Fodder runbook at docs/BOT_FODDER.md and contract at contracts/recording-bot-fodder.v1.json describe private intake under the existing BetterInstincts workspace. Use the new folder-probe operation in scripts/chatgpt_recording_bridge.py backed by the existing Google Drive credential-broker transport. It performs bounded metadata-only folder/child readback, never automatic video import or game action. Actual content uses the unchanged explicit inspect/prepare/analyze/coalesce operations; each recording needs independent consent, byte/source provenance and reviewed sidecar before any Brain/Strangler candidate. Source tests and a created folder do not certify per-video, Windows/mobile or Sims live terminal effects.

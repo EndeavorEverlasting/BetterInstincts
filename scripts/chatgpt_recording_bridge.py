@@ -9,14 +9,21 @@ Or: python -m scripts.chatgpt_recording_bridge analyze --recording FILE
      --sidecar FILE --consent-ref ID --origin-ref ID
      --platform chatgpt-python --exact-game-build EXACT_BUILD
 Or: python -m scripts.chatgpt_recording_bridge coalesce --report /path/one.json --report /path/two.json
+Or: python -m scripts.chatgpt_recording_bridge folder-probe --workspace-id ID --folder-id ID
+    (requires existing approved BETTERINSTINCTS_DRIVE_ACCESS_TOKEN broker env; metadata only)
 No implicit attachment access, storage, platform effects or network operations.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
+from betterinstincts.lot_drive_sync import LotDriveSyncError
+from betterinstincts.recording_folder_intake import (
+    FodderFolderHold, RecordingFolderPort, probe_folder,
+)
 from betterinstincts.recording_decision_models import (
     SCHEMA as DECISION_SCHEMA,
     RecordingDecisionError, analyze_decision_sequences, coalesce_decision_reports,
@@ -33,8 +40,11 @@ from betterinstincts.recording_training_bridge import (
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("inspect", "prepare", "analyze", "coalesce"))
+    parser.add_argument("operation", choices=("inspect", "prepare", "analyze", "coalesce", "folder-probe"))
     parser.add_argument("--recording", type=Path)
+    parser.add_argument("--workspace-id")
+    parser.add_argument("--folder-id")
+    parser.add_argument("--token-env", default="BETTERINSTINCTS_DRIVE_ACCESS_TOKEN")
     parser.add_argument("--consent-ref")
     parser.add_argument("--origin-ref")
     parser.add_argument("--report", type=Path, action="append", default=[],
@@ -48,6 +58,19 @@ def main(argv: list[str] | None = None) -> int:
                         help="Print pure advisory Python source; never execute or install it")
     args = parser.parse_args(argv)
     try:
+        if args.operation == "folder-probe":
+            if not args.workspace_id or not args.folder_id:
+                raise FodderFolderHold("EXACT_WORKSPACE_AND_FOLDER_REQUIRED")
+            if args.token_env != "BETTERINSTINCTS_DRIVE_ACCESS_TOKEN":
+                raise FodderFolderHold("UNSUPPORTED_TOKEN_BROKER_ENV")
+            token = os.environ.get(args.token_env)
+            if not token:
+                raise FodderFolderHold("EXISTING_DRIVE_BROKER_TOKEN_REQUIRED")
+            result = probe_folder(RecordingFolderPort(token),
+                                  workspace_id=args.workspace_id,
+                                  folder_id=args.folder_id)
+            print(json.dumps(result, sort_keys=True))
+            return 0
         if args.operation == "coalesce":
             if not 1 <= len(args.report) <= 16:
                 raise RecordingDecisionError("REPORT_BATCH_BOUND")
@@ -111,7 +134,8 @@ def main(argv: list[str] | None = None) -> int:
             result["advisory_python_source"] = render_advisory_policy(packet)
         print(json.dumps(result, sort_keys=True))
         return 0
-    except (RecordingBridgeError, RecordingDecisionError, OSError, ValueError, KeyError, TypeError) as exc:
+    except (RecordingBridgeError, RecordingDecisionError, FodderFolderHold,
+            LotDriveSyncError, OSError, ValueError, KeyError, TypeError) as exc:
         print(json.dumps({"state": "HOLD", "reason": str(exc)}, sort_keys=True))
         return 2
 
