@@ -1,0 +1,49 @@
+{
+  "schema": "betterinstincts.tandem-source-continuation-contract/v1",
+  "version": "1.0.0",
+  "owner": "scripts/tandem_source_continuation.py",
+  "cross_repository_input_schema": "moonwake.boundary-to-work/v1",
+  "consultation": "contracts/consultations/BI-TANDEM-BOUNDARY-SOURCE-CONTINUATION-20261213.v1.json",
+  "domain_owners": [
+    "scripts/semantic_preflight.py",
+    "scripts/startup_recovery.py",
+    "contracts/effect-authority.v1.json",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/SCENE_INTELLIGENCE.md"
+  ],
+  "purpose": "Consume only bounded MoonWake source-continuation candidates; preserve BI consultation/writer/player/save/live-host admission independently.",
+  "accepted_source_actions": [
+    "INSPECT_CURRENT_SOURCE",
+    "IMPLEMENT_ADMITTED_SOURCE",
+    "RUN_ADMITTED_LOCAL_TESTS",
+    "BUILD_ADMITTED_SOURCE",
+    "VERIFY_PROVIDER_OR_SOURCE_READBACK"
+  ],
+  "negative_controls": [
+    "No UI approval click",
+    "No native Sims action grant",
+    "No unadmitted save or OS settings effect",
+    "No source work after explicit STOP",
+    "No bypass of semantic preflight or one-writer rule",
+    "No trust of caller-supplied merge/host proof"
+  ],
+  "input_claim_trust": "Caller supplied. This consumer does not authenticate a MoonWake source or provider grant.",
+  "outputs": {
+    "schema": "betterinstincts.tandem-source-continuation/v1",
+    "game_effect_permit": null,
+    "approval_click_permit": null,
+    "source_execution_performed": false,
+    "native_game_certified": false
+  },
+  "validation": {
+    "consultation_first": true,
+    "isolated": "python -m unittest tests.test_tandem_source_continuation -v (10 focused tests, including CLI subprocesses)",
+    "native_required": [
+      "python -m scripts.semantic_preflight --consultation contracts/consultations/BI-TANDEM-BOUNDARY-SOURCE-CONTINUATION-20261213.v1.json --operation repo_mutation --file scripts/tandem_source_continuation.py --file tests/test_tandem_source_continuation.py --file contracts/tandem-source-continuation.v1.json --file docs/TANDEM_SOURCE_CONTINUATION.md",
+      "python -m scripts.check_ontology --base-ref BASE_SHA",
+      "python -m unittest discover -s tests"
+    ]
+  },
+  "scope": "portable offline policy, separate from exact Sims build, player save and Windows runtime certification",
+  "cli": "python -m scripts.tandem_source_continuation < private-envelope.json (0 candidate; 20 blocked; 2 invalid; no tool or game effect)"
+}

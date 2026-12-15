@@ -1,0 +1,61 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-TANDEM-BOUNDARY-SOURCE-CONTINUATION-20261213",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Pure, cross-repository Tandem Pilot adapter consuming MoonWake's boundary-to-work advisory envelope; locally preserves BetterInstincts semantic consultation, one-writer continuity, source development and the existing startup-recovery/game-host boundary. No Sims, desktop or provider effects.",
+  "affected_concepts": [
+    "PLAYER_INTENT",
+    "CONTROL_PERMIT",
+    "OUTCOME",
+    "PROOF_RECEIPT",
+    "CLAIM",
+    "INCIDENT"
+  ],
+  "relevant_canonical_owners": [
+    "AGENTS.md",
+    "docs/DOCTRINE.md",
+    "docs/AGENT_OPERATING_RULES.md",
+    "contracts/ontology.v1.json",
+    "contracts/effect-authority.v1.json",
+    "contracts/startup-recovery.v1.json"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "OFFLINE_POLICY_AND_SYNTHETIC_TESTS_NOT_GAME_AUTHORITY",
+  "player_save_control_impact": "NONE. Pure immutable advisory data; no native Sims actions, Windows UI, player saves, host settings, approval clicks, telemetry or actual git/provider effects.",
+  "expected_outcome": "A recoverable game-host boundary does not stop disjoint admitted implementation, tests and provider-source work; real player/unknown-effect/STOP stays blocking for game input, and missing consultation or writer ownership routes exactly those unmet gates.",
+  "negative_tests": [
+    "reject absent semantic consultation",
+    "reject unverified writer",
+    "STOP closes source and game lane",
+    "player busy leaves only game effect on hold",
+    "unknown effect cannot replay",
+    "reject forged grant and CLICK_ALLOW",
+    "reject duplicate shared candidates",
+    "no Sims or Git provider mutation"
+  ],
+  "rollback_path": "Close/revert this isolated branch without altering saves or host settings. Existing MoonWake and BetterInstincts owners stay intact.",
+  "unresolved_unknowns": [
+    "Exact-head full BetterInstincts semantic preflight and chronology require full native checkout",
+    "Windows Sims 4 and MoonWake harness live consumption unobserved",
+    "Cross-repository candidate must be independently reviewed before source integration"
+  ],
+  "files_expected": [
+    "scripts/tandem_source_continuation.py",
+    "tests/test_tandem_source_continuation.py",
+    "contracts/tandem-source-continuation.v1.json",
+    "docs/TANDEM_SOURCE_CONTINUATION.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "source_main_sha": "89573624e767e01d946d7b11c107ae3361f6fc8e"
+}
