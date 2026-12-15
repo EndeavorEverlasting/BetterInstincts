@@ -18,7 +18,8 @@ from betterinstincts.recording_training_bridge import (
     training_packet,
 )
 from betterinstincts.recording_decision_models import (
-    RecordingDecisionError, analyze_decision_sequences, decision_terminal_gate,
+    RecordingDecisionError, analyze_decision_sequences, coalesce_decision_reports,
+    decision_terminal_gate,
 )
 from scripts.chatgpt_recording_bridge import main as cli_main
 
@@ -340,6 +341,66 @@ class RecordingDecisionModelsTests(unittest.TestCase):
         self.assertNotIn("gameplay_certified\": true", out.getvalue())
         self.assertEqual({p.name for p in self.root.iterdir()},
                          {"operator-upload.mp4", "reviewed.json"})
+
+
+    def test_holdout_only_route_never_leaks_into_candidate_discovery(self):
+        s = deepcopy(self.annotations)
+        holdout_ids = {x["id"] for x in self.packet()["holdout"]}
+        target = next(row for row in s["episodes"]
+                      if row["id"] in holdout_ids and row["decision"]["route_id"] == "direct")
+        target["decision"]["route_id"] = "holdout_secret"
+        r = self.analyze(s)
+        self.assertNotIn("holdout_secret",
+                         [p["route_id"] for p in r["path_model"]["observed_paths"]])
+        self.assertNotIn("holdout_secret", r["path_model"]["frontier"])
+
+    def second_report(self):
+        other = self.root / "other-explicit.mp4"
+        other.write_bytes(self.video.read_bytes() + b"-distinct")
+        other_inspected = inspect_recording(other, consent_ref="consent-431", origin_ref="upload-431")
+        s = deepcopy(self.annotations)
+        s["recording_sha256"] = other_inspected["recording_sha256"]
+        p = training_packet(other_inspected, s, platform="chatgpt-python",
+                            exact_game_build="PATCH-EXACT-430")
+        return analyze_decision_sequences(p, s)
+
+    def test_multiple_recordings_coalesce_without_file_or_game_input(self):
+        first = self.analyze()
+        other = self.second_report()
+        combined = coalesce_decision_reports([other, first])
+        self.assertEqual(combined["schema"], "betterinstincts.recording-decision-batch/v1")
+        self.assertEqual(len(combined["sources"]), 2)
+        self.assertEqual(combined["trial_count"], 24)
+        self.assertTrue(combined["all_sources_require_independent_provider_readback"])
+        self.assertFalse(combined["execute_allowed"])
+        self.assertFalse(combined["causal_optimality_proven"])
+        self.assertEqual(combined, coalesce_decision_reports([first, other]))
+        self.assertEqual({p["route_id"] for p in combined["observed_paths"]},
+                         {"direct", "slow"})
+
+    def test_duplicate_or_tampered_source_reports_cannot_coalesce(self):
+        report = self.analyze()
+        with self.assertRaisesRegex(RecordingDecisionError, "DUPLICATE_SOURCE"):
+            coalesce_decision_reports([report, report])
+        with self.assertRaisesRegex(RecordingDecisionError, "REPORT_BATCH_BOUND"):
+            coalesce_decision_reports([])
+        changed = deepcopy(report)
+        changed["sequence_model"]["trials"][0]["route_id"] = "invented"
+        with self.assertRaisesRegex(RecordingDecisionError, "DIGEST"):
+            coalesce_decision_reports([changed])
+
+    def test_coalescence_rejects_unrelated_platform_and_game_build(self):
+        first = self.analyze()
+        other = self.second_report()
+        other["platform"] = "windows-powershell"
+        other["report_sha256"] = _sha({k: v for k, v in other.items() if k != "report_sha256"})
+        with self.assertRaisesRegex(RecordingDecisionError, "PLATFORM_OR_BUILD_MISMATCH"):
+            coalesce_decision_reports([first, other])
+        other = self.second_report()
+        other["exact_game_build"] = "OTHER-PATCH"
+        other["report_sha256"] = _sha({k: v for k, v in other.items() if k != "report_sha256"})
+        with self.assertRaisesRegex(RecordingDecisionError, "PLATFORM_OR_BUILD_MISMATCH"):
+            coalesce_decision_reports([first, other])
 
 
 if __name__ == "__main__":
