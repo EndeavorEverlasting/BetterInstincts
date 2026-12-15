@@ -251,8 +251,10 @@ def _moment_windows(original: dict, accepted: dict, excluded: dict) -> list[dict
         else:
             d = _decision(row)
             elapsed = row["end_ms"] - row["start_ms"]
-            baseline = median(training_durations.get(row["event"], [0]))
-            if elapsed >= max(LONG_STEP_MS, 2 * baseline):
+            samples = training_durations.get(row["event"], [])
+            baseline = median(samples) if samples else 0
+            if (elapsed >= LONG_STEP_MS
+                    or (len(samples) >= 3 and elapsed >= max(1000, 2 * baseline))):
                 flags.append("LONG_ACTION_WINDOW")
             if d["step_status"] != "SUCCESS":
                 flags.append("BLOCKED_OR_FAILED_ACTION")
