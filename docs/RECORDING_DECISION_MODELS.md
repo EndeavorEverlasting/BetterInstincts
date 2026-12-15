@@ -1,3 +1,11 @@
+## 2026-12-14 — Independent review repair: complete CLI lifecycle
+
+The normal `analyze` JSON envelope (including `inspection`, `packet`, `generated_code_sha256`, `decision_report` and the terminal HOLD marker) is a **first-class input** to `coalesce --report`. Save the complete unchanged JSON output and provide its file explicitly. The reader checks the envelope source/packet and generated-code digests; a bare `betterinstincts.recording-decision-report/v1` object remains supported. It rejects altered envelopes rather than extracting arbitrary nested data.
+
+A clip containing *only* unreviewed or player-interrupted trials now emits `state: REVIEW_REQUIRED_NO_TRAINING`: timestamped `REVIEW_REQUIRED` / `PLAYER_INTERRUPTION` moments and **zero** accepted sequences, eligible routes and training actions. A `prepare` call with zero reviewed episodes still fails. Any terminal readback for this zero-review packet remains HOLD; no training, native game access or provider-qualified success is inferred.
+
+Explicit cross-recording coalescence also rejects duplicate trial IDs within each report **before** candidate counts, even if a supplied report digest is internally consistent. A repeated trial is never treated as an independent second outcome. These are source/shape guards, not authentication of frame pixels or reviewer authority. Regressions: `tests.test_recording_decision_models`.
+
 # BetterInstincts — Eleventh Gear recording decision intelligence
 
 **Issue:** [#430](https://github.com/EndeavorEverlasting/BetterInstincts/issues/430). **Parent:** [#427](https://github.com/EndeavorEverlasting/BetterInstincts/issues/427). Machine owner: [recording decision contract](../contracts/recording-decision-models.v1.json). Source: `betterinstincts/recording_decision_models.py`. Recording intake remains `betterinstincts/recording_training_bridge.py`.
