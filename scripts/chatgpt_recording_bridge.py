@@ -5,6 +5,9 @@ Run: python -m scripts.chatgpt_recording_bridge inspect --recording FILE
 Or: python -m scripts.chatgpt_recording_bridge prepare --recording FILE
      --sidecar FILE --consent-ref ID --origin-ref ID
      --platform chatgpt-python --exact-game-build EXACT_BUILD
+Or: python -m scripts.chatgpt_recording_bridge analyze --recording FILE
+     --sidecar FILE --consent-ref ID --origin-ref ID
+     --platform chatgpt-python --exact-game-build EXACT_BUILD
 No implicit attachment access, storage, platform effects or network operations.
 """
 from __future__ import annotations
@@ -13,6 +16,9 @@ import argparse
 import json
 from pathlib import Path
 
+from betterinstincts.recording_decision_models import (
+    RecordingDecisionError, analyze_decision_sequences,
+)
 from betterinstincts.recording_training_bridge import (
     RecordingBridgeError,
     generated_code_sha256,
@@ -25,7 +31,7 @@ from betterinstincts.recording_training_bridge import (
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("inspect", "prepare"))
+    parser.add_argument("operation", choices=("inspect", "prepare", "analyze"))
     parser.add_argument("--recording", type=Path, required=True)
     parser.add_argument("--consent-ref", required=True)
     parser.add_argument("--origin-ref", required=True)
@@ -45,7 +51,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.sidecar is None or not args.exact_game_build:
             raise RecordingBridgeError("SIDECAR_AND_EXACT_BUILD_REQUIRED")
-        packet = training_packet(inspected, load_annotations(args.sidecar),
+        annotations = load_annotations(args.sidecar)
+        packet = training_packet(inspected, annotations,
                                  platform=args.platform, exact_game_build=args.exact_game_build)
         result = {
             "state": "OFFLINE_ADVISORY_TRAINING_CANDIDATE",
@@ -53,11 +60,14 @@ def main(argv: list[str] | None = None) -> int:
             "generated_code_sha256": generated_code_sha256(packet),
             "terminal": "HOLD_UNTIL_INDEPENDENT_PLATFORM_PROVIDER_READBACK",
         }
+        if args.operation == "analyze":
+            result["state"] = "OFFLINE_RECORDING_DECISION_CANDIDATE"
+            result["decision_report"] = analyze_decision_sequences(packet, annotations)
         if args.emit_policy_source:
             result["advisory_python_source"] = render_advisory_policy(packet)
         print(json.dumps(result, sort_keys=True))
         return 0
-    except (RecordingBridgeError, OSError, ValueError, KeyError, TypeError) as exc:
+    except (RecordingBridgeError, RecordingDecisionError, OSError, ValueError, KeyError, TypeError) as exc:
         print(json.dumps({"state": "HOLD", "reason": str(exc)}, sort_keys=True))
         return 2
 
