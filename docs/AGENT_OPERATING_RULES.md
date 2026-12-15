@@ -268,3 +268,9 @@ composition. For a Shell-wrapper mismatch, prefer fixed argv invocation or
 a scoped authenticated GitHub API commit; do not weaken the OS/save boundary
 or demand the operator submit a form. Preserve the prior instructions and
 this superseding correction in Git history.
+
+## 2026-12-15 — BetterInstincts Bot Fodder provider-backed recording intake (#427/#430)
+
+For explicit BetterInstincts Bot Fodder uploads, read docs/BOT_FODDER.md, contracts/recording-bot-fodder.v1.json, betterinstincts/recording_folder_intake.py and existing #427/#430 recording-training/decision modules. The owner-only Bot Fodder folder is inside the original private BetterInstincts workspace; never replace it with shared The Sims 4 or create an alternate video registry. Raw media, exact private Drive IDs, login tokens, screenshots and profile identities do not belong in public Git.
+
+Run read-only folder inspection through the existing Google Drive credential broker, or authenticate current provider metadata via connected ChatGPT Drive. An empty authenticated folder verifies storage only. No inferred recording review, automatic screenshot extraction, training, API upload or native Sims effect. Preserve whole-trial train/holdout, player interruption, protected saves, 15-second native effect idle and separate UI/host/Trust Ladder terminal evidence. Run python -m unittest tests.test_recording_folder_intake -v; source tests cannot replace live provider or gameplay proof. Do not rewrite the active root AGENTS.md size budget just to route this optional adapter.
