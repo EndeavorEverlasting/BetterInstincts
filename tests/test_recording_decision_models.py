@@ -15,7 +15,7 @@ import unittest
 
 from betterinstincts.recording_training_bridge import (
     _sha, generated_code_sha256, inspect_recording, render_advisory_policy,
-    training_packet,
+    terminal_gate, training_packet,
 )
 from betterinstincts.recording_decision_models import (
     RecordingDecisionError, analyze_decision_sequences, coalesce_decision_reports,
@@ -425,6 +425,100 @@ class RecordingDecisionModelsTests(unittest.TestCase):
             code = cli_main(["coalesce"])
         self.assertEqual(code, 2)
         self.assertEqual(json.loads(out.getvalue())["state"], "HOLD")
+
+
+    def test_all_excluded_clip_retains_review_needed_moment_diagnostics(self):
+        sidecar = deepcopy(self.annotations)
+        for row in sidecar["episodes"]:
+            row["reviewed"] = False
+        packet = training_packet(self.inspection, sidecar,
+                                 platform="chatgpt-python",
+                                 exact_game_build="PATCH-EXACT-430",
+                                 allow_no_reviewed=True)
+        self.assertEqual(packet["training_stage"], "REVIEW_REQUIRED_NO_REVIEWED_EPISODES")
+        self.assertFalse(packet["train"])
+        self.assertFalse(packet["holdout"])
+        report = analyze_decision_sequences(packet, sidecar)
+        self.assertEqual(report["sequence_model"]["reviewed_trial_count"], 0)
+        self.assertEqual(report["path_model"]["frontier"], [])
+        self.assertTrue(any("REVIEW_REQUIRED" in m["signals"]
+                            for m in report["moment_model"]["signals"]))
+        self.assertEqual(terminal_gate(packet, {}, lambda _: {}, source_commit="a" * 40)["state"],
+                         "HOLD")
+
+    def test_cli_all_excluded_analyze_review_only_prepare_still_denies(self):
+        sidecar = deepcopy(self.annotations)
+        for row in sidecar["episodes"]:
+            row["player_interrupted"] = True
+        path = self.root / "all-interrupted.json"
+        path.write_text(json.dumps(sidecar), encoding="utf-8")
+        params = ["--recording", str(self.video), "--sidecar", str(path),
+                  "--consent-ref", "consent-430", "--origin-ref", "upload-430",
+                  "--exact-game-build", "PATCH-EXACT-430"]
+        output = StringIO()
+        with contextlib.redirect_stdout(output):
+            code = cli_main(["analyze", *params])
+        self.assertEqual(code, 0)
+        payload = json.loads(output.getvalue())
+        self.assertEqual(payload["state"], "REVIEW_REQUIRED_NO_TRAINING")
+        self.assertEqual(payload["decision_report"]["path_model"]["observed_paths"], [])
+        self.assertTrue(all("PLAYER_INTERRUPTION" in x["signals"]
+                            for x in payload["decision_report"]["moment_model"]["signals"]))
+        output = StringIO()
+        with contextlib.redirect_stdout(output):
+            code = cli_main(["prepare", *params])
+        self.assertEqual(code, 2)
+        self.assertIn("NO_REVIEWED_EXAMPLES", output.getvalue())
+
+    def test_coalesce_accepts_unmodified_canonical_analyze_envelopes(self):
+        self.second_report()  # stages a distinct, explicitly selected video
+        second_video = self.root / "other-explicit.mp4"
+        second_annotations = deepcopy(self.annotations)
+        second_annotations["recording_sha256"] = sha256(second_video.read_bytes()).hexdigest()
+        cases = [
+            ("first", self.video, self.annotations, "consent-430", "upload-430"),
+            ("second", second_video, second_annotations, "consent-431", "upload-431"),
+        ]
+        report_paths = []
+        for label, clip, sidecar, consent, origin in cases:
+            evidence_file = self.root / (label + "-review.json")
+            evidence_file.write_text(json.dumps(sidecar), encoding="utf-8")
+            capture = StringIO()
+            with contextlib.redirect_stdout(capture):
+                code = cli_main(["analyze", "--recording", str(clip),
+                                 "--sidecar", str(evidence_file),
+                                 "--source", "LOCAL_OPERATOR_FILE",
+                                 "--consent-ref", consent, "--origin-ref", origin,
+                                 "--exact-game-build", "PATCH-EXACT-430"])
+            self.assertEqual(code, 0)
+            payload = json.loads(capture.getvalue())
+            self.assertEqual(payload["state"], "OFFLINE_RECORDING_DECISION_CANDIDATE")
+            report_file = self.root / (label + "-canonical-output.json")
+            report_file.write_text(capture.getvalue(), encoding="utf-8")
+            report_paths.extend(["--report", str(report_file)])
+        combined = StringIO()
+        with contextlib.redirect_stdout(combined):
+            self.assertEqual(cli_main(["coalesce", *report_paths]), 0)
+        self.assertEqual(json.loads(combined.getvalue())["trial_count"], 24)
+
+        # The outer envelope must be internally coherent, not an arbitrary
+        # report substitution wrapped in a claimed "analyze" state.
+        tampered = json.loads((self.root / "first-canonical-output.json").read_text())
+        tampered["generated_code_sha256"] = "f" * 64
+        invalid = self.root / "invalid-canonical.json"
+        invalid.write_text(json.dumps(tampered), encoding="utf-8")
+        out = StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(cli_main(["coalesce", "--report", str(invalid)]), 2)
+        self.assertIn("CANONICAL_ANALYZE_ENVELOPE_MISMATCH", out.getvalue())
+
+    def test_duplicate_trial_replay_does_not_inflate_pareto_support(self):
+        report = self.analyze()
+        report["sequence_model"]["trials"].append(deepcopy(report["sequence_model"]["trials"][0]))
+        report["report_sha256"] = _sha({k: v for k, v in report.items()
+                                        if k != "report_sha256"})
+        with self.assertRaisesRegex(RecordingDecisionError, "BATCH_DUPLICATE_TRIAL_ID"):
+            coalesce_decision_reports([report])
 
 
 if __name__ == "__main__":

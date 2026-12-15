@@ -511,10 +511,14 @@ def coalesce_decision_reports(reports: list[Mapping]) -> dict:
             raise RecordingDecisionError("BATCH_TRIALS_INVALID")
         if len(sequence["trials"]) > MAX_TRIALS:
             raise RecordingDecisionError("BATCH_TRIAL_BOUND")
+        source_trial_ids: set[str] = set()
         for raw in sequence["trials"]:
             if not isinstance(raw, Mapping):
                 raise RecordingDecisionError("BATCH_TRIAL_INVALID")
             tid = _token(raw.get("trial_id"), "trial_id")
+            if tid in source_trial_ids:
+                raise RecordingDecisionError("BATCH_DUPLICATE_TRIAL_ID")
+            source_trial_ids.add(tid)
             split = raw.get("split")
             if split not in {"train", "holdout"}:
                 raise RecordingDecisionError("BATCH_TRIAL_SPLIT_INVALID")

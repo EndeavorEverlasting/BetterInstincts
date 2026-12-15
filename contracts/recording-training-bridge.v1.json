@@ -104,5 +104,14 @@
     "whole_trial_exclusion": "One unreviewed or player-interrupted episode excludes all episodes of the same trial",
     "legacy_compatibility": "Rows without trial_id retain original per-episode split, but may not be used in the sequence/path decision model",
     "decision_contract": "contracts/recording-decision-models.v1.json"
+  },
+  "no_reviewed_diagnostics": {
+    "operator": "analyze_only",
+    "optional_flag": "allow_no_reviewed",
+    "no_training_policy": true,
+    "packet_stage": "REVIEW_REQUIRED_NO_REVIEWED_EPISODES",
+    "source_proof": "source-bound annotation only; no pixel/frame authentication",
+    "terminal_gate": "HOLD_NO_REVIEWED_EVIDENCE",
+    "prepare_legacy_rule": "NO_REVIEWED_EXAMPLES"
   }
 }

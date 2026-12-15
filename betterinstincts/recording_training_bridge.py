@@ -133,12 +133,15 @@ def load_annotations(path: Path) -> dict:
     return result
 
 
-def training_packet(inspection: Mapping, sidecar: Mapping, *, platform: str, exact_game_build: str) -> dict:
+def training_packet(inspection: Mapping, sidecar: Mapping, *, platform: str, exact_game_build: str,
+                    allow_no_reviewed: bool = False) -> dict:
     """Reject uncertain identities; split reviewed examples deterministically.
 
     A sidecar is a reviewer assertion, not a video decoder or provider proof.
     Holdout items are excluded from the emitted deterministic policy.
     """
+    if type(allow_no_reviewed) is not bool:
+        raise RecordingBridgeError("INVALID_NO_REVIEWED_MODE")
     if inspection.get("schema") != "betterinstincts.recording-inspection/v1":
         raise RecordingBridgeError("RECORDING_INSPECTION_REQUIRED")
     recording_sha = _digest(inspection.get("recording_sha256"), "recording_sha256")
@@ -210,7 +213,7 @@ def training_packet(inspection: Mapping, sidecar: Mapping, *, platform: str, exa
             partition_id = "trial:" + trial_id
         bucket = int(sha256((recording_sha + ":" + partition_id).encode("ascii")).hexdigest(), 16) % 5
         (holdout if bucket == 0 else train).append(example)
-    if not train and not holdout:
+    if not train and not holdout and not allow_no_reviewed:
         raise RecordingBridgeError("NO_REVIEWED_EXAMPLES")
     packet = {
         "schema": PACKET_SCHEMA, "recording_sha256": recording_sha,
@@ -218,7 +221,8 @@ def training_packet(inspection: Mapping, sidecar: Mapping, *, platform: str, exa
         "platform": platform, "exact_game_build": exact_game_build,
         "train": train, "holdout": holdout, "excluded": excluded,
         "execute_allowed": False, "control_permit": None,
-        "training_stage": "REVIEWED_ANNOTATION_CANDIDATE_NOT_PROVIDER_VERIFIED",
+        "training_stage": ("REVIEWED_ANNOTATION_CANDIDATE_NOT_PROVIDER_VERIFIED"
+                           if train or holdout else "REVIEW_REQUIRED_NO_REVIEWED_EPISODES"),
         "proof_ceiling": "OFFLINE_CODE_READY_NOT_HOST_OR_GAMEPLAY",
     }
     packet["packet_sha256"] = _sha(packet)
@@ -264,6 +268,10 @@ def terminal_gate(packet: Mapping, claimed: Mapping, provider_reader: Callable[[
     hold = lambda reason: {"state": "HOLD", "reason": reason, "gameplay_certified": False}
     if not isinstance(packet, Mapping) or packet.get("schema") != PACKET_SCHEMA:
         return hold("PACKET_INVALID")
+    # A review-needed timeline is useful for diagnosis but MUST NOT become
+    # a provider-accepted training or decision-data result.
+    if not packet.get("train") and not packet.get("holdout"):
+        return hold("NO_REVIEWED_EVIDENCE")
     try:
         policy_sha = generated_code_sha256(packet)
         if not isinstance(source_commit, str) or not COMMIT.fullmatch(source_commit):

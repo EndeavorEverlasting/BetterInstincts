@@ -18,6 +18,7 @@ import json
 from pathlib import Path
 
 from betterinstincts.recording_decision_models import (
+    SCHEMA as DECISION_SCHEMA,
     RecordingDecisionError, analyze_decision_sequences, coalesce_decision_reports,
 )
 from betterinstincts.recording_training_bridge import (
@@ -54,7 +55,31 @@ def main(argv: list[str] | None = None) -> int:
             for path in args.report:
                 if path.is_symlink() or not path.is_file() or not 0 < path.stat().st_size <= 1_000_000:
                     raise RecordingDecisionError("EXPLICIT_REPORT_FILE_BOUND")
-                reports.append(json.loads(path.read_text(encoding="utf-8")))
+                payload = json.loads(path.read_text(encoding="utf-8"))
+                if not isinstance(payload, dict):
+                    raise RecordingDecisionError("EXPLICIT_REPORT_OBJECT_REQUIRED")
+                if payload.get("schema") == DECISION_SCHEMA:
+                    reports.append(payload)
+                elif payload.get("state") in {
+                    "OFFLINE_RECORDING_DECISION_CANDIDATE", "REVIEW_REQUIRED_NO_TRAINING",
+                }:
+                    # The canonical analyze CLI prints an envelope. Reuse it
+                    # directly rather than silently requiring manual JSON editing.
+                    report = payload.get("decision_report")
+                    packet = payload.get("packet")
+                    inspected = payload.get("inspection")
+                    if (not isinstance(report, dict) or not isinstance(packet, dict)
+                            or not isinstance(inspected, dict)
+                            or report.get("schema") != DECISION_SCHEMA
+                            or report.get("packet_sha256") != packet.get("packet_sha256")
+                            or report.get("recording_sha256") != inspected.get("recording_sha256")
+                            or payload.get("terminal") !=
+                            "HOLD_UNTIL_INDEPENDENT_PLATFORM_PROVIDER_READBACK"
+                            or payload.get("generated_code_sha256") != generated_code_sha256(packet)):
+                        raise RecordingDecisionError("CANONICAL_ANALYZE_ENVELOPE_MISMATCH")
+                    reports.append(report)
+                else:
+                    raise RecordingDecisionError("BATCH_REPORT_SCHEMA_INVALID")
             print(json.dumps(coalesce_decision_reports(reports), sort_keys=True))
             return 0
         if args.recording is None or not args.consent_ref or not args.origin_ref:
@@ -67,8 +92,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.sidecar is None or not args.exact_game_build:
             raise RecordingBridgeError("SIDECAR_AND_EXACT_BUILD_REQUIRED")
         annotations = load_annotations(args.sidecar)
-        packet = training_packet(inspected, annotations,
-                                 platform=args.platform, exact_game_build=args.exact_game_build)
+        packet = training_packet(
+            inspected, annotations, platform=args.platform, exact_game_build=args.exact_game_build,
+            allow_no_reviewed=(args.operation == "analyze"),
+        )
         result = {
             "state": "OFFLINE_ADVISORY_TRAINING_CANDIDATE",
             "inspection": inspected, "packet": packet,
@@ -76,7 +103,9 @@ def main(argv: list[str] | None = None) -> int:
             "terminal": "HOLD_UNTIL_INDEPENDENT_PLATFORM_PROVIDER_READBACK",
         }
         if args.operation == "analyze":
-            result["state"] = "OFFLINE_RECORDING_DECISION_CANDIDATE"
+            result["state"] = ("OFFLINE_RECORDING_DECISION_CANDIDATE"
+                               if packet["train"] or packet["holdout"]
+                               else "REVIEW_REQUIRED_NO_TRAINING")
             result["decision_report"] = analyze_decision_sequences(packet, annotations)
         if args.emit_policy_source:
             result["advisory_python_source"] = render_advisory_policy(packet)
