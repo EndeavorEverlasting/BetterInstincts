@@ -1,3 +1,7 @@
+## 2026-12-14 — Recording learning → MoonWake Brain / platform atlas (#427)
+
+Integrate the branch candidate [recording training adapter](RECORDING_TRAINING_BRIDGE.md) into the existing Screen Atlas workflow only after offline tests and source acceptance. The next native slice is an operator-consented real recording + genuinely reviewed frame/time provenance, provider-backed readback broker per platform, holdout replay, and MoonWake Brain/Trust Ladder/Feature Atlas consumer admission. Ship Windows/local file-picker and ChatGPT conversation-file delivery first when their provider interfaces are available, then Android/iOS platform adapters independently. Do not turn a synthetic annotation, pure offline code generation or source merge into a gameplay certification; BI-002 still owns hunger/native EA proof.
+
 ## 2026-11-29 — Qualify Markov transition evidence
 
 Use the [Markov transition contract](MARKOV_TRANSITION.md) with the existing Bellman/KKT/GP mechanism. Verify a bounded producer using independently observed, disjoint chronological training/holdout counts and scoped current-state evidence; benchmark decision quality and computation before promotion. Preserve all existing history, hard feasibility, player priority and save guards. Native integration and game proof stay under #171 and do not replace BI-002's hunger trial.
