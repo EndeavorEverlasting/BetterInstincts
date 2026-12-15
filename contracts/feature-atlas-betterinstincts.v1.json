@@ -281,9 +281,9 @@
       "contract": "contracts/recording-bot-fodder.v1.json",
       "runbook": "docs/BOT_FODDER.md",
       "cli": "python -m scripts.chatgpt_recording_bridge folder-probe --workspace-id PRIVATE_ID --folder-id PRIVATE_ID",
-      "source_proof": "SOURCE_CHANGES_PROVIDER_CI_AND_EXACT_HEAD_REQUIRED",
+      "source_proof": "EXACT_GITHUB_SOURCE_BLOB_VERIFIED; CURRENT_PR_HEAD_EXECUTED_CI_REQUIRED",
       "provider_folder_proof": "ORIGINAL_GOOGLE_DRIVE_FOLDER_CREATED_OWNER_ONLY_EMPTY_READBACK; TRASH_STATE_REQUIRES_NATIVE_BROKER_FIELD",
-      "source_sha": "bd6823ceda8a35601ceda71f463e6535097a5d02",
+      "source_sha": "6f9dfaffd7bee44bbecdc35053f51a8efb1c3f97",
       "platform_readiness": [
         {
           "id": "chatgpt-python",
@@ -361,7 +361,8 @@
     "No raw recordings, personal media, private provider tokens or internal ChatGPT attachments in the public Feature Atlas.",
     "Episode-split train/holdout cannot validate a multi-action decision; whole-trial evidence partition and interruption exclusion are required.",
     "An optimal path hypothesis may only compare fully observed, context-matched routes; never synthesize shortcuts or override the player's intent.",
-    "Bot Fodder private Drive folder verification is storage only; no video learning, player input, game effect or host installation follows without separate source and provider evidence."
+    "Bot Fodder private Drive folder verification is storage only; no video learning, player input, game effect or host installation follows without separate source and provider evidence.",
+    "Trashed Drive folders, missing deletion-state metadata and video-like files with unsupported or mismatched MIME must not produce a false empty/no-recordings claim."
   ],
   "last_updated": "2026-12-15",
   "proof_ceiling": "MERGED_SOURCE_CI_WITH_NET8_COMPILE_NO_USER_LOT_WINDOWS_OR_DRIVE_TRANSFER_CERT",
