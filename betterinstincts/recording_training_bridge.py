@@ -152,7 +152,7 @@ def training_packet(inspection: Mapping, sidecar: Mapping, *, platform: str, exa
     episodes = sidecar.get("episodes")
     if not isinstance(episodes, list) or not 1 <= len(episodes) <= MAX_EPISODES:
         raise RecordingBridgeError("EPISODE_COUNT_UNSAFE")
-    seen, previous_end, train, holdout, excluded = set(), -1, [], [], []
+    seen, seen_refs, previous_end, train, holdout, excluded = set(), set(), -1, [], [], []
     for row in episodes:
         if not isinstance(row, dict):
             raise RecordingBridgeError("EPISODE_NOT_OBJECT")
@@ -161,13 +161,16 @@ def training_packet(inspection: Mapping, sidecar: Mapping, *, platform: str, exa
             raise RecordingBridgeError("DUPLICATE_EPISODE")
         seen.add(episode_id)
         start, end = row.get("start_ms"), row.get("end_ms")
-        if not (type(start) is int and type(end) is int and previous_end <= start < end <= MAX_DURATION_MS):
+        if not (type(start) is int and type(end) is int and 0 <= start and previous_end <= start < end <= MAX_DURATION_MS):
             raise RecordingBridgeError("EPISODE_CHRONOLOGY_INVALID")
         previous_end = end
         before_ref = _id(row.get("before_ref"), "before_ref")
         after_ref = _id(row.get("after_ref"), "after_ref")
         if before_ref == after_ref:
             raise RecordingBridgeError("SAME_BEFORE_AFTER_EVIDENCE")
+        if before_ref in seen_refs or after_ref in seen_refs:
+            raise RecordingBridgeError("EVIDENCE_REUSED_ACROSS_EPISODES")
+        seen_refs.update((before_ref, after_ref))
         if row.get("player_interrupted") is not False:
             excluded.append({"id": episode_id, "reason": "PLAYER_OR_UNKNOWN_INTERRUPTION"})
             continue
