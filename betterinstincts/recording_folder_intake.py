@@ -19,9 +19,10 @@ SCHEMA = "betterinstincts.bot-fodder-folder-probe/v1"
 WORKSPACE_NAME = "BetterInstincts — Canonical Workspace"
 FOLDER_NAME = "Bot Fodder"
 FOLDER_MIME = "application/vnd.google-apps.folder"
-VIDEO_MIME = frozenset({
-    "video/mp4", "video/quicktime", "video/webm", "video/x-matroska",
-})
+MIME_BY_EXTENSION = {
+    ".mp4": "video/mp4", ".m4v": "video/mp4", ".mov": "video/quicktime",
+    ".webm": "video/webm", ".mkv": "video/x-matroska",
+}
 MAX_ENTRIES = 1000
 MAX_PAGES = 10
 
@@ -59,9 +60,10 @@ def _video(entry: dict, folder_id: str) -> tuple[bool, str]:
     require(entry.get("shared") is False, "CHILD_PRIVACY_UNPROVED")
     name, mime = entry.get("name"), entry.get("mimeType")
     require(isinstance(name, str) and 0 < len(name) <= 255 and
-            "\x00" not in name, "CHILD_NAME_INVALID")
+            not any(c in name for c in ("\\x00", "/", "\\\\")),
+            "CHILD_NAME_INVALID")
     suffix = PurePosixPath(name).suffix.lower()
-    if suffix not in VIDEO_EXTENSIONS or mime not in VIDEO_MIME:
+    if suffix not in VIDEO_EXTENSIONS or mime != MIME_BY_EXTENSION.get(suffix):
         return False, "NONVIDEO_OR_UNSUPPORTED"
     size = entry.get("size")
     require(isinstance(size, (int, str)) and str(size).isdigit() and
