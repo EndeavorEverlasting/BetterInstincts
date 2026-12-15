@@ -1,0 +1,19 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "files": [
+    {
+      "path": "betterinstincts/recording_training_bridge.py",
+      "route": "POLICY_ONLY",
+      "reason": "Read-only source-bound recording annotation review diagnostic mode; zero reviewed episodes never grant training, provider success, player controls or native gameplay effects.",
+      "game_effect_claim": "NONE",
+      "successor_issue": 430
+    },
+    {
+      "path": "betterinstincts/recording_decision_models.py",
+      "route": "POLICY_ONLY",
+      "reason": "Reject replayed reviewed trial identity inside an explicit supplied decision report before offline Pareto counting; no game or desktop mutation is performed.",
+      "game_effect_claim": "NONE",
+      "successor_issue": 430
+    }
+  ]
+}
