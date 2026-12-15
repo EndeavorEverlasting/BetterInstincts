@@ -526,3 +526,8 @@ own the corresponding exact-build native evidence.
 ## 2026-11-30 — Age-expiring life-stage opportunities
 
 Teen progression has an opt-in, pack-aware policy evaluator in the existing skills/whims cascade: 17 reward, transition-preparation and acne-precaution rows; unknown data and unavailable opportunities remain distinct. No age-up effect or player override. See [BI-LIFE-STAGE](../plans/active/BI-LIFE-STAGE.md). Native identity/pack/progress observation and exact-build validation remain under #336; BI-002 remains active.
+
+
+## 2026-12-13 — Reuse-first recreation business and BIB build learning (#371/#375)
+
+First evaluate editable in-game/Gallery gym venues before new construction; desired single business combines fitness, pool and optionally a small gaming corner. Existing venue and ticket-kiosk compatibility are candidates, not local save proof. The source-only event prototype in [BIB_BUILD_DEMONSTRATIONS.md](BIB_BUILD_DEMONSTRATIONS.md) feeds the existing active listener and needs an exact-build Windows-native callback bridge, independently verified local profile learning receipt, complete building/library protection, and business profit A/B before a full gaming lounge is admitted. Never treat a portable source PASS as installed-game certification.
