@@ -2633,4 +2633,3 @@ this source-governance correction.
 ## 2026-12-14 — #430 independent review follow-up: evidence aggregation and no-review clips
 
 The latest independent source review after #431's merge exposed three actionable, reproducible gaps. The existing `recording_training_bridge` now optionally permits **review-only** `analyze` reporting when all trials are unreviewed or player interrupted, while `prepare` and its provider terminal gate still reject absent reviewed evidence. `chatgpt_recording_bridge coalesce --report` accepts unchanged canonical `analyze` JSON envelopes (with internal source/packet/digest consistency) as well as bare decision reports, removing manual JSON surgery. The existing `coalesce_decision_reports` now rejects a repeated `trial_id` within any one source before computing Pareto evidence. New synthetic negative regression tests cover these cases, and all states remain read-only; none are actual screen-frame, provider or Sims gameplay receipts.
-
