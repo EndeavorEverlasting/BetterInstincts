@@ -10,7 +10,7 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 from pathlib import PurePosixPath
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 from betterinstincts.lot_drive_sync import API, DRIVE_ID, DrivePort, LotDriveSyncError
 from betterinstincts.recording_training_bridge import MAX_BYTES, VIDEO_EXTENSIONS
@@ -23,6 +23,10 @@ MIME_BY_EXTENSION = {
     ".mp4": "video/mp4", ".m4v": "video/mp4", ".mov": "video/quicktime",
     ".webm": "video/webm", ".mkv": "video/x-matroska",
 }
+VIDEO_LIKE_EXTENSIONS = frozenset({
+    ".avi", ".wmv", ".mpeg", ".mpg", ".flv", ".3gp", ".ts",
+    ".mts", ".m2ts", ".vob", ".ogv",
+})
 MAX_ENTRIES = 1000
 MAX_PAGES = 10
 
@@ -47,6 +51,9 @@ def _validate_folder(metadata: object, *, expected_id: str, name: str,
     require(metadata.get("name") == name and metadata.get("mimeType") == FOLDER_MIME,
             "FOLDER_IDENTITY_MISMATCH")
     require(metadata.get("shared") is False, "FOLDER_NOT_PROVED_PRIVATE")
+    # A trashed folder may remain addressable while children disappear from
+    # the default Drive list query: never certify that as an empty inbox.
+    require(metadata.get("trashed") is False, "FOLDER_TRASH_STATE_UNVERIFIED")
     if parent_id is not None:
         parents = metadata.get("parents")
         require(isinstance(parents, list) and parents == [parent_id],
@@ -64,6 +71,9 @@ def _video(entry: dict, folder_id: str) -> tuple[bool, str]:
             "CHILD_NAME_INVALID")
     suffix = PurePosixPath(name).suffix.lower()
     if suffix not in VIDEO_EXTENSIONS or mime != MIME_BY_EXTENSION.get(suffix):
+        if suffix in VIDEO_LIKE_EXTENSIONS or (
+                isinstance(mime, str) and mime.startswith("video/")):
+            return False, "UNSUPPORTED_VIDEO"
         return False, "NONVIDEO_OR_UNSUPPORTED"
     size = entry.get("size")
     require(isinstance(size, (int, str)) and str(size).isdigit() and
@@ -73,6 +83,13 @@ def _video(entry: dict, folder_id: str) -> tuple[bool, str]:
 
 class RecordingFolderPort(DrivePort):
     """Read-only child listing via established Google credential-broker transport."""
+
+    def metadata(self, file_id: str) -> dict:
+        """Keep existing DrivePort; request explicit trash-state proof."""
+        require(_id(file_id), "FOLDER_ID_INVALID")
+        return self._json(API + "/" + quote(file_id) + "?" + urlencode({
+            "fields": "id,name,mimeType,parents,shared,trashed",
+        }))
 
     def list_recording_metadata(self, folder_id: str) -> list[dict]:
         require(_id(folder_id), "FOLDER_ID_INVALID")
@@ -126,6 +143,7 @@ def probe_folder(port: object, *, workspace_id: str, folder_id: str) -> dict:
     ids: set[str] = set()
     safe_fingerprints: list[str] = []
     video_count = 0
+    unsupported_count = 0
     excluded_count = 0
     for item in entries:
         require(isinstance(item, dict), "CHILD_ENTRY_INVALID")
@@ -135,6 +153,8 @@ def probe_folder(port: object, *, workspace_id: str, folder_id: str) -> dict:
         admitted, size_or_reason = _video(item, folder_id)
         if admitted:
             video_count += 1
+        elif size_or_reason == "UNSUPPORTED_VIDEO":
+            unsupported_count += 1
         else:
             excluded_count += 1
         safe_fingerprints.append(str(cid) + ":" + size_or_reason)
@@ -144,6 +164,7 @@ def probe_folder(port: object, *, workspace_id: str, folder_id: str) -> dict:
         "schema": SCHEMA,
         "status": "PRIVATE_FOLDER_EMPTY" if not entries else
                   ("RECORDINGS_PRESENT_REQUIRE_EXPLICIT_REVIEW" if video_count
+                   else "UNSUPPORTED_RECORDINGS_REQUIRE_REVIEW" if unsupported_count
                    else "NONVIDEO_ITEMS_ONLY"),
         "provider_read_method": "INJECTED_DRIVE_BROKER_READBACK",
         "provider_independence": "NOT_AUTHENTICATED_BY_PURE_SOURCE",
@@ -153,9 +174,11 @@ def probe_folder(port: object, *, workspace_id: str, folder_id: str) -> dict:
         "training_admitted": False,
         "platform_live_certified": False,
         "recordings_present": video_count,
+        "unsupported_recordings": unsupported_count,
         "other_items": excluded_count,
         "inventory_digest_sha256": digest,
         "next_gate": "OPERATOR_EXPLICIT_VIDEO_SELECTION_AND_CONSENT_REVIEW" if video_count
+                     else "UNSUPPORTED_VIDEO_REVIEW_REQUIRED" if unsupported_count
                      else "WAIT_FOR_EXPLICIT_OPERATOR_UPLOAD",
         "proof_ceiling": "FOLDER_METADATA_ONLY_NOT_VIDEO_CONTENT_OR_HOST_EFFECT",
     }
