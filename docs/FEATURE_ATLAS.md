@@ -1,3 +1,5 @@
+**2026-12-14 provider-qualified update:** [PR #428](https://github.com/EndeavorEverlasting/BetterInstincts/pull/428) is merged into `main` at `1e893716e7fe000e749663c3816fd183c524374b` (independent provider main readback). Exact head `06b9ea478c2f351ca6571173de644f41100baa16` passed 2,781 Python offline tests (14 new recording suite cases), ontology consultation chronology, source compilation and independent desktop peripheral safety CI. Source is **MERGED_SOURCE_TESTED**. No user recording, authenticated recording-provider readback, native platform install, MoonWake UI consumer, or Sims gameplay has been certified.
+
 # BetterInstincts — Feature Atlas: Lot files, custom content and cloud mobility
 
 ## 2026-12-14 — Eleventh Gear #427: Consented recording → Brain → platform terminal receipts
