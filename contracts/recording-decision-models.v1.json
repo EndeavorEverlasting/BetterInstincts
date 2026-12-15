@@ -124,5 +124,12 @@
       "SOURCE_DUPLICATE",
       "CONFLATE_REVIEWER_CLAIM_WITH_PROVIDER_PROOF"
     ]
+  },
+  "review_followup": {
+    "issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/430",
+    "zero_review_mode": "Return only excluded-interruption/review-needed moments, zero sequence/path candidates, HOLD even with provider claims",
+    "coalesce_cli_input": "Accept canonical analyze JSON envelope or a bare source-verified decision_report; require matching packet/source/digest and terminal HOLD string",
+    "source_trial_uniqueness": "Reject duplicate trial_id within each source report before counts and Pareto admission",
+    "offline_proof_only": true
   }
 }
