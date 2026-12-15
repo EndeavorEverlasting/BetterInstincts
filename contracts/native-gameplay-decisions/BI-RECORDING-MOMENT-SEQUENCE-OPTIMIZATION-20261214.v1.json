@@ -1,0 +1,19 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "files": [
+    {
+      "path": "betterinstincts/recording_training_bridge.py",
+      "route": "POLICY_ONLY",
+      "reason": "Whole-trial SHA partition and group exclusion preserve existing reviewed recording evidence and avoid sequence leakage, without any EA or host gameplay effects.",
+      "game_effect_claim": "NONE",
+      "successor_issue": 430
+    },
+    {
+      "path": "betterinstincts/recording_decision_models.py",
+      "route": "POLICY_ONLY",
+      "reason": "Read-only source-rebound moment, complete sequence and Pareto observed path analysis with terminal receipt verification; no player input or native EA game behavior.",
+      "game_effect_claim": "NONE",
+      "successor_issue": 430
+    }
+  ]
+}
