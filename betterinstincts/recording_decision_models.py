@@ -6,7 +6,7 @@ EA data, chooses an actuator, or claims counterfactual/causal optimization.
 """
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Mapping
 from hashlib import sha256
 from statistics import median
@@ -460,6 +460,8 @@ def coalesce_decision_reports(reports: list[Mapping]) -> dict:
     unique = set()
     source_rows = []
     trials = []
+    notable_moments = []
+    moment_counts: Counter[str] = Counter()
     platform, game_build = None, None
     for report in reports:
         if not isinstance(report, Mapping) or report.get("schema") != SCHEMA:
@@ -483,6 +485,27 @@ def coalesce_decision_reports(reports: list[Mapping]) -> dict:
             _token(game_build, "exact_game_build")
         if report.get("platform") != platform or report.get("exact_game_build") != game_build:
             raise RecordingDecisionError("BATCH_PLATFORM_OR_BUILD_MISMATCH")
+        moments = report.get("moment_model")
+        if not isinstance(moments, Mapping) or not isinstance(moments.get("signals"), list):
+            raise RecordingDecisionError("BATCH_MOMENTS_INVALID")
+        if len(moments["signals"]) > MAX_EPISODES:
+            raise RecordingDecisionError("BATCH_MOMENT_BOUND")
+        for window in moments["signals"]:
+            if not isinstance(window, Mapping):
+                raise RecordingDecisionError("BATCH_MOMENT_INVALID")
+            start = _integer(window.get("start_ms"), 0, 86_400_000, "start_ms")
+            end = _integer(window.get("end_ms"), 1, 86_400_000, "end_ms")
+            signals = window.get("signals")
+            if not start < end or not isinstance(signals, list) or not 1 <= len(signals) <= 12:
+                raise RecordingDecisionError("BATCH_MOMENT_WINDOW_INVALID")
+            if any(not isinstance(flag, str) or not flag.isupper()
+                   or not flag.replace("_", "").isalpha() or len(flag) > 64 for flag in signals):
+                raise RecordingDecisionError("BATCH_MOMENT_FLAG_INVALID")
+            notable_moments.append({
+                "recording_sha256": recording, "start_ms": start, "end_ms": end,
+                "signals": sorted(set(signals)),
+            })
+            moment_counts.update(set(signals))
         sequence = report.get("sequence_model")
         if not isinstance(sequence, Mapping) or not isinstance(sequence.get("trials"), list):
             raise RecordingDecisionError("BATCH_TRIALS_INVALID")
@@ -543,12 +566,16 @@ def coalesce_decision_reports(reports: list[Mapping]) -> dict:
         })
     if len(trials) > 16 * MAX_TRIALS:
         raise RecordingDecisionError("BATCH_TOTAL_TRIAL_BOUND")
+    trials.sort(key=lambda row: row["trial_id"])
     paths = _observed_paths(trials)
     outcome = {
         "schema": "betterinstincts.recording-decision-batch/v1",
         "platform": platform, "exact_game_build": game_build,
         "sources": sorted(source_rows, key=lambda x: x["recording_sha256"]),
         "trial_count": len(trials),
+        "notable_moments": sorted(notable_moments, key=lambda w: (
+            w["recording_sha256"], w["start_ms"], w["end_ms"])),
+        "moment_counts": dict(sorted(moment_counts.items())),
         "observed_paths": paths,
         "pareto_frontier": [p["route_id"] for p in paths
                             if p["status"].startswith("PARETO_CANDIDATE")],
