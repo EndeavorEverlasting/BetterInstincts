@@ -270,6 +270,76 @@
         },
         "source_repo": "EndeavorEverlasting/BetterInstincts"
       }
+    },
+    {
+      "id": "private-bot-fodder-folder-ingress",
+      "owner": "betterinstincts/recording_folder_intake.py",
+      "owner_issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/427",
+      "parent_feature": "chatgpt-recording-training-bridge",
+      "stage": "PRIVATE_DRIVE_FOLDER_CREATED_PROVIDER_READBACK_SOURCE_PR_OPEN_NOT_VIDEO_CERTIFIED",
+      "capability": "Read-only explicit broker-authenticated BetterInstincts Bot Fodder folder metadata inventory. Child privacy, exact parent, bounded pages and media type/size; no video download, frame analysis, training or game effects.",
+      "contract": "contracts/recording-bot-fodder.v1.json",
+      "runbook": "docs/BOT_FODDER.md",
+      "cli": "python -m scripts.chatgpt_recording_bridge folder-probe --workspace-id PRIVATE_ID --folder-id PRIVATE_ID",
+      "source_proof": "PR_OPEN_NOT_MERGED_OR_RUNTIME_CERTIFIED",
+      "provider_folder_proof": "ORIGINAL_GOOGLE_DRIVE_FOLDER_CREATED_AND_PRIVATELY_READ_BACK_EMPTY",
+      "source_sha": "7b17fd8ff14827e66281c574c96fe0a0c37af5af",
+      "platform_readiness": [
+        {
+          "id": "chatgpt-python",
+          "source": "SOURCE_PR_OPEN",
+          "provider": "CHATGPT_DRIVE_CONNECTOR_FOLDER_CREATED_AND_READ_BACK",
+          "native": "NO_VIDEO_OR_HOST_EFFECT"
+        },
+        {
+          "id": "windows-powershell",
+          "source": "SOURCE_PR_OPEN",
+          "provider": "EXISTING_DRIVE_BROKER_CONTRACT_NATIVE_NOT_OBSERVED",
+          "native": "NOT_TESTED"
+        },
+        {
+          "id": "linux-cli",
+          "source": "SOURCE_PR_OPEN",
+          "provider": "BROKER_NOT_LIVE_VERIFIED",
+          "native": "NOT_TESTED"
+        },
+        {
+          "id": "macos-cli",
+          "source": "SOURCE_PR_OPEN",
+          "provider": "BROKER_NOT_LIVE_VERIFIED",
+          "native": "NOT_TESTED"
+        },
+        {
+          "id": "android-filepicker",
+          "source": "DESIGN_ONLY",
+          "provider": "NATIVE_FILEPICKER_NOT_INTEGRATED",
+          "native": "NOT_TESTED"
+        },
+        {
+          "id": "ios-filepicker",
+          "source": "DESIGN_ONLY",
+          "provider": "NATIVE_FILEPICKER_NOT_INTEGRATED",
+          "native": "NOT_TESTED"
+        },
+        {
+          "id": "google-drive-provider",
+          "source": "ACTUAL_FOLDER_PROVIDER_READBACK",
+          "provider": "EMPTY_OWNER_ONLY_FOLDER_VERIFIED_VIA_CONNECTED_GOOGLE_DRIVE",
+          "native": "MEDIA_TRANSFER_AND_REVIEW_NOT_TESTED"
+        }
+      ],
+      "separate_proof_dimensions": [
+        "FOLDER_CREATED",
+        "FOLDER_PROVIDER_READBACK",
+        "VIDEO_FILE_PROVIDER_READBACK",
+        "SOURCE_TESTED",
+        "MERGED_READBACK",
+        "REVIEWED_ANNOTATIONS",
+        "TRAINING_HOLDOUT",
+        "HOST_INSTALLED",
+        "GAMEPLAY_LIVE_CERTIFIED"
+      ],
+      "privacy": "Original private folder IDs, media file names, video and any credentials excluded from public Atlas"
     }
   ],
   "critical_proof_dimensions": [
@@ -290,9 +360,10 @@
     "Recording-training bridge cannot infer a frame, train from unreviewed observations, claim a native host effect or promote a source test to a provider/gameplay PASS.",
     "No raw recordings, personal media, private provider tokens or internal ChatGPT attachments in the public Feature Atlas.",
     "Episode-split train/holdout cannot validate a multi-action decision; whole-trial evidence partition and interruption exclusion are required.",
-    "An optimal path hypothesis may only compare fully observed, context-matched routes; never synthesize shortcuts or override the player's intent."
+    "An optimal path hypothesis may only compare fully observed, context-matched routes; never synthesize shortcuts or override the player's intent.",
+    "Bot Fodder private Drive folder verification is storage only; no video learning, player input, game effect or host installation follows without separate source and provider evidence."
   ],
-  "last_updated": "2026-12-14",
+  "last_updated": "2026-12-15",
   "proof_ceiling": "MERGED_SOURCE_CI_WITH_NET8_COMPILE_NO_USER_LOT_WINDOWS_OR_DRIVE_TRANSFER_CERT",
   "source_merge": {
     "pr": 418,
