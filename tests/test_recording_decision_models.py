@@ -403,5 +403,29 @@ class RecordingDecisionModelsTests(unittest.TestCase):
             coalesce_decision_reports([first, other])
 
 
+    def test_cli_coalesce_only_explicit_reports_and_no_output_files(self):
+        first = self.root / "report-one.json"
+        second = self.root / "report-two.json"
+        first.write_text(json.dumps(self.analyze()), encoding="utf-8")
+        second.write_text(json.dumps(self.second_report()), encoding="utf-8")
+        before = {p.name for p in self.root.iterdir()}
+        output = StringIO()
+        with contextlib.redirect_stdout(output):
+            code = cli_main(["coalesce", "--report", str(first), "--report", str(second)])
+        self.assertEqual(code, 0)
+        payload = json.loads(output.getvalue())
+        self.assertEqual(payload["trial_count"], 24)
+        self.assertGreater(payload["moment_counts"].get("LONG_ACTION_WINDOW", 0), 0)
+        self.assertFalse(payload["execute_allowed"])
+        self.assertEqual(before, {p.name for p in self.root.iterdir()})
+
+    def test_cli_coalesce_denies_missing_explicit_reports(self):
+        out = StringIO()
+        with contextlib.redirect_stdout(out):
+            code = cli_main(["coalesce"])
+        self.assertEqual(code, 2)
+        self.assertEqual(json.loads(out.getvalue())["state"], "HOLD")
+
+
 if __name__ == "__main__":
     unittest.main()
