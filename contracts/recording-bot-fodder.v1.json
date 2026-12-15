@@ -1,0 +1,84 @@
+{
+  "schema": "betterinstincts.bot-fodder-ingress/v1",
+  "owner_issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/427",
+  "decision_issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/430",
+  "global_feature_atlas": "EndeavorEverlasting/Moonwake issue #1014",
+  "existing_owners": [
+    "betterinstincts/recording_training_bridge.py",
+    "betterinstincts/recording_decision_models.py",
+    "betterinstincts/lot_drive_sync.py",
+    "scripts/chatgpt_recording_bridge.py",
+    "contracts/feature-atlas-betterinstincts.v1.json"
+  ],
+  "private_drive": {
+    "canonical_workspace": "BetterInstincts — Canonical Workspace",
+    "intake_folder": "Bot Fodder",
+    "exact_ids": "SUPPLIED_AT_RUNTIME_FROM_PRIVATE_AUTHENTICATED_PROVIDER_NOT_TRACKED_IN_PUBLIC_SOURCE",
+    "default_sharing": "private_not_shared",
+    "create_only": "Existing private Drive folder created and read back; never recreate without original lookup",
+    "automatic_watcher": false
+  },
+  "runtime": {
+    "native_cli": "python -m scripts.chatgpt_recording_bridge folder-probe --workspace-id ID --folder-id ID",
+    "credential_broker": "existing BETTERINSTINCTS_DRIVE_ACCESS_TOKEN env configured by approved host; no token printed or stored",
+    "first_class_chatgpt_source": "chatgpt-python",
+    "native_platforms": [
+      "windows-powershell",
+      "linux-cli",
+      "macos-cli",
+      "android-filepicker",
+      "ios-filepicker"
+    ],
+    "download_or_train_automatically": false,
+    "allow_local_explicit_file": "Existing inspect/prepare/analyze/coalesce CLI",
+    "source_tests": "python -m unittest tests.test_recording_folder_intake tests.test_recording_training_bridge tests.test_recording_decision_models -v"
+  },
+  "provider_gate": {
+    "metadata_checked": [
+      "workspace_id_and_name",
+      "private_workspace",
+      "exact_folder_id",
+      "exact_parent",
+      "private_folder",
+      "bounded_pagination",
+      "private_child",
+      "MIME_and_extension",
+      "bounded_size"
+    ],
+    "returns_no_sensitive_fields": [
+      "file_id",
+      "folder_id",
+      "user_email",
+      "file_name",
+      "raw_video",
+      "token"
+    ],
+    "state_empty": "PRIVATE_FOLDER_EMPTY",
+    "state_recorded": "RECORDINGS_PRESENT_REQUIRE_EXPLICIT_REVIEW",
+    "privacy_HOLD_before_media": "No verified Drive-origin media bytes or reviewed source truth",
+    "independent_terminal_gate": "existing recording_training_bridge.terminal_gate and recording_decision_models.decision_terminal_gate; source test fake provider never counts as external provider authentication",
+    "no_reviewer_or_gameplay_promotions": true
+  },
+  "training_boundaries": [
+    "No consent inferred from folder upload",
+    "No video-frame extraction claimed",
+    "No model training without individually reviewed video sidecar",
+    "Whole-trial disjoint holdout and exact Sims build",
+    "Observed route comparisons only",
+    "Player and saves remain sovereign"
+  ],
+  "stage_axes": [
+    "FOLDER_CREATED",
+    "FOLDER_READBACK",
+    "RECORDING_RECEIVED",
+    "RECORDING_HASH_VERIFIED",
+    "REVIEWER_ANNOTATION_ADMITTED",
+    "SOURCE_TESTED",
+    "MERGED_READBACK",
+    "PROVIDER_REPORT_READBACK",
+    "HOST_INSTALLED",
+    "LIVE_GAMEPLAY"
+  ],
+  "proof_ceiling": "FOLDER_PROVIDER_METADATA_READBACK_ONLY_NOT_RECORDING_REVIEW_OR_GAMEPLAY",
+  "private_data_in_public_repo": false
+}
