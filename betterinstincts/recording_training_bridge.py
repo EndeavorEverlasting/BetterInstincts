@@ -152,6 +152,18 @@ def training_packet(inspection: Mapping, sidecar: Mapping, *, platform: str, exa
     episodes = sidecar.get("episodes")
     if not isinstance(episodes, list) or not 1 <= len(episodes) <= MAX_EPISODES:
         raise RecordingBridgeError("EPISODE_COUNT_UNSAFE")
+    # Trial-level holdout is essential for sequence decisions: no part of a
+    # human-interrupted or unreviewed attempt may become a training fragment.
+    # Legacy episodes without trial_id retain their original partition.
+    blocked_trials: set[str] = set()
+    for row in episodes:
+        if not isinstance(row, dict):
+            raise RecordingBridgeError("EPISODE_NOT_OBJECT")
+        trial_id = row.get("trial_id")
+        if trial_id is not None:
+            _id(trial_id, "trial_id")
+            if row.get("reviewed") is not True or row.get("player_interrupted") is not False:
+                blocked_trials.add(trial_id)
     seen, seen_refs, previous_end, train, holdout, excluded = set(), set(), -1, [], [], []
     for row in episodes:
         if not isinstance(row, dict):
@@ -171,6 +183,10 @@ def training_packet(inspection: Mapping, sidecar: Mapping, *, platform: str, exa
         if before_ref in seen_refs or after_ref in seen_refs:
             raise RecordingBridgeError("EVIDENCE_REUSED_ACROSS_EPISODES")
         seen_refs.update((before_ref, after_ref))
+        trial_id = row.get("trial_id")
+        if trial_id in blocked_trials:
+            excluded.append({"id": episode_id, "reason": "TRIAL_NOT_FULLY_REVIEWED"})
+            continue
         if row.get("player_interrupted") is not False:
             excluded.append({"id": episode_id, "reason": "PLAYER_OR_UNKNOWN_INTERRUPTION"})
             continue
@@ -186,8 +202,13 @@ def training_packet(inspection: Mapping, sidecar: Mapping, *, platform: str, exa
             "review_ref": review_ref,
             "before_ref": before_ref, "after_ref": after_ref,
         }
-        # A fixed hash partition makes replay stable and avoids time-based drift.
-        bucket = int(sha256((recording_sha + ":" + episode_id).encode("ascii")).hexdigest(), 16) % 5
+        # Group every episode from the same trial into the same partition.
+        # A review's exact trial identity is included in the packet digest.
+        partition_id = episode_id
+        if trial_id is not None:
+            example["trial_id"] = trial_id
+            partition_id = "trial:" + trial_id
+        bucket = int(sha256((recording_sha + ":" + partition_id).encode("ascii")).hexdigest(), 16) % 5
         (holdout if bucket == 0 else train).append(example)
     if not train and not holdout:
         raise RecordingBridgeError("NO_REVIEWED_EXAMPLES")

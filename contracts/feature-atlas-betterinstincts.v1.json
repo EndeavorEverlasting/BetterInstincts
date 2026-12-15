@@ -194,6 +194,67 @@
         },
         "source_repo": "EndeavorEverlasting/BetterInstincts"
       }
+    },
+    {
+      "id": "recording-moment-sequence-path-decisions",
+      "owner": "betterinstincts/recording_decision_models.py",
+      "owner_issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/430",
+      "parent_feature": "chatgpt-recording-training-bridge",
+      "stage": "SOURCE_CANDIDATE_TEST_AND_MERGE_PENDING",
+      "capability": "Reviewed time-coded moment signals, complete-trial goal/effectiveness metrics and Pareto comparison of whole observed routes in matched goal/context/start, with grouped train/holdout, explicit multi-recording coalescence and independent provider report gate.",
+      "contract": "contracts/recording-decision-models.v1.json",
+      "runbook": "docs/RECORDING_DECISION_MODELS.md",
+      "terminal_gate": "betterinstincts.recording_decision_models.decision_terminal_gate",
+      "native_gameplay_route": "POLICY_ONLY",
+      "provider_proof_ceiling": "REVIEWED_SIDECAR_SOURCE_CANDIDATE_NO_REAL_FRAME_OR_PROVIDER_OR_EA_GAMEPLAY",
+      "platform_readiness": [
+        {
+          "id": "chatgpt-python",
+          "source": "CANDIDATE_PORTABLE_PYTHON",
+          "native": "PROVIDER_FRAME_AND_HOST_CERT_NOT_OBSERVED"
+        },
+        {
+          "id": "windows-powershell",
+          "source": "PORTABLE_SOURCE_CANDIDATE",
+          "native": "NOT_WINDOWS_HOST_CERTIFIED"
+        },
+        {
+          "id": "linux-cli",
+          "source": "PORTABLE_SOURCE_CANDIDATE",
+          "native": "OFFLINE_CI_PENDING"
+        },
+        {
+          "id": "macos-cli",
+          "source": "PORTABLE_SOURCE_CANDIDATE",
+          "native": "NOT_MACOS_HOST_CERTIFIED"
+        },
+        {
+          "id": "android-filepicker",
+          "source": "NO_NATIVE_MOBILE_ADAPTER",
+          "native": "NOT_INTEGRATED"
+        },
+        {
+          "id": "ios-filepicker",
+          "source": "NO_NATIVE_MOBILE_ADAPTER",
+          "native": "NOT_INTEGRATED"
+        },
+        {
+          "id": "google-drive-provider",
+          "source": "NO_RAW_MEDIA_TRANSFER_CLAIM",
+          "native": "NO_DECISION_REPORT_PROVIDER_BROKER"
+        }
+      ],
+      "separate_proof_dimensions": [
+        "SOURCE_TESTED",
+        "MERGED_READBACK",
+        "ACTUAL_RECORDING_FRAME_PROOF",
+        "REVIEWED_OUTCOME_PROOF",
+        "MODEL_HOLDOUT_EVALUATION",
+        "PROVIDER_REPORT_READBACK",
+        "NATIVE_EA_GAMEPLAY_CERTIFICATION"
+      ],
+      "batch_entrypoint": "betterinstincts.recording_decision_models.coalesce_decision_reports",
+      "batch_proof_ceiling": "OFFLINE_REPORT_COHORT_ONLY_REQUIRE_EACH_SOURCE_PROVIDER_READBACK"
     }
   ],
   "critical_proof_dimensions": [
@@ -212,7 +273,9 @@
     "No pool-proximity claim without geometry.",
     "No private Drive folder IDs or secrets in public atlas.",
     "Recording-training bridge cannot infer a frame, train from unreviewed observations, claim a native host effect or promote a source test to a provider/gameplay PASS.",
-    "No raw recordings, personal media, private provider tokens or internal ChatGPT attachments in the public Feature Atlas."
+    "No raw recordings, personal media, private provider tokens or internal ChatGPT attachments in the public Feature Atlas.",
+    "Episode-split train/holdout cannot validate a multi-action decision; whole-trial evidence partition and interruption exclusion are required.",
+    "An optimal path hypothesis may only compare fully observed, context-matched routes; never synthesize shortcuts or override the player's intent."
   ],
   "last_updated": "2026-12-14",
   "proof_ceiling": "MERGED_SOURCE_CI_WITH_NET8_COMPILE_NO_USER_LOT_WINDOWS_OR_DRIVE_TRANSFER_CERT",

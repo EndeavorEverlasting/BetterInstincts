@@ -1,3 +1,7 @@
+## 2026-12-14 — Whole-trial decision models (#430)
+
+The original `prepare` command and legacy per-episode partition remain supported. When a reviewed annotation includes an explicit `trial_id`, every episode in the same attempt is assigned to the **same** training or holdout bucket; an interrupted or unreviewed episode excludes the entire trial. This prevents training/holdout leakage across steps. The `analyze` command reuses the exact same recording, consent, source SHA and sidecar, and yields three additional read-only models: time-coded moments, complete sequence goal/outcome quality, and context-matched **observed** Pareto path candidates. See [Recording Decision Models](RECORDING_DECISION_MODELS.md), `contracts/recording-decision-models.v1.json` and [issue #430](https://github.com/EndeavorEverlasting/BetterInstincts/issues/430). The existing provider readback terminal gate is extended, never bypassed; no video-frame or native game certification is implied.
+
 # BetterInstincts: ChatGPT recording → Brain/strangler → platform terminal gate
 
 **Owner:** [Issue #427](https://github.com/EndeavorEverlasting/BetterInstincts/issues/427). **Status:** portable source prototype; real ChatGPT attachment, Windows host, mobile, provider and Sims gameplay observations are separate certifications.
