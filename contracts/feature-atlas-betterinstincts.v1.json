@@ -200,32 +200,32 @@
       "owner": "betterinstincts/recording_decision_models.py",
       "owner_issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/430",
       "parent_feature": "chatgpt-recording-training-bridge",
-      "stage": "SOURCE_CANDIDATE_TEST_AND_MERGE_PENDING",
+      "stage": "SOURCE_MERGED_READBACK_2806_OFFLINE_TESTS_PASS",
       "capability": "Reviewed time-coded moment signals, complete-trial goal/effectiveness metrics and Pareto comparison of whole observed routes in matched goal/context/start, with grouped train/holdout, explicit multi-recording coalescence and independent provider report gate.",
       "contract": "contracts/recording-decision-models.v1.json",
       "runbook": "docs/RECORDING_DECISION_MODELS.md",
       "terminal_gate": "betterinstincts.recording_decision_models.decision_terminal_gate",
       "native_gameplay_route": "POLICY_ONLY",
-      "provider_proof_ceiling": "REVIEWED_SIDECAR_SOURCE_CANDIDATE_NO_REAL_FRAME_OR_PROVIDER_OR_EA_GAMEPLAY",
+      "provider_proof_ceiling": "SOURCE_MERGED_TESTED_NO_ACTUAL_VIDEO_FRAME_OR_DECISION_PROVIDER_READBACK_OR_GAMEPLAY",
       "platform_readiness": [
         {
           "id": "chatgpt-python",
-          "source": "CANDIDATE_PORTABLE_PYTHON",
+          "source": "SOURCE_MERGED_GITHUB_CI_NOT_CHATGPT_HOST_CERTIFIED",
           "native": "PROVIDER_FRAME_AND_HOST_CERT_NOT_OBSERVED"
         },
         {
           "id": "windows-powershell",
-          "source": "PORTABLE_SOURCE_CANDIDATE",
+          "source": "SOURCE_MERGED_PORTABLE_NOT_WINDOWS_TESTED",
           "native": "NOT_WINDOWS_HOST_CERTIFIED"
         },
         {
           "id": "linux-cli",
-          "source": "PORTABLE_SOURCE_CANDIDATE",
+          "source": "SOURCE_MERGED_GITHUB_LINUX_CI_TESTED",
           "native": "OFFLINE_CI_PENDING"
         },
         {
           "id": "macos-cli",
-          "source": "PORTABLE_SOURCE_CANDIDATE",
+          "source": "SOURCE_MERGED_PORTABLE_NOT_MACOS_TESTED",
           "native": "NOT_MACOS_HOST_CERTIFIED"
         },
         {
@@ -254,7 +254,22 @@
         "NATIVE_EA_GAMEPLAY_CERTIFICATION"
       ],
       "batch_entrypoint": "betterinstincts.recording_decision_models.coalesce_decision_reports",
-      "batch_proof_ceiling": "OFFLINE_REPORT_COHORT_ONLY_REQUIRE_EACH_SOURCE_PROVIDER_READBACK"
+      "batch_proof_ceiling": "OFFLINE_REPORT_COHORT_ONLY_REQUIRE_EACH_SOURCE_PROVIDER_READBACK",
+      "source_merge": {
+        "pr": 431,
+        "head_sha": "f4e852e68c7a9b77171e7f54ed56ed98306d4e9c",
+        "merge_sha": "6df14d1bfe8c301631f360177beb311501a4b9b4",
+        "provider_readback": "main_verified",
+        "ci": {
+          "python_offline_tests": 2806,
+          "decision_model_tests": 25,
+          "independent_desktop_peripheral_safety": "PASS",
+          "ontology_consultation_chronology": "PASS",
+          "python_source_compilation": "PASS",
+          "tracked_asset_leakage": "PASS"
+        },
+        "source_repo": "EndeavorEverlasting/BetterInstincts"
+      }
     }
   ],
   "critical_proof_dimensions": [
