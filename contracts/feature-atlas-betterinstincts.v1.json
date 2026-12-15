@@ -201,7 +201,7 @@
       "owner_issue": "https://github.com/EndeavorEverlasting/BetterInstincts/issues/430",
       "parent_feature": "chatgpt-recording-training-bridge",
       "stage": "SOURCE_CANDIDATE_TEST_AND_MERGE_PENDING",
-      "capability": "Reviewed timestamped event significance, complete-trial goal/effectiveness metrics and Pareto comparison of whole observed routes in matched goal/context/start state, with grouped train/holdout and independent provider report gate.",
+      "capability": "Reviewed time-coded moment signals, complete-trial goal/effectiveness metrics and Pareto comparison of whole observed routes in matched goal/context/start, with grouped train/holdout, explicit multi-recording coalescence and independent provider report gate.",
       "contract": "contracts/recording-decision-models.v1.json",
       "runbook": "docs/RECORDING_DECISION_MODELS.md",
       "terminal_gate": "betterinstincts.recording_decision_models.decision_terminal_gate",
@@ -252,7 +252,9 @@
         "MODEL_HOLDOUT_EVALUATION",
         "PROVIDER_REPORT_READBACK",
         "NATIVE_EA_GAMEPLAY_CERTIFICATION"
-      ]
+      ],
+      "batch_entrypoint": "betterinstincts.recording_decision_models.coalesce_decision_reports",
+      "batch_proof_ceiling": "OFFLINE_REPORT_COHORT_ONLY_REQUIRE_EACH_SOURCE_PROVIDER_READBACK"
     }
   ],
   "critical_proof_dimensions": [
