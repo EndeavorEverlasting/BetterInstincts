@@ -108,5 +108,21 @@
     "execute_allowed": false,
     "control_permit": null
   },
-  "proof_ceiling": "SOURCE_ONLY_REVIEWED_SIDECAR_DECISIONS_NOT_NATIVE_GAMEPLAY_OR_CAUSAL_OPTIMALITY"
+  "proof_ceiling": "SOURCE_ONLY_REVIEWED_SIDECAR_DECISIONS_NOT_NATIVE_GAMEPLAY_OR_CAUSAL_OPTIMALITY",
+  "coalescence": {
+    "entrypoint": "betterinstincts.recording_decision_models.coalesce_decision_reports",
+    "cli": "python -m scripts.chatgpt_recording_bridge coalesce --report ONE.json --report TWO.json",
+    "max_source_reports": 16,
+    "source_identity": "Unique recording_sha256 per report; report_sha256 revalidated; source cohort exactly same platform and game build",
+    "normalized_trial_id": "recording_sha256 + ':' + trial_id",
+    "moments": "Source-tagged timestamped signals, no raw frames",
+    "path_selection": "Train-only matched goal/context/start; source report holdout never becomes candidate discovery",
+    "authenticated_status": "NOT_AUTHENTICATED_BY_OFFLINE_COALESCENCE_EACH_SOURCE_REQUIRES_PROVIDER_READBACK",
+    "forbidden": [
+      "UNREQUESTED_DIRECTORY_SCAN",
+      "MIX_CROSS_PLATFORM_UI_CONTEXT",
+      "SOURCE_DUPLICATE",
+      "CONFLATE_REVIEWER_CLAIM_WITH_PROVIDER_PROOF"
+    ]
+  }
 }
