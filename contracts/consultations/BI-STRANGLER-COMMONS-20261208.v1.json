@@ -1,0 +1,59 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-STRANGLER-COMMONS-20261208",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Repository-wide pure advisory classification of recurring rule-bound work, missing evidence and standing-grant reuse, with matched baseline/candidate promotion checks; no gameplay or provider effects.",
+  "affected_concepts": [
+    "PLAYER_INTENT",
+    "CONTROL_PERMIT",
+    "OUTCOME",
+    "PROOF_RECEIPT",
+    "CLAIM",
+    "INCIDENT"
+  ],
+  "relevant_canonical_owners": [
+    "AGENTS.md",
+    "docs/DOCTRINE.md",
+    "docs/AGENT_OPERATING_RULES.md",
+    "contracts/ontology.v1.json",
+    "contracts/control-discovery.v1.json",
+    "contracts/effect-authority.v1.json"
+  ],
+  "invariants_checked": [
+    "BI-ONT-001",
+    "BI-ONT-002",
+    "BI-ONT-003",
+    "BI-ONT-005",
+    "BI-ONT-006",
+    "BI-ONT-008",
+    "BI-ONT-010",
+    "BI-ONT-012"
+  ],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "OFFLINE_POLICY_AND_SYNTHETIC_REPLAY_NOT_GAME_AUTHORITY",
+  "player_save_control_impact": "NONE. Pure data classification, no input, save, settings, host or provider effect. Existing authority owners unchanged.",
+  "expected_outcome": "Same qualified input yields deterministic opportunity and paired trial dispositions; genuine HOLD, unknown effect, missing evidence and regression cannot promote; no repeated consent for a valid standing grant, advisory only.",
+  "negative_tests": [
+    "unknown effect requires reconciliation",
+    "protected HOLD stays HOLD",
+    "missing evidence is not zero",
+    "per-case regression cannot be masked by aggregate",
+    "candidate digest drift rejects promotion",
+    "no authorization emitted"
+  ],
+  "rollback_path": "Revert isolated source commits; no local gameplay or settings changed.",
+  "unresolved_unknowns": [
+    "Actual Windows/harness consumption and matched live trials unobserved",
+    "Shared doc paths overlap open PRs; preserve their branches; reconcile before protected merge."
+  ],
+  "files_expected": [
+    "scripts/strangler_commons.py",
+    "tests/test_strangler_commons.py",
+    "contracts/strangler-commons.v1.json",
+    "docs/STRANGLER_COMMONS.md",
+    "docs/AGENT_OPERATING_RULES.md"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "source_main_sha": "a850e85a51041e8baacf3d40da5a9ee3ee6f3e25"
+}
