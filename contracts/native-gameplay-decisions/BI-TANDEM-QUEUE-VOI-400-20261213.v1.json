@@ -1,0 +1,17 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "id": "BI-TANDEM-QUEUE-VOI-400-20261213",
+  "purpose": "Review-only evidence-bound task/teleport alternation. Exact EA patch-specific teleport implementation is NOT present, and policy emits no gameplay control permit.",
+  "files": [
+    {
+      "path": "betterinstincts/queue_travel_intent.py",
+      "route": "POLICY_ONLY",
+      "reason": "Pure data plan with no EA calls, input, HUD or save effects.",
+      "game_effect_claim": "NONE",
+      "successor_issue": 400
+    }
+  ],
+  "autonomy_runtime": false,
+  "proof_ceiling": "OFFLINE_POLICY_NOT_NATIVE_QUEUE_EFFECT",
+  "next_gate": "Resolve exact EA build and proven teleport affordance; implement native mod callback and test on authorized disposable Windows host, independently verify event feed and preserve rollback."
+}
