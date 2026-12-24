@@ -1,0 +1,11 @@
+# Consultation — Sims 4 gym/lot Library replacement (2026-12-13)
+
+- **Operator goal:** keep gameplay moving: replace the current 30x20 Movers & Shakers gym with the downloaded *gibbi point gym & pool* and later choose arcade/pool business ownership without having to move the household.
+- **Fresh evidence:** authenticated user's Library ZIP `create4sims_Blueprint_gibbi point gym  pool.zip` (223,688 bytes) contains the actual `.trayitem` named `gibbi point gym & pool` by `create4sims`; embedded lot dimensions decode to **30x20** (protobuf nested fields with values 30 and 20). Current lot dimensions 30x20 were visible in operator's earlier Build Mode screenshot. No ZIP contents uploaded to public repository.
+- **Operator-observed recovery:** Build Mode magenta/red boundary outlines vanished after placing the existing lot on itself using a *My Library* saved lot, **without restarting the game**. Screenshot evidence supplied in private chat; no evidence proves a root cause. Distinguish outline overlay from object-placement red arrows.
+- **External product contract:** EA's Businesses & Hobbies instructions support registering a small business and buying a separate Small Business Venue; game residence can be elsewhere. Do not confuse ordinary Gym venue type with an owned Small Business Venue.
+- **Hypotheses to test later:** load-time/UI stale unit-outline overlay vs geometry or lot-metadata refresh. The successful workaround alone does not identify the cause; avoid claiming it repairs all saves.
+- **Provenance categories:** USER_OBSERVED (visual result); LIBRARY_FILE_INSPECTED (30x20 source), EA_PUBLIC_DOCUMENTATION (business mechanics); UNTESTED_HYPOTHESIS (why overlay occurred). No Windows gameplay agent was dispatched; no user save or EA file mutated by agent.
+- **Architecture choice:** documentation-only, NON_GAMEPLAY, player-first. Preserve current Build Library checkpoints, offline operation, pack handling and protected-save rules. No background automation or live effects.
+
+Next human gameplay step: place saved `gibbi point gym & pool` on existing 30x20 lot via Gallery / My Library > Place Lot > Replace Lot. Later: change/assign venue as Small Business Venue, register business from Live Mode, purchase venue, configure entry fee and arcade activities. No reason to relocate the household solely for business ownership.
