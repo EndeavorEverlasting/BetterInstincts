@@ -1,5 +1,25 @@
 # Fixed-roster household skill judgment — Fifth Gear (2026-11-09)
 
+## Choose who a household lifecycle applies to
+
+Every household lifecycle targets the whole household unless the operator
+narrows it. `betterinstincts/household_targeting.py` owns that rule:
+`select_targets(members, only=..., exclude=...)` returns the targets and the
+members to leave alone, in roster order. An unknown, ambiguous or empty
+selector stops the run. It never falls back to everybody.
+
+Current users are `/financial-accounts-configuration` and household skill
+leveling. For leveling, pass the full ordered roster and then the subset:
+
+```sh
+python -m scripts.diy_skill_force household --members 3 --bundle full_unlock --roster-key SIM_A --roster-key SIM_B --roster-key SERVO_C --only SIM_B
+```
+
+Portraits outside the subset are still visited so that Space stays aligned,
+but they receive no skill command. The settings-app skill route below does not
+take a subset yet. A new lifecycle should call `select_targets` instead of
+adding its own rule.
+
 ## Max one household skill in Planning or Play
 
 In **BetterInstincts Settings → Play**, choose **Household skill to max with

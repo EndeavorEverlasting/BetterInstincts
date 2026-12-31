@@ -1,3 +1,15 @@
+## 2026-12-31 — Household financial accounts skill and shared targeting
+
+The operator asked for `/financial-accounts-configuration`: one skill that sets
+up SNBank accounts for any household, with family names supplied at run time.
+Household lifecycles now default to everyone and accept a subset through
+`betterinstincts/household_targeting.py`; household skill leveling uses the same
+selector. The planner covers checking, savings, retirement, business, career and
+loan accounts, and compares values read back in game. It is source only. No
+SNBank feature was observed in game, no account was created, and there is no
+native SNBank adapter. Consultation:
+`BI-FINANCIAL-ACCOUNTS-CONFIGURATION-20261231`.
+
 ## 2026-12-14 — #430 source merge and whole-trial decision-model proof
 
 [PR #431](https://github.com/EndeavorEverlasting/BetterInstincts/pull/431) merged to `main` at `6df14d1bfe8c301631f360177beb311501a4b9b4`, verified independently by GitHub PR state, exact default-branch SHA and the merged model source blob. Its head `f4e852e68c7a9b77171e7f54ed56ed98306d4e9c` passed **2,806** Python offline tests (25 decision-model cases), independent desktop safety, ontology chronology, source compilation and asset-leakage safeguards. Three earlier Codex review comments were repaired, replied to and resolved. Merged product source now includes trial-disjoint recordings, time-coded moment classification, complete goal/effectiveness evaluation, empirical Pareto route comparisons, explicit multi-recording report coalescence and the inherited independent provider terminal gate. **No actual user video, frame decoder, host/EA gameplay, platform installation or authenticated recording readback was observed.** This metadata reconciliation updates only the existing Feature Atlas projection and continuity record; #430 remains open for original-provider and game-host proof.
