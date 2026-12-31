@@ -1,0 +1,66 @@
+{
+  "schema": "betterinstincts.financial-accounts-configuration/v1",
+  "mod": {
+    "name": "SimRealist SNBank (Sim National Bank)",
+    "sources": [
+      "https://simrealist.itch.io/snbank",
+      "https://simscommunity.info/2025/07/02/the-sims-4-bank-mod-guide-simrealist/"
+    ],
+    "sources_reviewed": "2026-12-31",
+    "note": "Support values describe what public pages say, not what the installed version does. Confirm every feature in game."
+  },
+  "support_values": {
+    "DOCUMENTED": "Stated by the mod author",
+    "THIRD_PARTY": "Stated only by a third-party guide",
+    "NOT_DOCUMENTED": "Not found in the reviewed pages",
+    "PLANNED_NOT_CONFIRMED": "Author described it as a future feature"
+  },
+  "account_types": {
+    "checking": {"label": "personal checking account", "support": "THIRD_PARTY"},
+    "savings": {"label": "personal savings account", "support": "THIRD_PARTY"},
+    "retirement": {"label": "retirement account", "support": "NOT_DOCUMENTED"},
+    "business": {"label": "business account", "support": "NOT_DOCUMENTED"},
+    "career": {"label": "career income account", "support": "NOT_DOCUMENTED"},
+    "loan": {"label": "loan account", "support": "DOCUMENTED", "requires_amount": true, "requires": "SNB - Financial Center add-on"}
+  },
+  "features": {
+    "direct_deposit": "DOCUMENTED",
+    "percentage_split": "THIRD_PARTY",
+    "pension_income": "NOT_DOCUMENTED",
+    "teen_ownership": "NOT_DOCUMENTED",
+    "account_naming": "NOT_DOCUMENTED",
+    "recurring_transfer": "PLANNED_NOT_CONFIRMED"
+  },
+  "presets": {
+    "retiree": {
+      "applies_to": {"employment": ["retired"]},
+      "accounts": [{"type": "checking", "percent": 40}, {"type": "savings", "percent": 35}],
+      "household_percent": 25,
+      "income": "total eligible income",
+      "features": ["pension_income"]
+    },
+    "working_adult": {
+      "applies_to": {"employment": ["employed", "self_employed"]},
+      "accounts": [{"type": "savings", "percent": 25}],
+      "household_percent": 75,
+      "income": "eligible career income"
+    },
+    "teen_saver": {
+      "applies_to": {"life_stage": ["teen"]},
+      "accounts": [{
+        "type": "savings",
+        "percent": 100,
+        "name": "{first_name}'s Future Fund",
+        "opening_deposit": 1000,
+        "weekly_contribution": 200,
+        "debit_card": false,
+        "bill_payments": false
+      }],
+      "household_percent": 0,
+      "income": "future eligible personal earnings",
+      "features": ["teen_ownership"]
+    }
+  },
+  "preset_order": ["teen_saver", "retiree", "working_adult"],
+  "proof_ceiling": "OFFLINE_PLAN_NOT_SNBANK_OR_GAMEPLAY_PROOF"
+}

@@ -3375,6 +3375,7 @@ def plan_household_skill_force(
     household_scope: Optional[Mapping[str, object]] = None,
     completion_ledger: Optional[Mapping[str, object]] = None,
     redo: bool = False,
+    target_indexes: Optional[Sequence[int]] = None,
     cfg: Optional[dict] = None,
 ) -> dict:
     """Plan skill-round-robin force across every observed household portrait.
@@ -3384,6 +3385,9 @@ def plan_household_skill_force(
     then the next skill — until all requested skills are at target. Does not
     invent household size. Completion ledger skips already-maxed skill×member
     cells while still advancing selection so Space stays in sync.
+
+    ``target_indexes`` limits commands to those portraits; the rest are visited
+    only to keep Space aligned. Omit it to target the whole household.
     """
     cfg = cfg or load_contract()
     ht = cfg.get("household_traverse") or {}
@@ -3394,6 +3398,9 @@ def plan_household_skill_force(
     count = int(members)
     if isinstance(members, bool) or count < min_m or count > max_m:
         raise DiySkillForceError("INVALID_HOUSEHOLD_MEMBER_COUNT")
+    targeted = set(range(count)) if target_indexes is None else set(target_indexes)
+    if not targeted or not targeted <= set(range(count)):
+        raise DiySkillForceError("HOUSEHOLD_TARGETS_INVALID")
     if bundle is None and not skill_ids:
         bundle = "full_unlock"
     labels: list[str | None]
@@ -3475,7 +3482,8 @@ def plan_household_skill_force(
         for index in range(count):
             mkey = member_keys_resolved[index]
             already = sid in completed_by_member[index]
-            if already:
+            skip = already or index not in targeted
+            if skip:
                 unit_plan = {
                     "state": "SKILL_FORCE_MEMBER_NO_PENDING_DISPATCH_UNVERIFIED",
                     "skip_dispatch": True,
@@ -3500,7 +3508,8 @@ def plan_household_skill_force(
                     "display_name": skill_row.get("display_name"),
                     "member_index": index,
                     "member_key": mkey,
-                    "skip_dispatch": already,
+                    "skip_dispatch": skip,
+                    "outside_target": index not in targeted,
                     "select_before": None if not units else dict(select_step),
                     "plan": unit_plan,
                 }
@@ -3512,7 +3521,7 @@ def plan_household_skill_force(
         mkey = member_keys_resolved[index]
         omit = sorted(completed_by_member[index])
         remaining = [str(s["id"]) for s in skill_rows if str(s["id"]) not in completed_by_member[index]]
-        skip = not remaining
+        skip = not remaining or index not in targeted
         if not skip:
             members_needing += 1
         slots.append(
@@ -3520,6 +3529,7 @@ def plan_household_skill_force(
                 "member_index": index,
                 "member_key": mkey,
                 "skip_dispatch": skip,
+                "outside_target": index not in targeted,
                 "skipped_skill_ids": omit,
                 "remaining_skill_ids": remaining,
                 "select": None if index == 0 else dict(select_step),
@@ -3559,6 +3569,7 @@ def plan_household_skill_force(
             else "EXECUTE_HOUSEHOLD_SKILL_FORCE"
         ),
         "household_members": count,
+        "target_indexes": sorted(targeted),
         "identity_scope_id": scope_id,
         "members_needing_work": members_needing,
         "cells_needing_work": cells_needing,

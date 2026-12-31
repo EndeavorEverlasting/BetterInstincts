@@ -45,6 +45,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from betterinstincts.household_targeting import HouseholdTargetingError, select_targets
 from betterinstincts.household_judgment import (
     HouseholdJudgmentError, bind_household_scope, require_fixed_roster,
     require_skill_action,
@@ -1041,7 +1042,11 @@ def _execute_household(
                     "skill_id": skill_id,
                     "select": select_report,
                     "skipped": True,
-                    "reason": "LEDGER_DISPATCH_RECORDED_NOT_PANEL_VERIFIED",
+                    "reason": (
+                        "OUTSIDE_OPERATOR_TARGET"
+                        if unit.get("outside_target")
+                        else "LEDGER_DISPATCH_RECORDED_NOT_PANEL_VERIFIED"
+                    ),
                     "live": {
                         "state": "SKILL_FORCE_MEMBER_NO_PENDING_DISPATCH_UNVERIFIED",
                         "commands": [],
@@ -1635,6 +1640,10 @@ def main(argv: list[str] | None = None) -> int:
     _add_household_scope_flags(hh)
     hh.add_argument("--roster-key", action="append", default=[],
                     help="Observed stable portrait ID, once per Sim, ordered from first portrait")
+    hh.add_argument("--only", action="append", default=None,
+                    help="Level only this --roster-key. Repeatable; default is every member")
+    hh.add_argument("--except", dest="exclude", action="append", default=None,
+                    help="Leave this --roster-key out. Repeatable")
     hh.add_argument("--first-portrait-attested", action="store_true",
                     help="Require local proof that portrait 0 is selected before skill dispatch")
     hh.add_argument(
@@ -2089,6 +2098,18 @@ def main(argv: list[str] | None = None) -> int:
             if bundle is None and not skill_ids:
                 bundle = "full_unlock"
             accept = None if not getattr(args, "no_accept_reward_dialogs", False) else False
+            target_indexes = None
+            if args.only is not None or args.exclude is not None:
+                if len(args.roster_key) != int(args.members):
+                    raise GateError("SUBSET_NEEDS_THE_FULL_ORDERED_ROSTER")
+                try:
+                    chosen = select_targets(
+                        [{"key": key} for key in args.roster_key],
+                        only=args.only, exclude=args.exclude,
+                    )["targets"]
+                except HouseholdTargetingError as exc:
+                    raise GateError(str(exc)) from exc
+                target_indexes = [args.roster_key.index(key) for key in chosen]
             scope, scoped_path = _scoped_household_ledger(
                 args, required=bool(args.execute)
             )
@@ -2111,6 +2132,7 @@ def main(argv: list[str] | None = None) -> int:
                 household_scope=scope,
                 completion_ledger=ledger,
                 redo=bool(getattr(args, "redo", False)),
+                target_indexes=target_indexes,
             )
             result = {"plan": plan, "execute": False, "detached": False}
             if args.execute:

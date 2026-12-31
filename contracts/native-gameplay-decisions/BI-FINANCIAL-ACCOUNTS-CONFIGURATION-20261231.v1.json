@@ -1,0 +1,8 @@
+{
+  "schema": "betterinstincts.native-gameplay-decision/v1",
+  "files": [
+    {"path": "betterinstincts/household_targeting.py", "route": "POLICY_ONLY", "reason": "Pure selection of supplied household members for any lifecycle; no game, save or desktop effect.", "game_effect_claim": "NONE", "successor_issue": 374},
+    {"path": "betterinstincts/financial_accounts.py", "route": "POLICY_ONLY", "reason": "Plans SNBank arrangements and compares supplied readback; no native adapter or game input exists here.", "game_effect_claim": "NONE", "successor_issue": 374},
+    {"path": "betterinstincts/diy_skill_force.py", "route": "HOST_LAB_ONLY", "reason": "Adds an optional member subset that only removes dispatch cells from the existing lab planner.", "game_effect_claim": "NONE", "autonomy_runtime": false}
+  ]
+}

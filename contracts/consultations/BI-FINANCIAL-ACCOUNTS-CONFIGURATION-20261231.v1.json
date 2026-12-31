@@ -1,0 +1,51 @@
+{
+  "schema": "betterinstincts.ontology-consultation/v1",
+  "id": "BI-FINANCIAL-ACCOUNTS-CONFIGURATION-20261231",
+  "ontology": "contracts/ontology.v1.json",
+  "ontology_blob_sha": "7956c3c69b2c520cd0fdbca1ba3f34fe693738b6",
+  "proposed_capability": "Reusable, household-agnostic /financial-accounts-configuration skill for the player-installed SimRealist SNBank mod, plus one shared household target selector (whole household by default, operator-supplied subset or exclusion) reused by household skill leveling and later lifecycles.",
+  "affected_concepts": ["HOUSEHOLD", "SIM", "PLAYER_INTENT", "GOAL", "ACTION_PROPOSAL", "CONTROL_PERMIT", "PROOF_RECEIPT"],
+  "relevant_canonical_owners": [
+    "AGENTS.md",
+    "docs/AGENT_OPERATING_RULES.md",
+    "docs/DOCTRINE.md",
+    "docs/HOUSEHOLD_JUDGMENT.md",
+    "contracts/household-judgment.v1.json",
+    "betterinstincts/household_judgment.py",
+    "betterinstincts/diy_skill_force.py",
+    "scripts/diy_skill_force.py"
+  ],
+  "invariants_checked": ["BI-ONT-001", "BI-ONT-002", "BI-ONT-003", "BI-ONT-005", "BI-ONT-006", "BI-ONT-008", "BI-ONT-010", "BI-ONT-012"],
+  "game_build_scope": "REPOSITORY_OFFLINE_ONLY",
+  "evidence_ceiling": "OFFLINE_PLAN_AND_SUPPLIED_READBACK_COMPARISON_NOT_SNBANK_OR_GAMEPLAY_PROOF",
+  "player_save_control_impact": "Planning only. Reads operator-named JSON and prints a plan; no game input, save access, mod-file access, network or persistent storage. Skill-level subsets only remove dispatch cells; the fixed roster and every existing execution gate are unchanged.",
+  "expected_outcome": "Operators run one skill for any household; omitted targeting means every member, an explicit subset limits the lifecycle, and members outside it are listed as protected. Unsupported SNBank features are reported instead of assumed.",
+  "negative_tests": [
+    "Unknown, ambiguous or explicitly empty selectors fail instead of widening to the whole household",
+    "Deposit splits that do not total 100 are rejected",
+    "Loans are never planned without an explicit amount",
+    "Members without a role-matched arrangement are held, not guessed",
+    "Untargeted portraits never receive a skill command",
+    "Readback with a wrong owner, wrong percentage or missing observation never reports verified",
+    "Tracked skill files contain no household or Sim names"
+  ],
+  "rollback_path": "Revert the merge commit. No stored state, save or installed mod is touched.",
+  "unresolved_unknowns": [
+    "SNBank publishes no text listing its account types, deposit category names, pension handling, age rules or renaming; the installed version must be inspected in game",
+    "SNBank recurring transfers were described as planned rather than present in the v3.0 notes",
+    "No native SNBank adapter exists and none is claimed"
+  ],
+  "files_expected": [
+    "betterinstincts/household_targeting.py",
+    "betterinstincts/financial_accounts.py",
+    "betterinstincts/diy_skill_force.py",
+    "scripts/diy_skill_force.py",
+    "scripts/financial_accounts_configuration.py",
+    "contracts/financial-accounts-configuration.v1.json",
+    "contracts/native-gameplay-decisions/BI-FINANCIAL-ACCOUNTS-CONFIGURATION-20261231.v1.json",
+    "tests/test_household_targeting.py",
+    "tests/test_financial_accounts.py"
+  ],
+  "decision": "ADMIT_FOR_OFFLINE_PROTOTYPE",
+  "decision_rationale": "Existing household identity and roster owners are retained. A small pure selector avoids a separate subset rule per lifecycle, and the SNBank planner stays policy-only until exact-build evidence exists."
+}

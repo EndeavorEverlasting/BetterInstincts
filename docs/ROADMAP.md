@@ -1,3 +1,11 @@
+## 2026-12-31 — Observe SNBank in game
+
+Run `/financial-accounts-configuration` on the Windows game host and record what
+the installed SNBank version supports: account types, deposit categories, pension
+income, teen ownership, naming and recurring transfers. Update the support values
+in `contracts/financial-accounts-configuration.v1.json` from that evidence. Extend
+household targeting to the settings-app skill route.
+
 ## 2026-12-14 — #430 complete reviewed recording CLI flow / safety regressions
 
 The merged #430 source's post-review follow-up addresses: (a) no-review/fully-interrupted clips still yielding an explicitly excluded moments timeline without creating training candidates; (b) direct `analyze` JSON envelope consumption by `coalesce --report`; (c) intra-report trial ID deduplication before source-evidence weighting. Verify the source with exact-head offline tests, ontology chronology and independent peripheral guard before integration. Host video frame/provider review and native gameplay certification remain separate, with no operator-controlled input or protected-save effects.
